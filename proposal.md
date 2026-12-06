@@ -78,7 +78,7 @@ trong đó $\mathcal{L}_{\text{PDE}}^{(p)}$ là phần dư bình phương trung 
 
 ### Baselines so sánh
 - **Monte Carlo Finite Difference / Spectral Solver** (chuẩn đối chiếu — Ground Truth, đo tốc độ suy luận speedup).
-- **Expanding the Chaos (WCE-NO)** (`arXiv:2601.01552`) & **SDEONet**: so sánh trường hợp thiếu dữ liệu nhãn (zero-shot / low-data regime) và ngoại suy tham số $\theta$ ngoài miền train.
+- **Expanding the Chaos (WCE-NO)** (`arXiv:2601.01021`) & **SDEONet**: so sánh trường hợp thiếu dữ liệu nhãn (zero-shot / low-data regime) và ngoại suy tham số $\theta$ ngoài miền train.
 - **Vanilla PI-DeepONet + Karhunen–Loève** (xấp xỉ trơn nhiễu trắng để làm baseline đối chứng cho giới hạn của KL truyền thống).
 
 ### Metrics định lượng

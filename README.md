@@ -18,7 +18,7 @@
 - **Scale-Invariant Initial-Condition Lifting:** Enforces exact periodic trigonometric initial conditions at $t = 0$ ($\mathrm{Var}[\hat{u}(x, 0)] \equiv 0$) and $\sigma^{|\bm{\alpha}|}$ scaling across chaos orders.
 - **Separable Forward-Mode AD (`torch.func.jvp`):** Decouples trunk differentiation cost from the chaos mode count $J = \binom{M+P}{P}$ ($14.4\times$ faster and $19.7\times$ less Tesla T4 VRAM at $J = 136$).
 - **Three-Tier Chaos-Decoupled Modified-MLP & Causal Parseval Loss:** Prevents cross-order capacity interference, combinatorial $1/N_p$ gradient dilution, and temporal collocation aliasing.
-- **Single-Pass Analytical UQ:** Predicts $\mathbb{E}[u]$, $\mathrm{Var}[u]$, $\mathrm{Cov}(u(x,t), u(x',t))$, and arbitrary pathwise samples in a single AD-free forward pass.
+- **Single-Pass Analytical UQ & Speedup:** Predicts $\mathbb{E}[u]$, $\mathrm{Var}[u]$, $\mathrm{Cov}(u(x,t), u(x',t))$, and arbitrary pathwise samples in a single AD-free forward pass ($220.8\times$ faster than classical WCE on CPU with a $381$-query break-even, and $8.4\times$ lower OOD $W_1$ than WCE-NO).
 
 ---
 
@@ -109,6 +109,7 @@ python examples/quickstart_custom_spde.py --epochs 300
 | Advection–Diffusion (Test 1) | **PI-WCE-DeepONet v3** | **0.0220 ± 0.0029** | **0.0584 ± 0.0071** | **0.0161 ± 0.0050** |
 | Burgers (In-Dist) | **PI-WCE-DeepONet v3 (phys)** | **0.0056 ± 0.0008** | **0.2032 ± 0.0081** | **0.0072 ± 0.0003** |
 | Burgers (OOD $\sigma=0.30$) | **PI-WCE-DeepONet v3 (phys)** | 0.0172 ± 0.0033 | **0.2307 ± 0.0072** | 0.0237 ± 0.0028 |
+| Burgers (OOD $\sigma=0.30$) | **PI-WCE-DeepONet v3 ($\sigma$-norm)** | **0.0171 ± 0.0027** | 0.2748 ± 0.0012 | **0.0199 ± 0.0010** |
 | Burgers (OOD $\sigma=0.30$) | Supervised WCE-NO (8k MC) | 0.1224 ± 0.1105 | 1.0079 ± 0.1763 | 0.1999 ± 0.0366 |
 | Allen–Cahn (In-Dist) | **PI-WCE-DeepONet v3** | **0.0037 ± 0.0003** | **0.1043 ± 0.0005** | **0.0052 ± 0.0010** |
 | Allen–Cahn (OOD $\sigma=0.28$) | **PI-WCE-DeepONet v3** | **0.0086 ± 0.0019** | **0.0894 ± 0.0016** | **0.0122 ± 0.0018** |
@@ -134,6 +135,7 @@ python -m experiments.benchmark_scaling
 python -m experiments.benchmark_breakeven_v3
 
 # 4. Regenerate publication figures (paper/figures/) from canonical JSON & npz results
+python -m experiments.generate_architecture_figure
 python -m experiments.generate_positioning_mechanism_figures
 python -m experiments.generate_paper_figures
 python -m experiments.plot_10baselines_figure
@@ -159,7 +161,7 @@ cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex ma
 ├── experiments/              # Benchmark training, baseline, scaling, and figure scripts
 ├── tests/                    # Automated unit tests
 ├── results/                  # Canonical multi-seed JSON summaries & LaTeX tables
-└── paper/                    # Complete LaTeX manuscript, TikZ Figure 1, and generated figures
+└── paper/                    # Complete LaTeX manuscript, TikZ Figure 2, and generated figures
 ```
 
 ## Citation

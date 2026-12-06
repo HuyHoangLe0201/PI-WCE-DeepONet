@@ -11,9 +11,18 @@ import json
 import time
 from pathlib import Path
 
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import torch
 from tqdm import tqdm
+
+mpl.rcParams.update({
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+})
 
 from src.models import PIWCEDeepONet
 from src.solvers import (
@@ -344,7 +353,7 @@ def main() -> None:
         comparison.append(row)
 
     # Plot comparison
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2))
     x_np = x_sensors.cpu().numpy()
     for col_idx, tc in enumerate(test_suite):
         u0_eval = sample_periodic_initial_conditions(
@@ -363,7 +372,8 @@ def main() -> None:
         axes[col_idx].set_ylabel("Relative L2 Error of E[u]")
         axes[col_idx].set_title(f"{tc['name']} (sigma={tc['sigma']})")
     plt.tight_layout()
-    plt.savefig(out_dir / "burgers_comparison.png", dpi=150)
+    plt.savefig(out_dir / "burgers_comparison.pdf", bbox_inches="tight")
+    plt.savefig(out_dir / "burgers_comparison.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
     out_payload = {

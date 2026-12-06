@@ -7,9 +7,18 @@ import json
 import time
 from pathlib import Path
 
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import torch
 from tqdm import tqdm
+
+mpl.rcParams.update({
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+})
 
 from src.models import PIWCEDeepONet
 from src.solvers import (
@@ -267,7 +276,7 @@ def main() -> None:
 
         if idx_case == 0:
             # Save comparison plot at t = T for first test case
-            fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+            fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2))
             x_np = x_eval.cpu().numpy()
             axes[0].plot(x_np, mc_ref["mean"][:, -1].cpu().numpy(), "k-", lw=2, label="MC (10k)")
             axes[0].plot(x_np, u_modes_exact[0, :, -1].cpu().numpy(), "b--", lw=2, label="Exact WCE")
@@ -286,7 +295,8 @@ def main() -> None:
             axes[1].legend()
 
             plt.tight_layout()
-            plt.savefig(out_dir / "benchmark1_comparison.png", dpi=150)
+            plt.savefig(out_dir / "benchmark1_comparison.pdf", bbox_inches="tight")
+            plt.savefig(out_dir / "benchmark1_comparison.png", dpi=300, bbox_inches="tight")
             plt.close(fig)
 
     summary = {
