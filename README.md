@@ -161,7 +161,7 @@ cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex ma
 ├── experiments/              # Benchmark training, baseline, scaling, and figure scripts
 ├── tests/                    # Automated unit tests
 ├── results/                  # Canonical multi-seed JSON summaries & LaTeX tables
-└── paper/                    # Complete LaTeX manuscript, TikZ Figure 2, and generated figures
+└── paper/                    # Complete LaTeX manuscript, bibliography, and publication figures
 ```
 
 ## Citation

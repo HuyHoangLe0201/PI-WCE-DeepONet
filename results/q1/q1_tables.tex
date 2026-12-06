@@ -55,12 +55,12 @@ Allen--Cahn (OOD $\sigma=0.28$) & Pathwise KL-PI-DeepONet (0 MC) & $0.1133 \pm 0
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Finite-$K_t$ temporal basis convergence and modal loss aggregation study on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_x = 3, P = 2$, shared trunk rank $r = 128$), alongside the intrinsic classical WCE variance truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$. Notice that at $K_t = 3$ ($J = 55 < r$), label-free PI-WCE-DeepONet approaches within $1.1$ percentage points of the exact classical WCE solver floor ($19.30\%$ vs.\ $18.22\%$) while achieving $3.56\%$ mean error in $237\,\mathrm{s}$; at $K_t = 5$ ($J = 136 > r$), Parseval summation cuts variance error from $34.9\%$ to $20.3\%$.}
+\caption{\textbf{Finite-$K_t$ temporal basis convergence and modal loss aggregation study on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_x = 3, P = 2$, shared trunk rank $r = 128$), alongside the intrinsic classical WCE variance truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$. Notice that at $K_t = 3$ ($J = 55 < r$), label-free PI-WCE-DeepONet approaches within $1.1$ percentage points of the exact classical WCE solver floor ($19.30\%$ vs.\ $18.22\%$) while achieving $3.56\%$ mean error in $237\,\mathrm{s}$; at $K_t = 5$ ($J = 136 > r$), Parseval summation cuts variance error from $34.9\%$ to $20.3\%$. Best neural values per metric are shown in \textbf{bold}.}
 \label{tab:kt_convergence}
 {\footnotesize\setlength{\tabcolsep}{4.2pt}%
 \begin{tabular}{ccccccc}
 \toprule
-$(K_x, K_t, P)$ & $(M, J)$ & Aggregation \& Head & Classical $\mathcal{E}_{\mathrm{trunc}} \downarrow$ & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
+$(K_x, K_t, P)$ & $(M, J)$ & Aggregation \& Head & Classical $\mathcal{E}_{\mathrm{trunc}}$ & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
 \midrule
 $(3, 2, 2)$ & $(6, 28)$ & Parseval + Orth-Embed & $0.2846$ & $0.0435$ & $0.2628$ & $0.0268$ \\
 $(3, 3, 2)$ & $(9, 55)$ & Parseval + Orth-Embed & $0.1822$ & $0.0356$ & $\mathbf{0.1930}$ & $0.0216$ \\
@@ -73,14 +73,14 @@ $(3, 5, 2)$ & $(15, 136)$ & Mean-Pool (MLP Head) & $0.1038$ & $\mathbf{0.0306}$ 
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Wall-clock training latency (ms/iteration) and peak allocated Tesla T4 GPU memory (MB) comparing our separable forward-mode \texttt{jvp} + \texttt{einsum} formulation against a monolithic reverse-mode AD trunk ($B=16$, $N_x \times N_t = 48 \times 24$). Notice that separable AD decouples differentiation cost from $J$, yielding a $14.4\times$ speedup and $19.7\times$ lower VRAM at $J=136$.}
+\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Wall-clock training latency (ms/iteration) and peak allocated Tesla T4 GPU memory (MB) comparing our separable forward-mode \texttt{jvp} + \texttt{einsum} formulation against a monolithic reverse-mode AD trunk ($B=16$, $N_x \times N_t = 48 \times 24$). Notice that separable AD decouples differentiation cost from $J$, yielding a $14.4\times$ speedup and $19.7\times$ lower VRAM at $J=136$. Best values per metric at each $J$ are shown in \textbf{bold}.}
 \label{tab:scaling}
 {\footnotesize\setlength{\tabcolsep}{4.5pt}%
 \begin{tabular}{cccccc}
 \toprule
 $(M, P)$ & $J$ Modes & Sep.\ Time (ms) $\downarrow$ & Mono.\ Time (ms) $\downarrow$ & Sep.\ VRAM (MB) $\downarrow$ & Mono.\ VRAM (MB) $\downarrow$ \\
 \midrule
-$(4, 2)$ & 15 & $205.7^*$ & $53.7$ & $\mathbf{36}$ & $242$ \\
+$(4, 2)$ & 15 & $205.7^*$ & $\mathbf{53.7}$ & $\mathbf{36}$ & $242$ \\
 $(9, 2)$ & 55 & $\mathbf{32.4}$ & $195.4$ & $\mathbf{78}$ & $990$ \\
 $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3233$ \\
 \bottomrule
@@ -91,7 +91,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3233$ \\
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Architectural ablation on 1D stochastic advection-diffusion.} Evaluation after $2{,}500$ epochs on Tesla T4 GPU (seed $42$) comparing our lifted $\sigma^{|\bm{\alpha}|}$-scaled ansatz (with and without curriculum staging) against standard soft initial-condition penalties. Removing spectral IC lifting and asymptotic scaling triggers a $28.9\times$ variance blow-up ($277.8\%$ error versus $9.60\%$ for simultaneous Hard-IC).}
+\caption{\textbf{Architectural ablation on 1D stochastic advection--diffusion.} Evaluation after $2{,}500$ epochs on Tesla T4 GPU (seed $42$) comparing our lifted $\sigma^{|\bm{\alpha}|}$-scaled ansatz (with and without curriculum staging) against standard soft initial-condition penalties. Removing spectral IC lifting and asymptotic scaling triggers a $28.9\times$ variance blow-up ($277.8\%$ error versus $9.60\%$ for simultaneous Hard-IC). Best values per column are shown in \textbf{bold}.}
 \label{tab:ablation}
 {\footnotesize\setlength{\tabcolsep}{4.5pt}%
 \begin{tabular}{lcccc}
@@ -108,12 +108,12 @@ Soft IC Only (No spectral IC lifting / scaling) & $0.0357$ & $2.7780$ & $2.8142$
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Spatial noise-basis convergence ($K_x$) and latent rank sensitivity ($r$) on 1D stochastic Burgers (v2 configuration).} Evaluated after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_t = 5, P = 2$, decoupled mode-$\bm{0}$ rank $r_0 = 128$). Increasing $K_x$ refines spatial noise resolution (at $K_x=5$, $J=351 > r=256$ uses $B=8$ for VRAM), while raising latent rank $r$ across $J=136$ monotonically reduces variance error with only $+3.5\%$ wall-time overhead.}
+\caption{\textbf{Spatial noise-basis convergence ($K_x$) and latent rank sensitivity ($r$) on 1D stochastic Burgers (v2 configuration).} Evaluated after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_t = 5, P = 2$, decoupled mode-$\bm{0}$ rank $r_0 = 128$). Increasing $K_x$ refines spatial noise resolution (at $K_x=5$, $J=351 > r=256$ uses $B=8$ for VRAM), while raising latent rank $r$ across $J=136$ monotonically reduces variance error with only $+3.5\%$ wall-time overhead. Best accuracy values per study block are shown in \textbf{bold}.}
 \label{tab:kx_rank_ablation}
 {\scriptsize\setlength{\tabcolsep}{4.0pt}%
 \begin{tabular}{llcccc}
 \toprule
-Study & Config & $(M, J)$ & Time (s) $\downarrow$ & In-Dist ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ & OOD ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ \\
+Study & Config & $(M, J)$ & Time (s) & In-Dist ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ & OOD ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ \\
 \midrule
 Spatial Basis & $K_x = 1$ ($r=256$) & $(5, 21)$ & $269.8$ & $0.0663 / 0.4084 / 0.0540$ & $0.0784 / 0.4396 / 0.0701$ \\
 Spatial Basis & $K_x = 3$ ($r=256$) & $(15, 136)$ & $679.3$ & $0.0600 / \mathbf{0.4034} / 0.0450$ & $\mathbf{0.0603} / \mathbf{0.3897} / \mathbf{0.0479}$ \\

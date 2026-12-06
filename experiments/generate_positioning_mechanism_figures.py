@@ -755,11 +755,11 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_b2.fill_between(j_vals, cost_sep, cost_mono, color=NAVY, alpha=0.10)
     ax_b2.scatter(j_pts, np.ones_like(j_pts) * 3.5, s=16.0, color=NAVY, zorder=4)
     ax_b2.scatter(j_pts, j_pts, s=16.0, facecolors="white", edgecolors=ORANGE, linewidths=1.0, zorder=4)
-    _arrow(ax_b2, (320.0, 4.6), (320.0, 240.0), color=INK, lw=0.90, scale=7.8, arrowstyle="<|-|>", zorder=5)
+    _arrow(ax_b2, (680.0, 4.6), (680.0, 520.0), color=INK, lw=0.90, scale=7.8, arrowstyle="<|-|>", zorder=5)
     ax_b2.text(
-        245.0, 28.0, r"$\mathcal{O}(J)$ gap",
+        540.0, 24.0, r"$\mathcal{O}(J)$ gap",
         ha="right", va="center", fontsize=8.8, fontweight="bold", color=INK,
-        bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.88),
+        bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.88), zorder=6,
     )
     ax_b2.set_xlim(7.0, 1400.0)
     ax_b2.set_ylim(0.55, 2.5e4)

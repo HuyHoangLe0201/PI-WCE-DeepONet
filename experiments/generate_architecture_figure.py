@@ -141,7 +141,7 @@ def _draw_tikz_mlp(
 
     # Stiefel Chaos Head: compact 2->3->2 neuron graph above + 3x4 E^orth matrix below -> (+)
     top_yc = yc + 0.185
-    layer_xs = [x_left + 0.02, x_left + 0.145, x_left + 0.270]
+    layer_xs = [x_left + 0.015, x_left + 0.130, x_left + 0.245]
     counts = [2, 3, 2]
     dy = 0.115
     coords = []
@@ -170,7 +170,7 @@ def _draw_tikz_mlp(
                 )
             )
 
-    px, py = x_left + 0.390, yc
+    px, py = x_left + 0.400, yc
     ax.plot([layer_xs[-1] + 0.024, px - 0.035], [top_yc, py + 0.014], color=EDGE_DARK, lw=0.65, zorder=3.5)
     ax.plot([mx0 + 4 * cw, px - 0.035], [my0 + 1.5 * ch, py - 0.014], color=TEAL_DEEP, lw=0.65, zorder=3.5)
     ax.add_patch(Circle((px, py), radius=0.035, facecolor="white", edgecolor=EDGE_DARK, linewidth=0.68, zorder=4.5))
@@ -246,7 +246,7 @@ def generate_architecture_figure(out_stem: Path) -> None:
     )
     ax.text(
         grp_x0 + 0.5 * grp_w, grp_y0 + grp_h + 0.05,
-        r"4 Sub-Networks ($\mathtt{jvp}$)",
+        r"4 Separable Sub-Networks",
         fontsize=FONT_PT, fontweight="bold", ha="center", va="bottom", color=INK, zorder=6,
     )
 
@@ -363,8 +363,8 @@ def generate_architecture_figure(out_stem: Path) -> None:
     # Top-Right Frame: 1-Pass UQ (Eqs. 10-12)
     y_rule_i = _draw_panel(ax, x_r, y_inf, w_r, h_r, "1-Pass UQ (Eqs. 10–12)", lw=0.95, hdr_h=0.38)
     ax.text(x_r + 0.08, 3.92, r"$\mathbb{E}[\hat{u}] = \hat{u}_{\mathbf{0}}(x,t)$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
-    ax.text(x_r + 0.08, 3.37, r"$\mathrm{Var}[\hat{u}] = \sum \hat{u}_{\mathbf{\alpha}}^2$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
-    ax.text(x_r + 0.08, 2.82, r"$\mathrm{Cov} = \hat{\mathbf{U}}_t\hat{\mathbf{U}}_t^\top$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
+    ax.text(x_r + 0.08, 3.37, r"$\mathrm{Var}[\hat{u}] = \sum_{\mathbf{\alpha}\neq\mathbf{0}} \hat{u}_{\mathbf{\alpha}}^2$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
+    ax.text(x_r + 0.08, 2.82, r"$\mathrm{Cov} = \hat{\mathbf{U}}_{\neq\mathbf{0}}\hat{\mathbf{U}}_{\neq\mathbf{0}}^\top$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
 
     in_inf = ax.inset_axes([x_r + 1.32, y_inf + 0.08, w_r - 1.38, y_rule_i - (y_inf + 0.14)], transform=ax.transData, zorder=4)
     for sp in ("top", "right"):

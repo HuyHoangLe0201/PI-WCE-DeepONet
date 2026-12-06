@@ -819,6 +819,7 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
     ax.set_xlabel("Relative $L^2$ Error (log scale)")
     ax.set_title(r"(a) Asymptotic Scale-Stiffness Ablation", pad=42)
     style_ax(ax, boxed=False, grid_axis="x")
+    ax.tick_params(axis="y", which="both", length=0, pad=5)
     ax.grid(True, axis="x", which="both", zorder=0)
     ax.annotate(
         "$28.9\\times$ variance collapse\n(no IC lifting: 277.8%)",

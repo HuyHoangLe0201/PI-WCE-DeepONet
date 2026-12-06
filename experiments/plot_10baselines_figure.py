@@ -306,6 +306,8 @@ def main() -> None:
     ax_ins.set_xticklabels(["0", "0.5", "1"])
     ax_ins.set_yticks([0.1, 0.2, 0.3])
     ax_ins.tick_params(labelsize=6.8, direction="in", top=True, right=True)
+    for lbl in ax_ins.get_xticklabels() + ax_ins.get_yticklabels():
+        lbl.set_bbox(dict(boxstyle="square,pad=0.06", facecolor="white", edgecolor="none", alpha=0.96))
     ax_ins.grid(True, alpha=0.3)
 
     if "classical_wce__mean_T" in bur or "classical_wce__mean_T" in adv:
@@ -328,8 +330,8 @@ def main() -> None:
 
     pdf_path = out_dir / "fig7_10baselines_comparison.pdf"
     png_path = out_dir / "fig7_10baselines_comparison.png"
-    fig.savefig(pdf_path, dpi=300)
-    fig.savefig(png_path, dpi=300)
+    fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
     print(f"Saved {pdf_path} and {png_path}")
 
