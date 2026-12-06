@@ -19,99 +19,96 @@ mpl.rcParams.update(
         "ps.fonttype": 42,
         "font.family": "Times New Roman",
         "mathtext.fontset": "stix",
-        "font.size": 12.5,
+        "font.size": 10.0,
         "text.color": "#000000",
         "axes.labelcolor": "#000000",
         "axes.titlecolor": "#000000",
         "axes.edgecolor": "#000000",
-        "axes.titlesize": 13.2,
+        "axes.titlesize": 10.0,
         "axes.titleweight": "bold",
-        "axes.labelsize": 12.5,
+        "axes.labelsize": 9.8,
         "xtick.color": "#000000",
         "ytick.color": "#000000",
-        "xtick.labelsize": 11.0,
-        "ytick.labelsize": 11.0,
+        "xtick.labelsize": 9.0,
+        "ytick.labelsize": 9.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
-        "xtick.major.size": 4.2,
-        "ytick.major.size": 4.2,
-        "axes.linewidth": 1.0,
+        "xtick.major.size": 3.6,
+        "ytick.major.size": 3.6,
+        "axes.linewidth": 0.85,
         "grid.color": "#CBD5E1",
         "grid.alpha": 0.40,
         "grid.linestyle": "--",
-        "grid.linewidth": 0.55,
+        "grid.linewidth": 0.50,
     }
 )
 
-# Maximally distinct 12-curve palette:
-# - Reference (MC): thick pure black solid
-# - PI-WCE-DeepONet (Ours): vivid crimson red with large white-filled circles
-# - 10 Baselines: 10 non-overlapping hues + distinct dash patterns + staggered white-edged markers
+# Maximally distinct 12-curve palette scaled cleanly for 8.50 in JCP canvas:
 STYLE_MAP: List[Tuple[str, str, Dict]] = [
     (
         "pi_wce_ours",
         "PI-WCE-DeepONet (Ours)",
         {
             "color": "#E60026",
-            "lw": 2.9,
+            "lw": 2.05,
             "ls": "--",
             "marker": "o",
             "markevery": (0, 5),
-            "ms": 6.4,
+            "ms": 4.6,
             "mfc": "#FFFFFF",
-            "mew": 1.8,
+            "mew": 1.30,
             "zorder": 29,
         },
     ),
     (
         "wce_no",
         "WCE-NO (Supervised)",
-        {"color": "#FF6B00", "lw": 1.85, "ls": (0, (6, 2, 1.5, 2)), "marker": "^", "markevery": (1, 6), "ms": 5.8, "mec": "#FFFFFF", "mew": 0.6, "zorder": 21},
+        {"color": "#FF6B00", "lw": 1.30, "ls": (0, (6, 2, 1.5, 2)), "marker": "^", "markevery": (1, 6), "ms": 4.0, "mec": "#FFFFFF", "mew": 0.5, "zorder": 21},
     ),
     (
         "kl_pi_deeponet",
         "KL-PI-DeepONet",
-        {"color": "#7B2CBF", "lw": 1.85, "ls": (0, (1.5, 1.5)), "marker": "s", "markevery": (2, 6), "ms": 5.0, "mec": "#FFFFFF", "mew": 0.6, "zorder": 20},
+        {"color": "#7B2CBF", "lw": 1.30, "ls": (0, (1.5, 1.5)), "marker": "s", "markevery": (2, 6), "ms": 3.6, "mec": "#FFFFFF", "mew": 0.5, "zorder": 20},
     ),
     (
         "fno_2d",
         "FNO-2D (Supervised)",
-        {"color": "#00B4D8", "lw": 1.75, "ls": (0, (8, 2)), "marker": "D", "markevery": (3, 6), "ms": 5.0, "mec": "#FFFFFF", "mew": 0.6, "zorder": 19},
+        {"color": "#00B4D8", "lw": 1.25, "ls": (0, (8, 2)), "marker": "D", "markevery": (3, 6), "ms": 3.6, "mec": "#FFFFFF", "mew": 0.5, "zorder": 19},
     ),
     (
         "pi_wce_meanpool",
         "PI-WCE (Mean-Pool)",
-        {"color": "#15803D", "lw": 1.65, "ls": "-", "marker": "v", "markevery": (4, 6), "ms": 5.6, "mec": "#FFFFFF", "mew": 0.6, "zorder": 15},
+        {"color": "#15803D", "lw": 1.20, "ls": "-", "marker": "v", "markevery": (4, 6), "ms": 3.9, "mec": "#FFFFFF", "mew": 0.5, "zorder": 15},
     ),
     (
         "pi_wce_softic",
         "PI-WCE (Soft-IC)",
-        {"color": "#EAB308", "lw": 1.75, "ls": (0, (4, 2)), "marker": "P", "markevery": (5, 6), "ms": 5.8, "mec": "#000000", "mew": 0.5, "zorder": 14},
+        {"color": "#EAB308", "lw": 1.25, "ls": (0, (4, 2)), "marker": "P", "markevery": (5, 6), "ms": 4.0, "mec": "#000000", "mew": 0.45, "zorder": 14},
     ),
     (
         "wce_p1",
         r"Truncated WCE ($P=1$)",
-        {"color": "#1D4ED8", "lw": 1.65, "ls": (0, (3, 1.5, 1, 1.5, 1, 1.5)), "marker": "<", "markevery": (0, 6), "ms": 5.5, "mec": "#FFFFFF", "mew": 0.6, "zorder": 13},
+        {"color": "#1D4ED8", "lw": 1.20, "ls": (0, (3, 1.5, 1, 1.5, 1, 1.5)), "marker": "<", "markevery": (0, 6), "ms": 3.9, "mec": "#FFFFFF", "mew": 0.5, "zorder": 13},
     ),
     (
         "vanilla_deeponet",
         "Vanilla DeepONet",
-        {"color": "#78350F", "lw": 1.65, "ls": ":", "marker": "X", "markevery": (1, 6), "ms": 5.6, "mec": "#FFFFFF", "mew": 0.6, "zorder": 12},
+        {"color": "#78350F", "lw": 1.20, "ls": ":", "marker": "X", "markevery": (1, 6), "ms": 3.9, "mec": "#FFFFFF", "mew": 0.5, "zorder": 12},
     ),
     (
         "sdeonet",
         "SDEONet (Pathwise)",
-        {"color": "#65A30D", "lw": 1.65, "ls": (0, (5, 1.5, 1, 1.5)), "marker": ">", "markevery": (2, 6), "ms": 5.5, "mec": "#FFFFFF", "mew": 0.6, "zorder": 11},
+        {"color": "#65A30D", "lw": 1.20, "ls": (0, (5, 1.5, 1, 1.5)), "marker": ">", "markevery": (2, 6), "ms": 3.9, "mec": "#FFFFFF", "mew": 0.5, "zorder": 11},
     ),
     (
         "gpc_deeponet",
         "gPC-DeepONet",
-        {"color": "#EC4899", "lw": 1.65, "ls": (0, (2, 1.5)), "marker": "*", "markevery": (3, 6), "ms": 6.8, "mec": "#FFFFFF", "mew": 0.5, "zorder": 10},
+        {"color": "#EC4899", "lw": 1.20, "ls": (0, (2, 1.5)), "marker": "*", "markevery": (3, 6), "ms": 4.7, "mec": "#FFFFFF", "mew": 0.45, "zorder": 10},
     ),
     (
         "meanfield_pi",
         "Mean-Field PI-DeepONet",
-        {"color": "#475569", "lw": 1.65, "ls": (0, (10, 2, 2, 2)), "marker": "h", "markevery": (4, 6), "ms": 5.5, "mec": "#FFFFFF", "mew": 0.6, "zorder": 9},
+        {"color": "#475569", "lw": 1.20, "ls": (0, (10, 2, 2, 2)), "marker": "h", "markevery": (4, 6), "ms": 3.9, "mec": "#FFFFFF", "mew": 0.5, "zorder": 9},
     ),
 ]
 
@@ -120,7 +117,7 @@ def _style_ax(ax: plt.Axes) -> None:
     for sp in ("top", "right", "left", "bottom"):
         ax.spines[sp].set_visible(True)
         ax.spines[sp].set_color("#000000")
-        ax.spines[sp].set_linewidth(1.0)
+        ax.spines[sp].set_linewidth(0.85)
     ax.tick_params(axis="both", which="both", direction="in", top=True, right=True, colors="#000000")
     ax.grid(True, axis="both")
 
@@ -139,7 +136,7 @@ def _plot_panel(
     handles, labels = [], []
 
     (h_ref,) = ax.plot(
-        x, ref, color="#000000", lw=3.2, ls="-", label="Reference (MC)", zorder=30
+        x, ref, color="#000000", lw=2.25, ls="-", label="Reference (MC)", zorder=30
     )
     if collect_handles:
         handles.append(h_ref)
@@ -151,7 +148,7 @@ def _plot_panel(
             x,
             data[cwce_key],
             color="#64748B",
-            lw=2.2,
+            lw=1.60,
             ls=(0, (5, 2)),
             label="Classical WCE (same truncation)",
             zorder=28,
@@ -212,16 +209,16 @@ def main() -> None:
     adv = np.load(data_dir / "responses_advdiff.npz")
     bur = np.load(data_dir / "responses_burgers.npz")
 
-    fig = plt.figure(figsize=(13.6, 10.8))
+    fig = plt.figure(figsize=(8.50, 6.85))
     gs = GridSpec(
         2,
         2,
         figure=fig,
-        hspace=0.32,
+        hspace=0.33,
         wspace=0.22,
-        top=0.845,
-        bottom=0.065,
-        left=0.065,
+        top=0.835,
+        bottom=0.075,
+        left=0.082,
         right=0.985,
     )
 
@@ -234,7 +231,7 @@ def main() -> None:
         ax_a,
         adv,
         "mean_ref_T",
-        r"(a) Advection–Diffusion ($v=0.6,\,\nu=0.05,\,\sigma=0.20$): Mean $\mathbb{E}[u(x, T)]$",
+        r"(a) Adv.–Diff. ($v\!=\!0.6,\,\nu\!=\!0.05,\,\sigma\!=\!0.20$): $\mathbb{E}[u(x, T)]$",
         r"$\mathbb{E}[u(x, T)]$",
         ylim=_compute_mean_ylim(adv),
         collect_handles=True,
@@ -243,7 +240,7 @@ def main() -> None:
         ax_b,
         adv,
         "var_ref_T",
-        r"(b) Advection–Diffusion: Variance $\mathrm{Var}[u(x, T)]$",
+        r"(b) Adv.–Diff.: Variance $\mathrm{Var}[u(x, T)]$",
         r"$\mathrm{Var}[u(x, T)]$",
         ylim=_compute_var_ylim(adv, pad_top=1.15),
     )
@@ -251,7 +248,7 @@ def main() -> None:
         ax_c,
         bur,
         "mean_ref_T",
-        r"(c) Stochastic Burgers OOD ($\nu=0.03,\,\sigma=0.30$): Mean $\mathbb{E}[u(x, T)]$",
+        r"(c) Burgers OOD ($\nu\!=\!0.03,\,\sigma\!=\!0.30$): $\mathbb{E}[u(x, T)]$",
         r"$\mathbb{E}[u(x, T)]$",
         ylim=_compute_mean_ylim(bur),
     )
@@ -261,24 +258,24 @@ def main() -> None:
         ax_d,
         bur,
         "var_ref_T",
-        r"(d) Stochastic Burgers OOD: Variance $\mathrm{Var}[u(x, T)]$ (Zoomed Core)",
+        r"(d) Burgers OOD: $\mathrm{Var}[u(x, T)]$ (Zoomed Core)",
         r"$\mathrm{Var}[u(x, T)]$",
         ylim=_compute_var_ylim(bur, pad_top=1.18),
     )
-    ax_ins = inset_axes(ax_d, width="36%", height="34%", loc="upper right", borderpad=0.9)
+    ax_ins = inset_axes(ax_d, width="37%", height="35%", loc="upper right", borderpad=0.8)
     ax_ins.set_zorder(35)
     ax_ins.patch.set_facecolor("white")
     ax_ins.patch.set_alpha(0.97)
     x_b = bur["x_eval"]
     max_all_bur = float(bur["var_ref_T"].max())
-    ax_ins.plot(x_b, bur["var_ref_T"], color="#000000", lw=1.8)
+    ax_ins.plot(x_b, bur["var_ref_T"], color="#000000", lw=1.35)
     if "classical_wce__var_T" in bur:
         max_all_bur = max(max_all_bur, float(bur["classical_wce__var_T"].max()))
         ax_ins.plot(
             x_b,
             bur["classical_wce__var_T"],
             color="#64748B",
-            lw=1.5,
+            lw=1.15,
             ls=(0, (5, 2)),
             zorder=28,
         )
@@ -286,7 +283,7 @@ def main() -> None:
         k = f"{slug}__var_T"
         if k in bur:
             max_all_bur = max(max_all_bur, float(bur[k].max()))
-            kw_ins = {**kw, "lw": max(0.9, kw["lw"] * 0.55)}
+            kw_ins = {**kw, "lw": max(0.70, kw["lw"] * 0.55)}
             for mk in ("marker", "markevery", "ms", "mfc", "mew", "mec"):
                 kw_ins.pop(mk, None)
             ax_ins.plot(x_b, bur[k], **kw_ins)
@@ -299,17 +296,20 @@ def main() -> None:
         transform=ax_ins.transAxes,
         ha="center",
         va="top",
-        fontsize=8.6,
+        fontsize=7.2,
         fontweight="bold",
         color="#000000",
-        bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.92),
+        bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.92),
         zorder=40,
     )
-    ax_ins.tick_params(labelsize=8.0, direction="in", top=True, right=True)
+    ax_ins.set_xticks([0.0, 0.5, 1.0])
+    ax_ins.set_xticklabels(["0", "0.5", "1"])
+    ax_ins.set_yticks([0.1, 0.2, 0.3])
+    ax_ins.tick_params(labelsize=6.8, direction="in", top=True, right=True)
     ax_ins.grid(True, alpha=0.3)
 
     if "classical_wce__mean_T" in bur or "classical_wce__mean_T" in adv:
-        h_cwce = Line2D([0], [0], color="#64748B", lw=2.2, ls=(0, (5, 2)))
+        h_cwce = Line2D([0], [0], color="#64748B", lw=1.60, ls=(0, (5, 2)))
         handles.insert(1, h_cwce)
         labels.insert(1, "Classical WCE (same truncation)")
 
@@ -317,13 +317,13 @@ def main() -> None:
         handles,
         labels,
         loc="upper center",
-        bbox_to_anchor=(0.525, 0.99),
+        bbox_to_anchor=(0.515, 0.992),
         ncol=4,
         frameon=False,
-        fontsize=11.0,
-        columnspacing=1.4,
-        handlelength=2.6,
-        handletextpad=0.5,
+        fontsize=8.6,
+        columnspacing=1.0,
+        handlelength=2.1,
+        handletextpad=0.45,
     )
 
     pdf_path = out_dir / "fig7_10baselines_comparison.pdf"
