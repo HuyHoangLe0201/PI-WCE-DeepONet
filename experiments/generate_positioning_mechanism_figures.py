@@ -27,7 +27,7 @@ mpl.rcParams.update(
         "ps.fonttype": 42,
         "font.family": "Times New Roman",
         "mathtext.fontset": "stix",
-        "font.size": 7.8,
+        "font.size": 9.2,
         "text.color": "#000000",
         "axes.labelcolor": "#000000",
         "axes.titlecolor": "#000000",
@@ -263,8 +263,8 @@ def generate_positioning_figure(out_stem: Path) -> None:
         ax.add_patch(Rectangle((x0, y0), w, h, facecolor="white", edgecolor=EDGE_DARK, lw=0.92, zorder=2))
         hdr_h = 0.34
         ax.plot([x0, x0 + w], [y0 + h - hdr_h, y0 + h - hdr_h], color=RULE_GRAY, lw=0.60, zorder=3)
-        ax.text(x0 + 0.08, y0 + h - 0.50 * hdr_h, title, ha="left", va="center", fontsize=9.6, fontweight="bold", color=INK, zorder=5)
-        ax.text(x0 + w - 0.07, y0 + h - 0.50 * hdr_h, right_tag, ha="right", va="center", fontsize=8.4, color=INK, zorder=5)
+        ax.text(x0 + 0.06, y0 + h - 0.50 * hdr_h, title, ha="left", va="center", fontsize=10.0, fontweight="bold", color=INK, zorder=5)
+        ax.text(x0 + w - 0.06, y0 + h - 0.50 * hdr_h, right_tag, ha="right", va="center", fontsize=8.8, color=INK, zorder=5)
         host = ax.inset_axes(
             [x0 + 0.08, y0 + 0.07, w - 0.16, h - hdr_h - 0.14],
             transform=ax.transData,
@@ -277,8 +277,8 @@ def generate_positioning_figure(out_stem: Path) -> None:
         host.set_facecolor("white")
         return host
 
-    W, H = 2.54, 1.82
-    X_L, X_R = 0.08, 5.88
+    W, H = 2.66, 1.82
+    X_L, X_R = 0.06, 5.78
     Y_T, Y_B = 3.63, 0.10
     x_mid = 0.5 * ((X_L + W) + X_R)      # 4.25
     y_vert_mid = 0.5 * (Y_T + Y_B + H)   # 2.775
@@ -304,20 +304,20 @@ def generate_positioning_figure(out_stem: Path) -> None:
     in_k_u.set_ylim(-0.18, 2.95)
     in_k_u.text(
         0.04, 2.80, r"$u_0^{(b)} \in C_{\mathrm{per}}^2$, $\{x_s\}$",
-        fontsize=8.8, color=INK, va="top", ha="left",
+        fontsize=9.4, color=INK, va="top", ha="left",
         bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor="none", alpha=0.88), zorder=5,
     )
 
-    in_k_th.set_facecolor(SOFT_PILL)
+    in_k_th.set_facecolor("white")
     for g_val in (0.33, 0.66):
         in_k_th.axvline(g_val, color=GRID, lw=0.45, ls=":", zorder=1)
-    in_k_th.add_patch(Rectangle((0.10, 0.08), 0.80, 0.45, facecolor=SOFT_NAVY, edgecolor=NAVY, ls="--", lw=0.70, zorder=1.5))
-    in_k_th.add_patch(Rectangle((0.10, 0.57), 0.80, 0.24, facecolor=SOFT_ORANGE_PILL, edgecolor=ORANGE, ls=":", lw=0.70, zorder=1.5))
+    in_k_th.add_patch(Rectangle((0.10, 0.08), 0.80, 0.45, facecolor="white", edgecolor=NAVY, ls="--", lw=0.80, zorder=1.5))
+    in_k_th.add_patch(Rectangle((0.10, 0.57), 0.80, 0.24, facecolor="white", edgecolor=ORANGE, ls=":", lw=0.80, zorder=1.5))
     in_k_th.scatter([0.26, 0.68, 0.46], [0.22, 0.40, 0.32], s=14.0, color=[NAVY, TEAL, SLATE], edgecolors=INK, linewidths=0.45, zorder=4)
     in_k_th.scatter([0.34, 0.72], [0.69, 0.71], marker="^", s=15.0, facecolors="white", edgecolors=ORANGE, linewidths=0.85, zorder=4)
     in_k_th.set_xlim(0.0, 1.0)
     in_k_th.set_ylim(0.0, 1.18)
-    in_k_th.text(0.50, 1.12, r"$\Theta(\nu,\sigma)$", fontsize=8.6, color=INK, fontweight="bold", ha="center", va="top")
+    in_k_th.text(0.50, 1.12, r"$\Theta(\nu,\sigma)$", fontsize=9.2, color=INK, fontweight="bold", ha="center", va="top")
 
     # --- Top-Right: Bochner Space H ---
     host_h = _tikz_panel(X_R, Y_T, W, H, r"Bochner Space $\mathcal{H}$", r"$L^2(\mathcal{W},\mathbb{P};L^2_{x,t})$")
@@ -355,7 +355,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     in_h.set_ylim(0.01, 1.88)
     in_h.text(
         0.04, 1.77, r"Singular $dW$: $\partial_t u \notin L^2$",
-        fontsize=8.8, color=INK, va="top", ha="left",
+        fontsize=9.4, color=INK, va="top", ha="left",
         bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor="none", alpha=0.88), zorder=5,
     )
 
@@ -387,7 +387,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     in_h_field.set_xlim(0.0, 1.0)
     in_h_field.set_ylim(0.0, 1.12)
     in_h_field.axhline(0.80, color=GRID, lw=0.60, zorder=3)
-    in_h_field.text(0.50, 1.07, r"$u(x,t;\omega)$", fontsize=8.4, color=INK, fontweight="bold", ha="center", va="top")
+    in_h_field.text(0.50, 1.07, r"$u(x,t;\omega)$", fontsize=9.2, color=INK, fontweight="bold", ha="center", va="top")
 
     # --- Compute exact analytical WCE solution ---
     idx_e = MultiIndexSet(4, 2)
@@ -423,13 +423,13 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ymin_w = min(float(np.min(u_p2)) - 0.36, -0.52)
     in_wce.set_xlim(0.0, 1.0)
     in_wce.set_ylim(ymin_w, ymax_w * 1.42)
-    in_wce.text(0.04, ymax_w * 1.33, r"$C^{2,1}$; $\mathcal{H}_0\!\perp\!\mathcal{H}_1\!\perp\!\mathcal{H}_2$", fontsize=8.8, color=INK, va="top", ha="left", zorder=5)
-    in_wce.text(0.95, float(u_p0[-1]) + 0.07, r"$p=0$", fontsize=8.8, color=INK, fontweight="bold", ha="right", va="bottom")
-    in_wce.text(0.45, float(u_p1[42]) + 0.06, r"$p=1$", fontsize=8.8, color=INK, fontweight="bold", ha="center", va="bottom")
+    in_wce.text(0.04, ymax_w * 1.33, r"$C^{2,1}$; $\mathcal{H}_0\!\perp\!\mathcal{H}_1\!\perp\!\mathcal{H}_2$", fontsize=9.4, color=INK, va="top", ha="left", zorder=5)
+    in_wce.text(0.95, float(u_p0[-1]) + 0.07, r"$p=0$", fontsize=9.4, color=INK, fontweight="bold", ha="right", va="bottom")
+    in_wce.text(0.45, float(u_p1[42]) + 0.06, r"$p=1$", fontsize=9.4, color=INK, fontweight="bold", ha="center", va="bottom")
     idx_min_p2 = int(np.argmin(u_p2))
-    in_wce.text(float(t_np[idx_min_p2]), float(u_p2[idx_min_p2]) - 0.06, r"$p=2$", fontsize=8.8, color=INK, fontweight="bold", ha="center", va="top")
+    in_wce.text(float(t_np[idx_min_p2]), float(u_p2[idx_min_p2]) - 0.06, r"$p=2$", fontsize=9.4, color=INK, fontweight="bold", ha="center", va="top")
 
-    in_fock.set_facecolor(SOFT_PILL)
+    in_fock.set_facecolor("white")
     e_h0 = float(np.mean(u_modes[0] ** 2))
     e_h1 = float(np.sum(np.mean(u_modes[1:5] ** 2, axis=(1, 2))))
     e_h2 = float(np.sum(np.mean(u_modes[5:] ** 2, axis=(1, 2))))
@@ -438,10 +438,10 @@ def generate_positioning_figure(out_stem: Path) -> None:
     in_fock.axhline(0.0, color=GRID, lw=0.60, zorder=2)
     in_fock.bar([0, 1, 2], e_bars, width=0.58, color=[NAVY, TEAL, ORANGE], edgecolor=INK, linewidth=0.55, zorder=3)
     for b_i in (0, 1, 2):
-        in_fock.text(b_i, -0.05, str(b_i), fontsize=8.2, color=INK, ha="center", va="top")
+        in_fock.text(b_i, -0.05, str(b_i), fontsize=9.2, color=INK, ha="center", va="top")
     in_fock.set_xlim(-0.6, 2.6)
     in_fock.set_ylim(-0.28, 1.42)
-    in_fock.text(1.0, 1.34, r"$\|\mathcal{H}_p\|^2$", fontsize=8.8, color=INK, fontweight="bold", ha="center", va="top")
+    in_fock.text(1.0, 1.34, r"$\|\mathcal{H}_p\|^2$", fontsize=9.4, color=INK, fontweight="bold", ha="center", va="top")
 
     # --- Bottom-Right: Moment Space M(u) ---
     host_m = _tikz_panel(X_R, Y_B, W, H, r"Moment Space $\mathcal{M}(u)$", r"$(\mathbb{E},\mathrm{Var},\mathrm{Cov})$")
@@ -484,10 +484,10 @@ def generate_positioning_figure(out_stem: Path) -> None:
     span_m = ymax_m - ymin_m
     in_m.set_xlim(0.0, 1.0)
     in_m.set_ylim(ymin_m - 0.14 * span_m, ymax_m + 0.44 * span_m)
-    in_m.text(0.04, ymax_m + 0.36 * span_m, r"$\mathbb{E}[u]\pm 2\,\mathrm{SD}$", fontsize=8.6, color=INK, va="top", ha="left", zorder=5)
-    in_m.text(0.86, ymax_m + 0.36 * span_m, r"$p(u)$", fontsize=8.6, color=INK, va="top", ha="center", zorder=5)
+    in_m.text(0.04, ymax_m + 0.36 * span_m, r"$\mathbb{E}[u]\pm 2\,\mathrm{SD}$", fontsize=9.3, color=INK, va="top", ha="left", zorder=5)
+    in_m.text(0.86, ymax_m + 0.36 * span_m, r"$p(u)$", fontsize=9.3, color=INK, va="top", ha="center", zorder=5)
 
-    in_cov_pane.set_facecolor(SOFT_PILL)
+    in_cov_pane.set_facecolor("white")
     sub_cov = u_modes_m[1:, ::4, -1]
     cov_mat = sub_cov.T @ sub_cov
     in_cov_pane.imshow(cov_mat, cmap="Blues", aspect="auto", origin="upper", extent=[0.08, 0.92, 0.33, 0.80], zorder=2)
@@ -500,7 +500,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     in_cov_pane.plot(xc, cov_norm, color=NAVY, lw=1.00, zorder=3)
     in_cov_pane.set_xlim(0.0, 1.0)
     in_cov_pane.set_ylim(0.0, 1.12)
-    in_cov_pane.text(0.50, 1.07, r"$\mathrm{Cov}(x,x')$", fontsize=8.2, color=INK, fontweight="bold", ha="center", va="top")
+    in_cov_pane.text(0.50, 1.07, r"$\mathrm{Cov}(x,x')$", fontsize=9.2, color=INK, fontweight="bold", ha="center", va="top")
 
     # ==================== 2. PURE TIKZ MORPHISM ARROWS (ZERO HALOS / PORT DOTS / BANNERS) ====================
     # --- Top Corridor ---
@@ -510,7 +510,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_mid, y_kl + 0.07,
         "Pathwise KL + PI-DeepONet\n" + r"(WZ drift; $\mathcal{O}(M)$ var.)",
-        ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=INK,
+        ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=INK,
     )
 
     y_exact = Y_T + 0.84
@@ -518,7 +518,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_mid, y_exact + 0.07,
         r"Exact Rough Itô Operator $\mathcal{G}^\dagger$",
-        ha="center", va="bottom", fontsize=10.5, fontweight="bold", color=INK,
+        ha="center", va="bottom", fontsize=11.2, fontweight="bold", color=INK,
     )
 
     y_sup = Y_T + 0.34
@@ -526,7 +526,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_mid, y_sup - 0.07,
         "Supervised NO / WCE-NO\n" + r"(offline MC data; OOD $\sigma$ shift)",
-        ha="center", va="top", fontsize=9.0, fontweight="bold", color=INK,
+        ha="center", va="top", fontsize=9.5, fontweight="bold", color=INK,
     )
 
     # --- Left Vertical Corridor ---
@@ -535,7 +535,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_cwce - 0.10, y_vert_mid,
         "Classical WCE\n/ Modal PINNs\n" + r"(1 fixed $u_0,\theta$)",
-        ha="right", va="center", fontsize=9.0, fontweight="bold", color=INK,
+        ha="right", va="center", fontsize=9.5, fontweight="bold", color=INK,
     )
 
     x_ours = 1.62
@@ -545,7 +545,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
         r"PI-WCE-DeepONet $\mathcal{G}_\Phi$"
         + "\n"
         + r"(Ours; $\widetilde{\mathcal{R}}_\gamma=0$, $0$ MC)",
-        ha="left", va="center", fontsize=10.0, fontweight="bold", color=INK, zorder=7,
+        ha="left", va="center", fontsize=10.6, fontweight="bold", color=INK, zorder=7,
     )
 
     # --- Centered Commutativity Emblem at x_mid = 4.25 ---
@@ -561,13 +561,13 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_mid + 0.38, y_vert_mid,
         r"$\mathcal{M}\circ\mathcal{G}^\dagger \approx \mathcal{S}\circ\mathcal{G}_\Phi$",
-        ha="center", va="center", fontsize=10.2, fontweight="bold", color=INK,
+        ha="center", va="center", fontsize=10.8, fontweight="bold", color=INK,
         bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none"), zorder=6,
     )
     ax.text(
         x_mid + 0.38, y_vert_mid - 0.56,
         r"$\varepsilon_{\mathrm{trunc}} + \varepsilon_{\mathrm{opt}}$",
-        ha="center", va="top", fontsize=9.2, color=INK,
+        ha="center", va="top", fontsize=9.8, color=INK,
     )
 
     # --- Right Vertical Corridor ---
@@ -576,7 +576,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_mc + 0.11, y_vert_mid,
         "Classical MC & Rollouts\n" + r"$\mathcal{O}(N_{\mathrm{MC}}^{-1/2})$ sampling",
-        ha="left", va="center", fontsize=9.4, fontweight="bold", color=INK,
+        ha="left", va="center", fontsize=9.8, fontweight="bold", color=INK,
     )
 
     # --- Bottom Corridor (1-Pass Parseval Isometry S) ---
@@ -585,12 +585,12 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.text(
         x_mid, y_bot + 0.10,
         r"1-Pass Parseval Isometry $\mathcal{S}$",
-        ha="center", va="bottom", fontsize=11.0, fontweight="bold", color=INK,
+        ha="center", va="bottom", fontsize=11.6, fontweight="bold", color=INK,
     )
     ax.text(
         x_mid, y_bot - 0.11,
         r"$\langle H_\alpha, H_\beta\rangle_{\mathbb{P}} = \delta_{\alpha\beta} \Rightarrow (\hat{u}_{\mathbf{0}},\, \|\hat{\mathbf{u}}_{\geq 1}\|_2^2)$",
-        ha="center", va="top", fontsize=10.0, color=INK,
+        ha="center", va="top", fontsize=10.6, color=INK,
     )
 
     _save_fig(fig, out_stem)
@@ -600,7 +600,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     """Figure 3: Clean 2x2 JCP/pgfplots Mechanism Analysis (8.50 x 6.80 in)."""
     fig = plt.figure(figsize=(8.50, 6.80))
     outer = GridSpec(2, 2, figure=fig, hspace=0.48, wspace=0.25, left=0.072, right=0.985, top=0.885, bottom=0.082)
-    SUB_KW = dict(width_ratios=[1.0, 1.0], wspace=0.50)
+    SUB_KW = dict(width_ratios=[1.0, 1.0], wspace=0.58)
 
     # ==================== (a) TRIANGULAR PROPAGATOR & FELDHEIM SPARSITY ====================
     sub_a = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 0], **SUB_KW)
@@ -635,18 +635,18 @@ def generate_mechanism_figure(out_stem: Path) -> None:
         ax_a1.axhline(b, color=INK, ls="--", lw=0.85, zorder=4)
 
     ax_a1.set_xticks([0, 2.5, 9.5])
-    ax_a1.set_xticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.2)
+    ax_a1.set_xticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.5)
     ax_a1.set_yticks([0, 2.5, 9.5])
-    ax_a1.set_yticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.2)
-    ax_a1.set_xlabel(r"Source shell $\beta$", fontsize=10.0)
-    ax_a1.set_ylabel(r"Target eq. $\gamma$", fontsize=10.0)
+    ax_a1.set_yticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.5)
+    ax_a1.set_xlabel(r"Source shell $\beta$", fontsize=10.2)
+    ax_a1.set_ylabel(r"Target eq. $\gamma$", fontsize=10.2)
     ax_a1.tick_params(direction="out", length=2.8, width=0.70)
     ax_a1.set_box_aspect(1.0)
-    ax_a1.set_title(r"Propagator ($J=15$)", fontsize=10.0, fontweight="bold", pad=6)
+    ax_a1.set_title(r"Propagator ($J=15$)", fontsize=10.2, fontweight="bold", pad=6)
 
     ax_a1.text(
         9.6, 2.5, "Upper Itô = 0\n(Zero WZ drift)",
-        ha="center", va="center", fontsize=8.0, color=INK,
+        ha="center", va="center", fontsize=8.6, color=INK,
         bbox=dict(boxstyle="square,pad=0.14", facecolor="white", edgecolor=GRID, lw=0.65), zorder=5,
     )
 
@@ -667,27 +667,27 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_a2.fill_between(j_comb_arr, nnz_arr, dense_arr, color=NAVY, alpha=0.10)
     ax_a2.axhline(512.0, color=TEAL, ls=":", lw=1.20, label=r"Chunk $N_{\mathrm{blk}}$")
     ax_a2.set_xlim(4.0, 220.0)
-    ax_a2.set_ylim(25.0, 1.8e7)
+    ax_a2.set_ylim(25.0, 6.0e7)
     ax_a2.set_xticks([6, 15, 45, 136])
-    ax_a2.set_xticklabels(["6", "15", "45", "136"], fontsize=8.8)
+    ax_a2.set_xticklabels(["6", "15", "45", "136"], fontsize=9.2)
     ax_a2.set_yticks([1e2, 1e4, 1e6])
     ax_a2.minorticks_off()
-    ax_a2.set_xlabel(r"Chaos modes $J$ ($P=2$)", fontsize=10.0)
-    ax_a2.set_ylabel("Triad ops (log)", fontsize=10.0)
-    ax_a2.tick_params(direction="in", which="major", top=True, right=True, labelsize=8.8)
+    ax_a2.set_xlabel(r"Chaos modes $J$ ($P=2$)", fontsize=10.2)
+    ax_a2.set_ylabel("Triad ops (log)", fontsize=10.2)
+    ax_a2.tick_params(direction="in", which="major", top=True, right=True, labelsize=9.2)
     ax_a2.grid(True, which="major", ls="--", alpha=0.35, color=GRID, lw=0.45)
-    ax_a2.legend(loc="upper left", fontsize=8.0, handlelength=1.1, borderpad=0.20)
+    ax_a2.legend(loc="upper left", fontsize=8.3, handlelength=1.1, borderpad=0.18, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
     sparsity_pct = 100.0 * (1.0 - nnz_arr[-1] / dense_arr[-1])
     ratio_x = int(round(dense_arr[-1] / nnz_arr[-1]))
     ax_a2.annotate(
         f"{sparsity_pct:.1f}% sparse\n({ratio_x}" + r"$\times$)",
         xy=(136.0, nnz_arr[-1] * 0.85),
-        xytext=(52.0, 92.0),
-        ha="center", va="center", fontsize=8.0, fontweight="bold", color=INK,
+        xytext=(58.0, 74.0),
+        ha="center", va="center", fontsize=8.4, fontweight="bold", color=INK,
         arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.85, shrinkA=2, shrinkB=2),
     )
     ax_a2.set_box_aspect(1.0)
-    ax_a2.set_title("Feldheim Sparsity", fontsize=10.0, fontweight="bold", pad=6)
+    ax_a2.set_title("Feldheim Sparsity", fontsize=10.2, fontweight="bold", pad=6)
 
     # ==================== (b) STIEFEL GRAM MATRIX & SEPARABLE JVP SCALING ====================
     sub_b = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 1], **SUB_KW)
@@ -722,27 +722,27 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_b1.plot([-0.5, J - 0.5], [-0.5, J - 0.5], color=ORANGE, ls="--", lw=1.05, zorder=4)
     ax_b1.text(
         10.2, 2.3, f"Stiefel: {mean_st_off:.2f}",
-        ha="center", va="center", fontsize=7.8, fontweight="bold", color=INK,
+        ha="center", va="center", fontsize=8.5, fontweight="bold", color=INK,
         bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor=GRID, lw=0.60), zorder=5,
     )
     ax_b1.text(
         7.8, 12.0, f"MLP: {mean_mlp_off:.2f}",
-        ha="center", va="center", fontsize=7.8, fontweight="bold", color=INK,
+        ha="center", va="center", fontsize=8.5, fontweight="bold", color=INK,
         bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor=GRID, lw=0.60), zorder=5,
     )
     ax_b1.set_xticks([0, 2.5, 9.5])
-    ax_b1.set_xticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.2)
+    ax_b1.set_xticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.5)
     ax_b1.set_yticks([0, 2.5, 9.5])
-    ax_b1.set_yticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.2)
-    ax_b1.set_xlabel(r"Chaos shell $\beta$", fontsize=10.0)
-    ax_b1.set_ylabel(r"Chaos shell $\alpha$", fontsize=10.0)
+    ax_b1.set_yticklabels([r"$\mathcal{H}_0$", r"$\mathcal{H}_1$", r"$\mathcal{H}_2$"], fontsize=9.5)
+    ax_b1.set_xlabel(r"Chaos shell $\beta$", fontsize=10.2)
+    ax_b1.set_ylabel(r"Chaos shell $\alpha$", fontsize=10.2)
     ax_b1.tick_params(direction="out", length=2.8, width=0.70)
     ax_b1.set_box_aspect(1.0)
-    ax_b1.set_title(r"Gram $|\cos|$: Stiefel vs. MLP", fontsize=9.8, fontweight="bold", pad=6)
+    ax_b1.set_title(r"Gram $|\cos|$: Stiefel vs. MLP", fontsize=10.2, fontweight="bold", pad=6)
 
     cax_b1 = ax_b1.inset_axes([1.03, 0.0, 0.048, 1.0])
     cb = fig.colorbar(im_b1, cax=cax_b1, ticks=[0.0, 0.5, 1.0])
-    cb.ax.tick_params(labelsize=7.8, length=2.0, width=0.65, pad=1.0)
+    cb.ax.tick_params(labelsize=8.8, length=2.0, width=0.65, pad=1.0)
     cb.outline.set_linewidth(0.70)
 
     j_vals = np.logspace(1.0, 3.0, 60)
@@ -758,21 +758,21 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     _arrow(ax_b2, (320.0, 4.6), (320.0, 240.0), color=INK, lw=0.90, scale=7.8, arrowstyle="<|-|>", zorder=5)
     ax_b2.text(
         245.0, 28.0, r"$\mathcal{O}(J)$ gap",
-        ha="right", va="center", fontsize=8.2, fontweight="bold", color=INK,
+        ha="right", va="center", fontsize=8.8, fontweight="bold", color=INK,
         bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.88),
     )
     ax_b2.set_xlim(7.0, 1400.0)
-    ax_b2.set_ylim(0.55, 5200.0)
+    ax_b2.set_ylim(0.55, 2.5e4)
     ax_b2.set_xticks([10, 100, 1000])
     ax_b2.set_yticks([1e0, 1e1, 1e2, 1e3])
     ax_b2.minorticks_off()
-    ax_b2.set_xlabel(r"Chaos cardinality $J$", fontsize=10.0)
-    ax_b2.set_ylabel("AD cost (rel.)", fontsize=10.0, labelpad=2.0)
-    ax_b2.tick_params(direction="in", which="major", top=True, right=True, labelsize=8.8)
+    ax_b2.set_xlabel(r"Chaos cardinality $J$", fontsize=10.2)
+    ax_b2.set_ylabel("AD cost (rel.)", fontsize=10.2, labelpad=2.0)
+    ax_b2.tick_params(direction="in", which="major", top=True, right=True, labelsize=9.2)
     ax_b2.grid(True, which="major", ls="--", alpha=0.35, color=GRID, lw=0.45)
-    ax_b2.legend(loc="upper left", fontsize=7.8, handlelength=1.1, borderpad=0.18)
+    ax_b2.legend(loc="upper left", fontsize=8.2, handlelength=1.1, borderpad=0.16, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
     ax_b2.set_box_aspect(1.0)
-    ax_b2.set_title(r"1D $\mathtt{jvp}$ Cost Decoupling", fontsize=10.0, fontweight="bold", pad=6)
+    ax_b2.set_title(r"1D $\mathtt{jvp}$ Cost Decoupling", fontsize=10.2, fontweight="bold", pad=6)
 
     # ==================== (c) QUOTIENT LIFTING & HESSIAN CONDITIONING ====================
     sub_c = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 0], **SUB_KW)
@@ -819,11 +819,11 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_c1.set_ylim(-1.14, 1.14)
     ax_c1.set_xticks([-1, 0, 1])
     ax_c1.set_yticks([-1, 0, 1])
-    ax_c1.tick_params(direction="in", top=True, right=True, labelsize=8.8)
-    ax_c1.set_xlabel(r"$\Phi_{\mathbf{0}}$", fontsize=10.0)
-    ax_c1.set_ylabel(r"$\Phi_{|\alpha|\geq 1}$", fontsize=10.0)
+    ax_c1.tick_params(direction="in", top=True, right=True, labelsize=9.2)
+    ax_c1.set_xlabel(r"$\Phi_{\mathbf{0}}$", fontsize=10.2)
+    ax_c1.set_ylabel(r"$\Phi_{|\alpha|\geq 1}$", fontsize=10.2)
     ax_c1.set_box_aspect(1.0)
-    ax_c1.set_title(r"Soft-IC ($\kappa\!\sim\!\sigma^{-4}$)", fontsize=9.8, fontweight="bold", pad=6)
+    ax_c1.set_title(r"Soft-IC ($\kappa\!\sim\!\sigma^{-4}$)", fontsize=10.2, fontweight="bold", pad=6)
 
     levels_l = np.array([0.0, 0.015, 0.05, 0.11, 0.20, 0.33, 0.50, 0.72, 0.98])
     ax_c2.contourf(GX, GY, Z_lift, levels=levels_l, cmap="Blues", extend="max", alpha=0.58)
@@ -839,11 +839,11 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_c2.set_ylim(-1.14, 1.14)
     ax_c2.set_xticks([-1, 0, 1])
     ax_c2.set_yticks([-1, 0, 1])
-    ax_c2.tick_params(direction="in", top=True, right=True, labelsize=8.8)
-    ax_c2.set_xlabel(r"$\widetilde{\Phi}_{\mathbf{0}}$", fontsize=10.0)
-    ax_c2.set_ylabel(r"$\widetilde{\Phi}_{|\alpha|\geq 1}$", fontsize=10.0, labelpad=2.0)
+    ax_c2.tick_params(direction="in", top=True, right=True, labelsize=9.2)
+    ax_c2.set_xlabel(r"$\widetilde{\Phi}_{\mathbf{0}}$", fontsize=10.2)
+    ax_c2.set_ylabel(r"$\widetilde{\Phi}_{|\alpha|\geq 1}$", fontsize=10.2, labelpad=2.0)
     ax_c2.set_box_aspect(1.0)
-    ax_c2.set_title(r"Lifted ($\kappa\!\sim\!\mathcal{O}(1)$)", fontsize=9.8, fontweight="bold", pad=6)
+    ax_c2.set_title(r"Lifted ($\kappa\!\sim\!\mathcal{O}(1)$)", fontsize=10.2, fontweight="bold", pad=6)
 
     # ==================== (d) FOCK-SHELL PARSEVAL ISOMETRY & CAUSAL MEASURE ====================
     sub_d = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 1], **SUB_KW)
@@ -861,20 +861,20 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     _arrow(ax_d1, (3.22, 1.0 / n_p[-1]), (3.22, 1.0), color=INK, lw=0.85, scale=7.5, arrowstyle="<|-|>", zorder=5)
     ax_d1.plot([3.04, 3.26], [1.0, 1.0], color=INK, lw=0.70)
     ax_d1.plot([3.04, 3.26], [1.0 / n_p[-1], 1.0 / n_p[-1]], color=INK, lw=0.70)
-    ax_d1.text(3.05, 0.14, r"$680\times$", ha="right", va="center", fontsize=8.4, fontweight="bold", color=INK)
+    ax_d1.text(2.98, 0.23, r"$680\times$", ha="right", va="center", fontsize=8.8, fontweight="bold", color=INK)
     ax_d1.set_xticks(shells)
-    ax_d1.set_xticklabels(["0\n(1)", "1\n(15)", "2\n(120)", "3\n(680)"], fontsize=8.4)
+    ax_d1.set_xticklabels(["0\n(1)", "1\n(15)", "2\n(120)", "3\n(680)"], fontsize=8.8)
     ax_d1.set_yticks([1e-3, 1e-2, 1e-1, 1e0])
     ax_d1.minorticks_off()
     ax_d1.set_xlim(-0.32, 3.50)
     ax_d1.set_ylim(7e-4, 3.8)
-    ax_d1.set_xlabel(r"Shell $p$ ($N_p$)", fontsize=10.0)
-    ax_d1.set_ylabel("Per-mode weight", fontsize=10.0)
-    ax_d1.tick_params(direction="in", which="major", top=True, right=True, labelsize=8.8)
+    ax_d1.set_xlabel(r"Shell $p$ ($N_p$)", fontsize=10.2)
+    ax_d1.set_ylabel("Per-mode weight", fontsize=10.2)
+    ax_d1.tick_params(direction="in", which="major", top=True, right=True, labelsize=9.2)
     ax_d1.grid(True, which="major", ls="--", alpha=0.35, color=GRID, lw=0.45)
-    ax_d1.legend(loc="lower left", fontsize=7.6, handlelength=1.1, borderpad=0.18)
+    ax_d1.legend(loc="lower left", fontsize=8.2, handlelength=1.1, borderpad=0.16, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
     ax_d1.set_box_aspect(1.0)
-    ax_d1.set_title(r"Shell Weight vs. $N_p$", fontsize=10.0, fontweight="bold", pad=6)
+    ax_d1.set_title(r"Shell Weight vs. $N_p$", fontsize=10.2, fontweight="bold", pad=6)
 
     N_t = 64
     tt = np.linspace(0.0, 1.0, N_t)
@@ -900,21 +900,21 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_d2.plot(tt, w_stage2, color=AMBER, ls="--", lw=1.40, label="Stage 2", zorder=3)
     ax_d2.plot(tt, w_mid, color=TEAL, ls="-.", lw=1.50, label="Mid wave", zorder=4)
     ax_d2.plot(tt, w_conv, color=NAVY, ls=":", lw=1.65, label="Converged", zorder=4)
-    ax_d2.text(0.98, 1.15, r"$\bar{w}=1$", ha="right", va="bottom", fontsize=8.0, color=INK)
-    _arrow(ax_d2, (0.18, 1.78), (0.68, 1.78), color=INK, lw=0.90, scale=7.8, zorder=5)
-    ax_d2.text(0.43, 1.93, r"$t: 0 \rightarrow T$", ha="center", va="bottom", fontsize=8.4, color=INK)
+    ax_d2.text(0.98, 1.08, r"$\bar{w}=1$", ha="right", va="bottom", fontsize=8.4, color=INK)
+    _arrow(ax_d2, (0.35, 1.38), (0.72, 1.38), color=INK, lw=0.90, scale=7.8, zorder=5)
+    ax_d2.text(0.535, 1.48, r"$t: 0 \rightarrow T$", ha="center", va="bottom", fontsize=8.5, color=INK)
     ax_d2.set_xlim(-0.06, 1.06)
-    ax_d2.set_ylim(-0.25, 5.15)
+    ax_d2.set_ylim(-0.25, 5.60)
     ax_d2.set_xticks([0.0, 0.5, 1.0])
     ax_d2.set_xticklabels(["0", "0.5", "1"])
     ax_d2.set_yticks([0, 1, 2, 3, 4])
-    ax_d2.set_xlabel(r"Normalized time $t / T$", fontsize=10.0)
-    ax_d2.set_ylabel(r"Causal weight $w_k(t)$", fontsize=10.0)
-    ax_d2.tick_params(direction="in", top=True, right=True, labelsize=8.8)
+    ax_d2.set_xlabel(r"Normalized time $t / T$", fontsize=10.2)
+    ax_d2.set_ylabel(r"Causal weight $w_k(t)$", fontsize=10.2)
+    ax_d2.tick_params(direction="in", top=True, right=True, labelsize=9.2)
     ax_d2.grid(True, ls="--", alpha=0.35, color=GRID, lw=0.45)
-    ax_d2.legend(loc="upper right", fontsize=7.8, handlelength=1.1, borderpad=0.18)
+    ax_d2.legend(loc="upper right", fontsize=8.2, handlelength=1.1, labelspacing=0.22, borderpad=0.16)
     ax_d2.set_box_aspect(1.0)
-    ax_d2.set_title(r"Causal Measure $w_k = \tilde{w}_k/\bar{w}$", fontsize=10.0, fontweight="bold", pad=6)
+    ax_d2.set_title(r"Causal Measure $w_k = \tilde{w}_k/\bar{w}$", fontsize=10.2, fontweight="bold", pad=6)
 
     # ==================== 3. CLEAN JCP QUADRANT HEADERS & TRANSFORM ARROWS ====================
     fig.canvas.draw()
@@ -928,7 +928,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     arrow_x1 = p_c2.x0 - 0.007
     arrow_y = ym_c + 0.068
     _arrow(fig, (arrow_x0, arrow_y), (arrow_x1, arrow_y), color=NAVY, lw=1.45, scale=8.5, transform=fig.transFigure, zorder=7)
-    fig.text(0.5 * (arrow_x0 + arrow_x1), arrow_y + 0.008, r"$t\sigma^{|\alpha|},\,\sigma^{-|\gamma|}$", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=INK)
+    fig.text(0.5 * (arrow_x0 + arrow_x1), arrow_y + 0.008, r"$t\sigma^{|\alpha|},\,\sigma^{-|\gamma|}$", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=INK)
 
     def _row_top(axes_list: list[plt.Axes]) -> float:
         y1s = []
@@ -952,7 +952,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     c0_cx = _col_center([ax_a1, ax_a2])
     c1_cx = _col_center([ax_b1, ax_b2])
 
-    fig.text(c0_cx, r0_top, r"(a) Propagator Coupling & Feldheim Sparsity", ha="center", va="bottom", fontsize=11.0, fontweight="bold", color=INK)
+    fig.text(c0_cx, r0_top, r"(a) Propagator Coupling & Feldheim Sparsity", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
     leg_a = [
         Patch(facecolor=NAVY, edgecolor=INK, lw=0.50, label=r"It$\hat{\mathrm{o}}$ $\mathcal{I}_\sigma$"),
         Patch(facecolor=GRID, edgecolor=SLATE, lw=0.50, label=r"$\mathcal{C}$"),
@@ -964,15 +964,15 @@ def generate_mechanism_figure(out_stem: Path) -> None:
         bbox_to_anchor=(c0_cx, r0_top - 0.003),
         bbox_transform=fig.transFigure,
         ncol=3,
-        fontsize=8.2,
+        fontsize=8.8,
         columnspacing=0.9,
         handlelength=1.1,
         handletextpad=0.35,
         borderpad=0.05,
     )
-    fig.text(c1_cx, r0_top, r"(b) Stiefel Gram Matrix & 1D $\mathtt{jvp}$ Cost", ha="center", va="bottom", fontsize=11.0, fontweight="bold", color=INK)
-    fig.text(c0_cx, r1_top, r"(c) Spectral IC Lifting & Conditioning", ha="center", va="bottom", fontsize=11.0, fontweight="bold", color=INK)
-    fig.text(c1_cx, r1_top, r"(d) Parseval Summation & Causal Weighting", ha="center", va="bottom", fontsize=11.0, fontweight="bold", color=INK)
+    fig.text(c1_cx, r0_top, r"(b) Stiefel Gram Matrix & 1D $\mathtt{jvp}$ Cost", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
+    fig.text(c0_cx, r1_top, r"(c) Spectral IC Lifting & Conditioning", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
+    fig.text(c1_cx, r1_top, r"(d) Parseval Summation & Causal Weighting", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
 
     _save_fig(fig, out_stem)
 
