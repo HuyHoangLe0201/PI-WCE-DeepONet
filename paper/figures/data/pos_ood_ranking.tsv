@@ -1,0 +1,12 @@
+y	err	name
+0	1.68798	FNO-2D (MC)
+1	0.999998	Vanilla DO (MC)
+2	0.9315	KL-PI (0 MC)
+3	0.866158	Mean-Field (0 MC)
+4	0.839598	SDEONet (MC)
+5	0.669525	WCE-NO (8k MC)
+6	0.622538	Mean-Pool (0 MC)
+7	0.617446	gPC (MC)
+8	0.564186	Soft-IC (0 MC)
+9	0.404101	Trunc. WCE P=1
+10	0.203337	PI-WCE v3 (Ours)

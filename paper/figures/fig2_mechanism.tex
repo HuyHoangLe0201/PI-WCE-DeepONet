@@ -1,0 +1,211 @@
+\RequirePackage{fix-cm}
+\documentclass[9.5pt]{article}
+\usepackage[paperwidth=23.0cm,paperheight=12.85cm,margin=0.22cm]{geometry}
+\pagestyle{empty}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath,amssymb}
+\usepackage{stix2}
+\usepackage{bm}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Restrained JCP / Nature Reviews Physics palette (pure #000000 text everywhere)
+\definecolor{navy}{RGB}{20,62,115}
+\definecolor{tealc}{RGB}{13,115,107}
+\definecolor{ochre}{RGB}{186,82,12}
+\definecolor{slatec}{RGB}{100,116,139}
+\definecolor{softbg}{RGB}{244,247,252}
+\definecolor{rulegray}{RGB}{203,213,225}
+
+\begin{document}
+\noindent\centering
+\begin{tikzpicture}[
+    font=\fontsize{8.3pt}{9.8pt}\selectfont,
+    >=Latex,
+    shell/.style={draw=navy, rounded corners=3.5pt, fill=white, text=black, minimum width=4.68cm, minimum height=2.25cm, inner xsep=5pt, inner ysep=4pt, align=left, line width=0.85pt},
+    basis/.style={draw=slatec!85, rounded corners=3.5pt, fill=softbg, text=black, minimum width=3.10cm, minimum height=2.25cm, inner xsep=5pt, inner ysep=4pt, align=center, line width=0.75pt},
+    lossbar/.style={draw=tealc, rounded corners=3.5pt, fill=softbg, text=black, minimum width=16.58cm, minimum height=0.85cm, inner xsep=6pt, inner ysep=3pt, align=center, line width=0.85pt},
+    hdr/.style={text=black, font=\fontsize{9.1pt}{10.4pt}\selectfont\bfseries, anchor=west},
+]
+
+% ==================== TOP TIER: MATHEMATICAL MECHANISM FLOW ====================
+\node[hdr] at (0.0, 11.72) {(a) Hierarchical Propagator Cascade, Spectral Lifting \& Asymmetric Stop-Gradient Shield};
+
+% Basis projection box (far left)
+\node[basis, anchor=north west] (bas) at (0.0, 10.68) {
+    \textbf{Space-Time Noise Basis}\\[3pt]
+    {\fontsize{7.3pt}{8.9pt}\selectfont $\psi_m(x,t) = m_i(t)\,e_j(x)$}\\[2pt]
+    {\fontsize{7.3pt}{8.9pt}\selectfont $\xi_m = \langle \psi_m, dW\rangle \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0,1)$}\\[2pt]
+    {\fontsize{7.1pt}{8.7pt}\selectfont $H_{\bm{\alpha}}(\bm{\xi}) = \prod_{m=1}^M \frac{h_{\alpha_m}(\xi_m)}{\sqrt{\alpha_m!}}$}\\[2pt]
+    {\fontsize{7.0pt}{8.4pt}\selectfont $u_{M,P} = \sum_{\bm{\alpha}\in\mathcal{J}_{M,P}} u_{\bm{\alpha}} H_{\bm{\alpha}}$}
+};
+
+% Shell p=0 (0.65cm gap between shells so arrows stay wide and clean)
+\node[shell, anchor=west, right=0.52cm of bas] (s0) {
+    \textbf{Shell $p=0$ ($N_0=1$, Tier $r_0$)}\\[2pt]
+    {\fontsize{7.2pt}{8.8pt}\selectfont Lift: $\hat{u}_{\bm{0}} = \mathcal{I}_{N_s}[u_0](x) + t\,\tilde{u}_{\bm{0}}(x,t)$}\\[2pt]
+    {\fontsize{7.0pt}{8.6pt}\selectfont $\partial_t\hat{u}_{\bm{0}} = \mathcal{A}\hat{u}_{\bm{0}} + \mathcal{N}_{\bm{0}}^{\mathrm{sg}}(\hat{\bm{u}})$}\\[2pt]
+    {\fontsize{6.9pt}{8.4pt}\selectfont Exact IC: $\hat{u}_{\bm{0}}(x,0) = \mathcal{I}_{N_s}[u_0](x)$}
+};
+
+% Shell p=1
+\node[shell, anchor=west, right=1.18cm of s0] (s1) {
+    \textbf{Shell $p=1$ ($N_1=M=15$, Tier $r_1$)}\\[2pt]
+    {\fontsize{7.2pt}{8.8pt}\selectfont Lift: $\hat{u}_{\bm{\epsilon}_m} = t\,\sigma\,\tilde{u}_{\bm{\epsilon}_m}(x,t)$}\\[2pt]
+    {\fontsize{7.0pt}{8.6pt}\selectfont $\partial_t\hat{u}_{\bm{\epsilon}_m} = \mathcal{A}\hat{u}_{\bm{\epsilon}_m} + \mathcal{N}_{\bm{\epsilon}_m}^{\mathrm{sg}} + \sigma\psi_m\,\mathrm{sg}[\hat{g}_{\bm{0}}]$}\\[2pt]
+    {\fontsize{6.9pt}{8.4pt}\selectfont Rescale: $\widetilde{\mathcal{R}}_{\bm{\epsilon}_m} = \sigma^{-1}\mathcal{R}_{\bm{\epsilon}_m} = \mathcal{O}(1)$}
+};
+
+% Shell p=2
+\node[shell, anchor=west, right=1.18cm of s1] (s2) {
+    \textbf{Shell $p=2$ ($N_2=120$, Tier $r$)}\\[2pt]
+    {\fontsize{7.2pt}{8.8pt}\selectfont Lift: $\hat{u}_{\bm{\gamma}} = t\,\sigma^{2}\,\tilde{u}_{\bm{\gamma}}(x,t)$}\\[2pt]
+    {\fontsize{7.0pt}{8.6pt}\selectfont $\partial_t\hat{u}_{\bm{\gamma}} = \mathcal{A}\hat{u}_{\bm{\gamma}} + \mathcal{N}_{\bm{\gamma}}^{\mathrm{sg}} + \sigma\!\sum_m\!\sqrt{\gamma_m}\psi_m\,\mathrm{sg}[\hat{g}_{\bm{\gamma}-\bm{\epsilon}_m}]$}\\[2pt]
+    {\fontsize{6.9pt}{8.4pt}\selectfont Rescale: $\widetilde{\mathcal{R}}_{\bm{\gamma}} = \sigma^{-2}\mathcal{R}_{\bm{\gamma}} = \mathcal{O}(1)$}
+};
+
+% Projection arrow bas -> s0
+\draw[->, slatec, line width=0.85pt] (bas.east) -- (s0.west);
+
+% Top Forward Lower-Triangular Ito Forcing Channel (cleanly spaced labels above arrows)
+\coordinate (top_y) at ($(s0.north)+(0, 0.36cm)$);
+\draw[->, navy, line width=1.05pt] (s0.east) -- (s1.west) node[midway, above=2pt, font=\fontsize{6.4pt}{7.4pt}\selectfont, color=black] {$\sigma\psi_m\,\mathrm{sg}[\hat{g}_{\bm{0}}]$};
+\draw[->, navy, line width=1.05pt] (s1.east) -- (s2.west) node[midway, above=2pt, font=\fontsize{6.4pt}{7.4pt}\selectfont, color=black] {$\sigma\sqrt{\gamma_m}\psi_m$};
+\draw[->, navy, densely dashed, line width=0.85pt, rounded corners=3pt] (s0.north) -- (s0.north |- top_y) -- (s2.north |- top_y) node[midway, above=1.5pt, font=\fontsize{7.1pt}{8.2pt}\selectfont\bfseries, color=black] {Strictly Lower-Triangular It\^o Cascade (Zero Upper-Diagonal Wong--Zakai Feedback)} -- (s2.north);
+
+% Bottom Feldheim Feedback + Stop-Gradient & Causal Parseval Bar (plenty of vertical headroom)
+\node[lossbar, anchor=north west] (lbar) at ($(s0.south west)+(0, -1.02cm)$) {
+    {\fontsize{7.3pt}{8.8pt}\selectfont \textbf{Causal Parseval Objective \& Sparse Feldheim Closure ($4{,}456/136^3 = 99.82\%$ sparse):}\quad
+    $\mathcal{L}_{\mathrm{Parseval}} = \frac{1}{N_t}\sum_{k=1}^{N_t} w_k \sum_{p=0}^P \lambda_p \sum_{|\bm{\gamma}|=p}\|\widetilde{\mathcal{R}}_{\bm{\gamma}}(\cdot, t_k)\|_{L^2}^2$\quad ($w_k$: causal)}
+};
+
+% Downward residual lines with labels placed below sg_bus so zero collision
+\draw[->, tealc, line width=0.85pt] (s0.south) -- (s0.south |- lbar.north) node[pos=0.72, right=2pt, font=\fontsize{6.5pt}{7.4pt}\selectfont, color=black] {$\lambda_0 \widetilde{\mathcal{R}}_{\bm{0}}$};
+\draw[->, tealc, line width=0.85pt] (s1.south) -- (s1.south |- lbar.north) node[pos=0.72, right=2pt, font=\fontsize{6.5pt}{7.4pt}\selectfont, color=black] {$\lambda_1 \widetilde{\mathcal{R}}_1$};
+\draw[->, tealc, line width=0.85pt] (s2.south) -- (s2.south |- lbar.north) node[pos=0.72, right=2pt, font=\fontsize{6.5pt}{7.4pt}\selectfont, color=black] {$\lambda_2 \widetilde{\mathcal{R}}_2$};
+
+\coordinate (sg_bus) at ($(s0.south)+(0, -0.36cm)$);
+\draw[->, ochre, densely dashed, line width=0.85pt] ($(s2.south)+(-0.90cm, 0)$) |- (sg_bus) -| ($(s0.south)+(-0.90cm, 0)$);
+\node[anchor=south, font=\fontsize{6.5pt}{7.4pt}\selectfont, color=black, fill=white, inner sep=1pt] at ($(s1.south |- sg_bus)+(-0.20cm, 0.02cm)$) {Triangular $\mathrm{sg}[\hat{u}_{|\bm{\alpha}|\ge 1}]$ Reynolds closure shield (protects $\hat{u}_{\bm{0}}$)};
+
+% Separator horizontal rule between Top Tier and Bottom Tier
+\draw[rulegray, line width=0.7pt] (0.0, 5.55) -- (20.85, 5.55);
+
+% ==================== BOTTOM TIER: THREE VERIFIED MECHANISM PLOTS ====================
+
+% ---- Panel (b): Exact J=15 Coupling Matrix ----
+\begin{axis}[
+    at={(0.85cm, 0.68cm)}, anchor=south west,
+    width=4.45cm, height=3.95cm, scale only axis,
+    xmin=-0.7, xmax=14.7, ymin=-0.7, ymax=14.7,
+    y dir=reverse,
+    xtick={0, 2.5, 9.5}, xticklabels={$p=0$, $p=1$, $p=2$},
+    ytick={0, 2.5, 9.5}, yticklabels={$p=0$, $p=1$, $p=2$},
+    tick label style={font=\fontsize{6.9pt}{8pt}\selectfont, color=black},
+    xlabel style={font=\fontsize{7.4pt}{8.4pt}\selectfont, yshift=4pt, color=black},
+    ylabel style={font=\fontsize{7.4pt}{8.4pt}\selectfont, yshift=-4pt, color=black},
+    title style={font=\fontsize{8.3pt}{9.5pt}\selectfont\bfseries, yshift=10pt, color=black},
+    title={(b) Coupling Support ($J=15$)},
+    xlabel={Source Mode $\bm{\beta}$}, ylabel={Target Eq.\ $\bm{\gamma}$},
+    axis line style={black, line width=0.70pt},
+    tick style={black, major tick length=0pt},
+    legend style={at={(0.5, 1.02)}, anchor=south, legend columns=2, draw=none, fill=none, font=\fontsize{6.3pt}{7.2pt}\selectfont, /tikz/every even column/.append style={column sep=5pt}},
+]
+    \addplot[only marks, mark=*, mark size=1.45pt, mark options={fill=rulegray, draw=slatec!55, line width=0.3pt}] table[x=col, y=row] {data/mech_triads.tsv};
+    \addlegendentry{Feldheim triads}
+    \addplot[only marks, mark=square*, mark size=1.75pt, mark options={fill=navy, draw=black, line width=0.4pt}] table[x=col, y=row] {data/mech_ito.tsv};
+    \addlegendentry{It\^o ($|\bm{\gamma}|-1$)}
+
+    \draw[slatec!70, densely dotted, line width=0.7pt] (axis cs:0,0) -- (axis cs:14,14);
+    \draw[black!70, densely dashed, line width=0.55pt] (axis cs:0.5,-0.7) -- (axis cs:0.5,14.7);
+    \draw[black!70, densely dashed, line width=0.55pt] (axis cs:4.5,-0.7) -- (axis cs:4.5,14.7);
+    \draw[black!70, densely dashed, line width=0.55pt] (axis cs:-0.7,0.5) -- (axis cs:14.7,0.5);
+    \draw[black!70, densely dashed, line width=0.55pt] (axis cs:-0.7,4.5) -- (axis cs:14.7,4.5);
+
+    \node[anchor=center, font=\fontsize{6.2pt}{7.2pt}\selectfont, color=black, fill=white, fill opacity=0.96, text opacity=1, draw=rulegray, rounded corners=2pt, inner sep=3.0pt, align=center] at (axis cs:9.6, 2.5) {Upper It\^o $\equiv 0$\\(no WZ drift)};
+\end{axis}
+
+% ---- Panel (c): Asymptotic Scale Stiffness vs Lifted Scaling ----
+\begin{axis}[
+    at={(7.18cm, 0.68cm)}, anchor=south west,
+    ymode=log,
+    width=5.20cm, height=3.95cm, scale only axis,
+    xmin=0.045, xmax=0.305, ymin=3e-6, ymax=68.0,
+    xtick={0.05, 0.10, 0.20, 0.30},
+    ytick={1e-5, 1e-3, 1e-1, 1e1},
+    tick label style={font=\fontsize{6.9pt}{8pt}\selectfont, color=black},
+    xlabel style={font=\fontsize{7.4pt}{8.4pt}\selectfont, yshift=4pt, color=black},
+    ylabel style={font=\fontsize{7.4pt}{8.4pt}\selectfont, yshift=-4pt, color=black},
+    title style={font=\fontsize{8.3pt}{9.5pt}\selectfont\bfseries, yshift=4pt, color=black},
+    title={(c) $\sigma^{2p}$ Stiffness vs.\ Lifted $\mathcal{O}(1)$},
+    xlabel={Noise Intensity $\sigma$}, ylabel={Residual Scale $\|\mathcal{R}_p\|^2$ (log)},
+    axis lines*=left,
+    axis line style={black, line width=0.70pt},
+    tick style={black, line width=0.50pt, major tick length=2.2pt},
+    grid=major, grid style={rulegray, dashed, line width=0.35pt},
+]
+    \addplot[navy, line width=1.65pt] table[x=sig, y=lifted] {data/mech_scaling.tsv};
+    \addplot[tealc, densely dashdotted, line width=1.25pt] table[x=sig, y=p1] {data/mech_scaling.tsv};
+    \addplot[ochre, densely dotted, line width=1.35pt] table[x=sig, y=p2] {data/mech_scaling.tsv};
+
+    % Exact gap arrow at sigma = 0.055
+    \draw[<->, black, line width=0.85pt] (axis cs:0.055, 6.5e-6) -- (axis cs:0.055, 0.95);
+    \node[anchor=west, font=\fontsize{6.4pt}{7.4pt}\selectfont\bfseries, color=black, align=left] at (axis cs:0.062, 1.5e-3) {$1.6\times 10^5\times$\\stiffness};
+
+    % Clean non-overlapping direct labels
+    \node[anchor=south, font=\fontsize{6.5pt}{7.4pt}\selectfont\bfseries, color=black] at (axis cs:0.180, 1.45) {Lifted $\widetilde{\mathcal{R}}_{\bm{\gamma}} = \mathcal{O}(1)$ (and $p=0$)};
+    \node[anchor=south east, font=\fontsize{6.3pt}{7.1pt}\selectfont, color=black] at (axis cs:0.300, 0.125) {Unrescaled $p=1$ ($\sigma^2$)};
+    \node[anchor=north east, font=\fontsize{6.3pt}{7.1pt}\selectfont, color=black] at (axis cs:0.300, 0.0026) {Unrescaled $p=2$ ($\sigma^4$)};
+    \node[anchor=north, font=\fontsize{6.2pt}{7.1pt}\selectfont, color=black] at (axis cs:0.175, 48.0) {Soft-IC unlifted var.: $277.8\%$ vs.\ lifted $9.6\%$};
+\end{axis}
+
+% ---- Panel (d): Verified J=136 Burgers OOD Modal Spectrum ----
+\begin{axis}[
+    at={(14.20cm, 0.68cm)}, anchor=south west,
+    ymode=log,
+    width=6.45cm, height=3.95cm, scale only axis,
+    xmin=-4, xmax=138, ymin=5e-7, ymax=14.0,
+    xtick={0, 15, 55, 95, 135},
+    ytick={1e-6, 1e-4, 1e-2, 1e0},
+    tick label style={font=\fontsize{6.9pt}{8pt}\selectfont, color=black},
+    xlabel style={font=\fontsize{7.4pt}{8.4pt}\selectfont, yshift=4pt, color=black},
+    ylabel style={font=\fontsize{7.4pt}{8.4pt}\selectfont, yshift=-4pt, color=black},
+    title style={font=\fontsize{8.3pt}{9.5pt}\selectfont\bfseries, yshift=10pt, color=black},
+    title={(d) Burgers OOD $136$-Mode Spectrum ($T=1$)},
+    xlabel={Sorted Chaos Mode Index ($J=136$)}, ylabel={Energy $\|u_{\bm{\alpha}}(\cdot,T)\|_{L^2}^2$},
+    axis lines*=left,
+    axis line style={black, line width=0.70pt},
+    tick style={black, line width=0.50pt, major tick length=2.2pt},
+    grid=major, grid style={rulegray, dashed, line width=0.35pt},
+    legend style={at={(0.5, 1.02)}, anchor=south, legend columns=2, draw=none, fill=none, font=\fontsize{6.3pt}{7.2pt}\selectfont, /tikz/every even column/.append style={column sep=6pt}},
+]
+    \draw[slatec!75, densely dashed, line width=0.60pt] (axis cs:0.5, 5e-7) -- (axis cs:0.5, 14.0);
+    \draw[slatec!75, densely dashed, line width=0.60pt] (axis cs:15.5, 5e-7) -- (axis cs:15.5, 14.0);
+
+    % Dedicated top header band strictly above data (0.43)
+    \node[anchor=south, font=\fontsize{6.3pt}{7.1pt}\selectfont\bfseries, color=black] at (axis cs:8.0, 2.2) {$p=1$ (15)};
+    \node[anchor=south, font=\fontsize{6.3pt}{7.1pt}\selectfont\bfseries, color=black] at (axis cs:75.0, 2.2) {$p=2$ ($N_2=120$ modes)};
+
+    \addplot[black, line width=1.15pt, restrict x to domain=1:15] table[x=idx, y=cwce] {data/mech_spectrum.tsv};
+    \addlegendentry{Classical WCE}
+    \addplot[navy, densely dashed, line width=1.05pt, restrict x to domain=1:15] table[x=idx, y=v3] {data/mech_spectrum.tsv};
+    \addlegendentry{PI-WCE v3}
+    \addplot[black, line width=1.15pt, restrict x to domain=16:135, forget plot] table[x=idx, y=cwce] {data/mech_spectrum.tsv};
+    \addplot[navy, densely dashed, line width=1.05pt, restrict x to domain=16:135, forget plot] table[x=idx, y=v3] {data/mech_spectrum.tsv};
+
+    \addplot[only marks, mark=square*, mark size=1.8pt, mark options={fill=black, draw=black}] coordinates {(0, 0.42782)};
+    \addplot[only marks, mark=*, mark size=1.5pt, mark options={fill=navy, draw=black, line width=0.4pt}] coordinates {(0, 0.43180)};
+
+    \node[anchor=north east, font=\fontsize{6.2pt}{7.2pt}\selectfont, color=black, align=left] at (axis cs:135, 0.85) {
+        Shell $\sum \|u_{\bm{\alpha}}\|^2$ (v3 vs.\ WCE)\\
+        $p=0$: $0.432$ vs.\ $0.428$\\
+        $p=1$: $0.061$ vs.\ $0.065$\\
+        $p=2$: $0.0095$ vs.\ $0.0124$
+    };
+    \node[anchor=center, font=\fontsize{6.1pt}{7.0pt}\selectfont, color=black, align=center] at (axis cs:46, 0.055) {Parseval avoids\\$1/120\times$ Mean-Pool\\gradient dilution};
+    \draw[->, tealc, line width=0.75pt] (axis cs:46, 0.009) -- (axis cs:52, 1.5e-4);
+\end{axis}
+
+\end{tikzpicture}
+\end{document}
