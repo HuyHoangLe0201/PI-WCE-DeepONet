@@ -16,6 +16,8 @@ build/
 **/*.pth
 **/*.ckpt
 **/*.npz
+!results/baseline_suite_gpu/responses_advdiff.npz
+!results/baseline_suite_gpu/responses_burgers.npz
 **/*.zip
 .DS_Store
 Thumbs.db

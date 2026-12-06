@@ -201,7 +201,7 @@ def _compute_var_ylim(data: np.lib.npyio.NpzFile, pad_top: float = 1.16) -> Tupl
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot high-visibility 10-baseline figure.")
-    parser.add_argument("--data-dir", type=str, default="results/baseline_suite")
+    parser.add_argument("--data-dir", type=str, default="results/baseline_suite_gpu")
     parser.add_argument("--out-dir", type=str, default="paper/figures")
     args = parser.parse_args()
 
