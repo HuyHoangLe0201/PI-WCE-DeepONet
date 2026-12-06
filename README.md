@@ -134,6 +134,7 @@ python -m experiments.benchmark_scaling
 python -m experiments.benchmark_breakeven_v3
 
 # 4. Regenerate publication figures (paper/figures/) from canonical JSON & npz results
+python -m experiments.generate_positioning_mechanism_figures
 python -m experiments.generate_paper_figures
 python -m experiments.plot_10baselines_figure
 
