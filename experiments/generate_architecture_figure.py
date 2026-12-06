@@ -1,4 +1,4 @@
-"""Generate intuitive computational-graph Architecture schematic (Fig. 2) at 1:1 width."""
+"""Generate iconic, uncluttered left-to-right DeepONet Architecture figure (Fig. 2) at 1:1 width."""
 from __future__ import annotations
 
 import math
@@ -6,24 +6,20 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
 import numpy as np
 import torch
 
 from experiments.generate_positioning_mechanism_figures import (
-    AMBER,
-    CELL_EDGE,
     GRID,
     HERO_HALO,
     INK,
-    LIGHT_SLATE,
     MID_SLATE,
     NAVY,
     ORANGE,
     SHADOW,
     SLATE,
     SOFT_NAVY,
-    SOFT_ORANGE,
     SOFT_ORANGE_PILL,
     SOFT_PILL,
     SOFT_SLATE,
@@ -62,114 +58,69 @@ TEAL_HALO = "#D6F5EC"
 ORANGE_HALO = "#FFEDD5"
 
 
-def _draw_arch_card(
+def _draw_card(
     ax: plt.Axes,
     x0: float,
     y0: float,
     w: float,
     h: float,
     left_title: str,
-    right_formula: str,
+    right_tag: str,
     header_bg: str,
     edgecolor: str,
     accent_color: str,
-    lw: float = 0.95,
-    hdr_h: float = 0.255,
-    title_fs: float = 6.0,
-    tag_fs: float = 5.35,
+    lw: float = 1.0,
+    hdr_h: float = 0.28,
+    title_fs: float = 6.3,
+    tag_fs: float = 5.7,
 ) -> tuple[float, float, float, float]:
-    """Draw a clean architectural module card with shadow, twin header, and interior bounds."""
-    shadow = FancyBboxPatch(
-        (x0 + 0.030, y0 - 0.030),
-        w,
-        h,
-        boxstyle="square,pad=0.0",
-        facecolor=SHADOW,
-        edgecolor="none",
-        alpha=0.85,
-        zorder=1,
-    )
-    ax.add_patch(shadow)
-
-    outer = FancyBboxPatch(
-        (x0, y0),
-        w,
-        h,
-        boxstyle="square,pad=0.0",
-        facecolor="white",
-        edgecolor=edgecolor,
-        linewidth=lw,
-        zorder=2,
-    )
-    ax.add_patch(outer)
-
-    hdr = FancyBboxPatch(
-        (x0, y0 + h - hdr_h),
-        w,
-        hdr_h,
-        boxstyle="square,pad=0.0",
-        facecolor=header_bg,
-        edgecolor=edgecolor,
-        linewidth=lw,
-        zorder=3,
-    )
-    ax.add_patch(hdr)
-
-    accent = Rectangle(
-        (x0, y0 + h - hdr_h),
-        0.055,
-        hdr_h,
-        facecolor=accent_color,
-        edgecolor="none",
-        zorder=3.5,
-    )
-    ax.add_patch(accent)
-
-    ax.text(
-        x0 + 0.090,
-        y0 + h - 0.50 * hdr_h,
-        left_title,
-        ha="left",
-        va="center",
-        fontsize=title_fs,
-        fontweight="bold",
-        color=INK,
-        zorder=7,
-    )
-    if right_formula:
-        ax.text(
-            x0 + w - 0.055,
-            y0 + h - 0.50 * hdr_h,
-            right_formula,
-            ha="right",
-            va="center",
-            fontsize=tag_fs,
-            color=INK,
-            zorder=7,
-        )
-
-    pad_x = 0.065
-    pad_b = 0.055
-    pad_t = 0.048
-    return (
-        x0 + pad_x,
-        y0 + pad_b,
-        w - 2 * pad_x,
-        h - hdr_h - pad_b - pad_t,
-    )
-
-
-def _port(ax: plt.Axes, x: float, y: float, color: str, radius: float = 0.032, zorder: int = 8) -> None:
+    """Draw a clean card with soft shadow, semantic left bar, twin header, and interior bounds."""
     ax.add_patch(
-        Circle((x, y), radius=radius, facecolor=color, edgecolor="white", linewidth=0.52, zorder=zorder)
+        FancyBboxPatch(
+            (x0 + 0.032, y0 - 0.032), w, h, boxstyle="square,pad=0.0",
+            facecolor=SHADOW, edgecolor="none", alpha=0.85, zorder=1,
+        )
     )
+    ax.add_patch(
+        FancyBboxPatch(
+            (x0, y0), w, h, boxstyle="square,pad=0.0",
+            facecolor="white", edgecolor=edgecolor, linewidth=lw, zorder=2,
+        )
+    )
+    ax.add_patch(
+        FancyBboxPatch(
+            (x0, y0 + h - hdr_h), w, hdr_h, boxstyle="square,pad=0.0",
+            facecolor=header_bg, edgecolor=edgecolor, linewidth=lw, zorder=3,
+        )
+    )
+    ax.add_patch(
+        Rectangle(
+            (x0, y0 + h - hdr_h), 0.058, hdr_h,
+            facecolor=accent_color, edgecolor="none", zorder=3.5,
+        )
+    )
+    ax.text(
+        x0 + 0.105, y0 + h - 0.50 * hdr_h, left_title,
+        ha="left", va="center", fontsize=title_fs, fontweight="bold", color=INK, zorder=7,
+    )
+    if right_tag:
+        ax.text(
+            x0 + w - 0.070, y0 + h - 0.50 * hdr_h, right_tag,
+            ha="right", va="center", fontsize=tag_fs, color=INK, zorder=7,
+        )
+    pad_x, pad_b, pad_t = 0.09, 0.07, 0.06
+    return (x0 + pad_x, y0 + pad_b, w - 2 * pad_x, h - hdr_h - pad_b - pad_t)
+
+
+def _port(ax: plt.Axes, x: float, y: float, color: str, radius: float = 0.034, zorder: int = 8) -> None:
+    ax.add_patch(Circle((x, y), radius=radius, facecolor=color, edgecolor="white", linewidth=0.55, zorder=zorder))
 
 
 def _polyline(
     ax: plt.Axes,
     pts: list[tuple[float, float]],
     color: str,
-    lw: float = 1.15,
+    lw: float = 1.25,
     ls: str = "-",
     zorder: int = 5,
     halo_color: str | None = None,
@@ -181,497 +132,272 @@ def _polyline(
     ax.plot(xs, ys, color=color, lw=lw, ls=ls, solid_capstyle="round", solid_joinstyle="round", zorder=zorder)
 
 
-def _draw_mlp_stack(
-    in_ax: plt.Axes,
-    x_centers: tuple[float, ...],
-    y_bot: float,
-    y_top: float,
-    fill_col: str,
-    edge_col: str,
-) -> None:
-    """Draw connected 3-layer MLP neural capsules inside normalized [0..1]^2 axes."""
-    h_lay = y_top - y_bot
-    lay_w = 0.105
-    # Subtle neuron dots & dense connections
-    ys_dots = np.linspace(y_bot + 0.14 * h_lay, y_top - 0.14 * h_lay, 3)
-    for li in range(len(x_centers) - 1):
-        xl = x_centers[li] + 0.5 * lay_w
-        xr = x_centers[li + 1] - 0.5 * lay_w
-        for y1 in ys_dots:
-            for y2 in ys_dots:
-                in_ax.plot([xl, xr], [y1, y2], color=GRID, lw=0.45, zorder=2)
-    for xc in x_centers:
-        in_ax.add_patch(
-            FancyBboxPatch(
-                (xc - 0.5 * lay_w, y_bot), lay_w, h_lay,
-                boxstyle="round,pad=0.015,rounding_size=0.035",
-                facecolor=fill_col, edgecolor=edge_col, lw=0.70, zorder=3,
-            )
-        )
-        for yd in ys_dots:
-            in_ax.scatter([xc], [yd], s=4.5, color=edge_col, zorder=4)
-
-
-def _draw_trunk_circuit(
-    in_ax: plt.Axes,
-    in_sym: str,
-    tan_sym: str,
-    out_sym: str,
-    shape_str: str,
-) -> None:
-    """Draw 1D Trunk MLP + forward-mode jvp tangent push + output tensor pill."""
-    in_ax.set_xlim(0.0, 1.0)
-    in_ax.set_ylim(0.0, 1.0)
-    in_ax.axis("off")
-
-    # Left circuit [0.00..0.54]
-    in_ax.add_patch(FancyBboxPatch((0.01, 0.04), 0.53, 0.92, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_PILL, edgecolor=CELL_EDGE, lw=0.60, zorder=1))
-    _draw_mlp_stack(in_ax, (0.20, 0.34, 0.48), y_bot=0.38, y_top=0.88, fill_col=HERO_HALO, edge_col=NAVY)
-    # Input arrow into MLP
-    in_ax.annotate("", xy=(0.14, 0.63), xytext=(0.06, 0.63),
-                   arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.80, shrinkA=0, shrinkB=0))
-    in_ax.text(0.04, 0.63, in_sym, fontsize=5.2, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-
-    # Bottom +jvp tangent arrow across MLP
-    in_ax.annotate("", xy=(0.51, 0.19), xytext=(0.16, 0.19),
-                   arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=0.90, ls="--", shrinkA=0, shrinkB=0))
-    for xc in (0.20, 0.34, 0.48):
-        in_ax.plot([xc, xc], [0.19, 0.38], color=TEAL, ls=":", lw=0.65, zorder=2)
-    in_ax.text(0.09, 0.19, tan_sym, fontsize=4.8, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_ax.text(0.34, 0.21, r"$+\mathtt{jvp}$", fontsize=4.65, fontweight="bold", ha="center", va="bottom", color=INK,
-               bbox=dict(boxstyle="square,pad=0.04", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.50), zorder=6)
-
-    # Connector -> Right Output Pill [0.58..0.99]
-    in_ax.annotate("", xy=(0.60, 0.50), xytext=(0.54, 0.50),
-                   arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.90, shrinkA=0, shrinkB=0))
-    in_ax.add_patch(FancyBboxPatch((0.60, 0.14), 0.39, 0.72, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.75, zorder=2))
-    in_ax.text(0.795, 0.60, out_sym, fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_ax.text(0.795, 0.29, shape_str, fontsize=4.8, ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor=NAVY, lw=0.40), zorder=5)
-
-
 def generate_architecture_figure(out_stem: Path) -> None:
-    """Build Figure 2: Intuitive 4-Stage Neural Computational Graph (6.55 x 4.25 in)."""
+    """Build Figure 2: Clean Left-to-Right DeepONet Spine Architecture (6.55 x 3.80 in)."""
     # Exact 1:1 cas-sc \textwidth = 6.55 in; isotropic coordinate aspect (0.655 in/unit)
-    fig = plt.figure(figsize=(6.55, 4.25))
+    fig = plt.figure(figsize=(6.55, 3.80))
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
     ax.set_xlim(0.0, 10.0)
-    ax.set_ylim(0.0, 6.49)
+    ax.set_ylim(0.0, 5.80)
     ax.axis("off")
 
-    # Column bounds: all flush at y_bot=0.40, y_top=5.30
-    x1, w1 = 0.08, 1.58         # Col 1: [0.08, 1.66]
-    x2, w2 = 1.94, 2.28         # Col 2: [1.94, 4.22]
-    x3, w3 = 4.54, 2.62         # Col 3: [4.54, 7.16]
-    x4, w4 = 7.48, 2.44         # Col 4: [7.48, 9.92]
+    # ==================== 1. LEFT ZONE: CLASSIC DEEPONET INPUTS & 4 SUB-NETWORKS ====================
+    x_in, w_in = 0.08, 1.22       # Inputs: [0.08, 1.30]
+    x_net, w_net = 1.56, 1.88     # 4 Sub-Networks: [1.56, 3.44]
+    row_h = 0.88
+    row_ys = [4.14, 2.98, 1.82, 0.66]  # Evenly spaced [0.66, 5.02]
 
-    # ==================== TOP STAGE BANNER RIBBON (y in [6.04, 6.38]) ====================
-    banners = [
-        (x1, w1, "1. Operator Inputs", SLATE, SOFT_SLATE),
-        (x2, w2, "2. Separable Encoders", NAVY, SOFT_NAVY),
-        (x3, w3, "3. Contraction & Hard-IC Gate", TEAL, SOFT_TEAL),
-        (x4, w4, "4. Training vs. Inference", ORANGE, SOFT_ORANGE_PILL),
-    ]
-    y_ban, h_ban = 6.06, 0.30
-    for bx_s, bw_s, btitle, bc_e, bc_f in banners:
-        ax.add_patch(FancyBboxPatch((bx_s, y_ban), bw_s, h_ban, boxstyle="square,pad=0.0",
-                                    facecolor=bc_f, edgecolor=bc_e, lw=0.85, zorder=3))
-        ax.text(bx_s + 0.5 * bw_s, y_ban + 0.5 * h_ban, btitle,
-                fontsize=6.0, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    for xl_b, xr_b in [(x1 + w1, x2), (x2 + w2, x3), (x3 + w3, x4)]:
-        _arrow(ax, (xl_b + 0.02, y_ban + 0.5 * h_ban), (xr_b - 0.02, y_ban + 0.5 * h_ban),
-               color=SLATE, lw=1.0, scale=7.8, zorder=6)
-
-    # ==================== COLUMN 1: 1. OPERATOR INPUTS ====================
-    card_h = 1.10
-    row_ys = [4.20, 2.933, 1.667, 0.40]  # 4*1.10 + 3*0.167 = 4.90 -> [0.40, 5.30]
-
-    # 1.1 Space x
-    bx, by, bw, bh = _draw_arch_card(ax, x1, row_ys[0], w1, card_h, r"Space $x$", r"$[0,L)$", SOFT_SLATE, SLATE, SLATE)
-    in_1a = ax.inset_axes([bx, by, 0.40 * bw, bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_1a)
-    xp = np.linspace(0.0, 1.0, 60)
-    in_1a.axhline(0.0, color=GRID, lw=0.45)
-    in_1a.plot(xp, np.sin(2.0 * math.pi * xp), color=NAVY, lw=1.05)
-    in_1a.plot(xp, 0.65 * np.cos(4.0 * math.pi * xp), color=TEAL, ls="--", lw=0.80)
-    in_1a.set_xlim(0.0, 1.0)
-    in_1a.set_ylim(-1.25, 1.25)
-    ax.text(bx + 0.71 * bw, by + 0.62 * bh, "Periodic\nFourier", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=7)
-    ax.text(bx + 0.71 * bw, by + 0.18 * bh, r"$\mathbf{\zeta}_{F_x}^{(x)} \in \mathbb{R}^{2F_x}$", fontsize=4.8, ha="center", va="center", color=INK,
-            bbox=dict(boxstyle="square,pad=0.05", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.45), zorder=7)
-
-    # 1.2 Time t
-    bx, by, bw, bh = _draw_arch_card(ax, x1, row_ys[1], w1, card_h, r"Time $t$", r"$[0,T]$", SOFT_SLATE, SLATE, SLATE)
-    in_1b = ax.inset_axes([bx, by, 0.40 * bw, bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_1b)
-    in_1b.axvspan(0.0, 0.18, color=HERO_HALO, alpha=0.85, zorder=1)
-    in_1b.plot(xp, xp, color=NAVY, lw=1.05, zorder=3)
-    in_1b.vlines([0.05, 0.12, 0.28, 0.50, 0.72, 0.92], -0.10, 0.12, color=ORANGE, lw=0.85, zorder=4)
-    in_1b.set_xlim(0.0, 1.0)
-    in_1b.set_ylim(-0.14, 1.15)
-    ax.text(bx + 0.71 * bw, by + 0.62 * bh, "Stratified\nFourier", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=7)
-    ax.text(bx + 0.71 * bw, by + 0.18 * bh, r"$\mathbf{\zeta}_{F_t}^{(t)} \in \mathbb{R}^{1+2F_t}$", fontsize=4.65, ha="center", va="center", color=INK,
-            bbox=dict(boxstyle="square,pad=0.05", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.45), zorder=7)
-
-    # 1.3 Chaos Index alpha
-    bx, by, bw, bh = _draw_arch_card(ax, x1, row_ys[2], w1, card_h, r"Chaos $\mathbf{\alpha}$", r"$\mathcal{J}_{M,P}$", SOFT_SLATE, SLATE, SLATE)
-    in_1c = ax.inset_axes([bx, by, 0.40 * bw, bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_1c)
-    idx_set = MultiIndexSet(4, 2)
-    alpha_mat = idx_set.alpha_tensor.numpy()
-    orders = alpha_mat.sum(axis=1)
-    grid_rgb = np.ones((len(alpha_mat), 5, 3))
-    cmap_shell = {0: mpl.colors.to_rgb(NAVY), 1: mpl.colors.to_rgb(TEAL), 2: mpl.colors.to_rgb(ORANGE)}
-    for r_i in range(len(alpha_mat)):
-        col_rgb = cmap_shell[int(orders[r_i])]
-        grid_rgb[r_i, 0] = col_rgb
-        for c_i in range(4):
-            val = alpha_mat[r_i, c_i]
-            grid_rgb[r_i, c_i + 1] = (0.96, 0.97, 0.98) if val == 0 else (tuple(0.35 + 0.65 * v for v in col_rgb) if val == 1 else col_rgb)
-    in_1c.imshow(grid_rgb, aspect="auto", interpolation="nearest")
-    in_1c.axvline(0.5, color=INK, lw=0.50)
-    ax.text(bx + 0.71 * bw, by + 0.62 * bh, "Index\nFeatures", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=7)
-    ax.text(bx + 0.71 * bw, by + 0.18 * bh, r"$\mathbf{\phi}(\mathbf{\alpha})\in[0,1]^{M+2}$", fontsize=4.6, ha="center", va="center", color=INK,
-            bbox=dict(boxstyle="square,pad=0.05", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.45), zorder=7)
-
-    # 1.4 IC & Params (bottom row -> directly feeds bottom FFT Skip wire!)
-    bx, by, bw, bh = _draw_arch_card(ax, x1, row_ys[3], w1, card_h, r"IC & Params", r"$(u_0,\mathbf{\theta})$", SOFT_SLATE, SLATE, SLATE)
-    in_1d = ax.inset_axes([bx, by, 0.40 * bw, bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_1d)
-    xg = torch.linspace(0.0, 1.0, 65)
-    u0s = sample_periodic_initial_conditions(1, xg, generator=torch.Generator().manual_seed(2026)).numpy()[0]
-    x_u0 = xg.numpy()
-    in_1d.fill_between(x_u0, 0.0, u0s, color=NAVY, alpha=0.14)
-    in_1d.plot(x_u0, u0s, color=NAVY, lw=1.05)
-    s_i = np.linspace(4, len(x_u0) - 5, 5, dtype=int)
-    in_1d.scatter(x_u0[s_i], u0s[s_i], s=5.5, color=NAVY, edgecolors="white", lw=0.25, zorder=4)
-    in_1d.set_xlim(0.0, 1.0)
-    in_1d.set_ylim(-0.1, 2.3)
-    ax.text(bx + 0.71 * bw, by + 0.64 * bh, r"$\mathbf{u}_0^{\mathrm{sens}}$ & $\tilde{\mathbf{\theta}}$", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=7)
-    ax.text(bx + 0.71 * bw, by + 0.20 * bh, r"$\mathbb{R}^{N_s + d_\theta}$", fontsize=4.9, ha="center", va="center", color=INK,
-            bbox=dict(boxstyle="square,pad=0.05", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.45), zorder=7)
-
-    # ==================== COLUMN 2: 2. SEPARABLE ENCODERS (MLP CIRCUITS) ====================
-    grp_x0, grp_y0, grp_w, grp_h = x2 - 0.06, 0.33, w2 + 0.12, 5.04
+    # Subtle group box around 4 Sub-Networks
+    grp_x0, grp_y0, grp_w, grp_h = x_net - 0.08, 0.56, w_net + 0.16, 4.56
     ax.add_patch(
-        FancyBboxPatch((grp_x0, grp_y0), grp_w, grp_h, boxstyle="square,pad=0.0",
-                       facecolor=SOFT_PILL, edgecolor=MID_SLATE, linestyle="--", linewidth=0.75, zorder=0.5)
+        FancyBboxPatch(
+            (grp_x0, grp_y0), grp_w, grp_h, boxstyle="square,pad=0.0",
+            facecolor=SOFT_PILL, edgecolor=MID_SLATE, linestyle="--", linewidth=0.78, zorder=0.5,
+        )
+    )
+    ax.text(
+        grp_x0 + 0.5 * grp_w, grp_y0 + grp_h + 0.02,
+        r"4 Sub-Networks  ($\mathcal{O}(N_x\!+\!N_t)$ AD)",
+        ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=INK, zorder=7,
     )
 
-    # 2.1 1D Spatial Trunk + jvp
-    bx, by, bw, bh = _draw_arch_card(ax, x2, row_ys[0], w2, card_h, "1D Spatial Trunk", r"$\mathcal{O}(N_x)$ AD", SOFT_NAVY, NAVY, NAVY)
-    in_2a = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
-    _draw_trunk_circuit(in_2a, r"$x$", r"$\mathbf{1}$", r"$\mathbf{\tau}^{(x)}, \partial_x, \partial_{xx}$", r"$[N_x \times r]$")
-
-    # 2.2 1D Temporal Trunk + jvp
-    bx, by, bw, bh = _draw_arch_card(ax, x2, row_ys[1], w2, card_h, "1D Temporal Trunk", r"$\mathcal{O}(N_t)$ AD", SOFT_NAVY, NAVY, NAVY)
-    in_2b = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
-    _draw_trunk_circuit(in_2b, r"$t$", r"$\mathbf{1}$", r"$\mathbf{\tau}^{(t)}, \partial_t$", r"$[N_t \times r]$")
-
-    # 2.3 Stiefel Chaos Head (MLP + E^orth -> (+))
-    bx, by, bw, bh = _draw_arch_card(ax, x2, row_ys[2], w2, card_h, "Stiefel Chaos Head", "Orthogonal", SOFT_TEAL, TEAL, TEAL)
-    in_2c = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
-    in_2c.set_xlim(0.0, 1.0)
-    in_2c.set_ylim(0.0, 1.0)
-    in_2c.axis("off")
-    in_2c.add_patch(FancyBboxPatch((0.01, 0.04), 0.53, 0.92, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_PILL, edgecolor=CELL_EDGE, lw=0.60, zorder=1))
-    # Top MLP path & bottom E^orth path -> (+)
-    in_2c.plot([0.11, 0.18], [0.73, 0.73], color=SLATE, lw=0.80, zorder=2)
-    in_2c.plot([0.11, 0.18], [0.27, 0.27], color=TEAL, lw=0.80, zorder=2)
-    in_2c.plot([0.36, 0.45], [0.73, 0.55], color=SLATE, lw=0.80, zorder=2)
-    in_2c.plot([0.36, 0.45], [0.27, 0.45], color=TEAL, lw=0.80, zorder=2)
-    in_2c.text(0.06, 0.73, r"$\mathbf{\phi}$", fontsize=5.0, ha="center", va="center", color=INK, zorder=4)
-    in_2c.text(0.06, 0.27, r"$\mathbf{\alpha}$", fontsize=5.0, ha="center", va="center", color=INK, zorder=4)
-    in_2c.text(0.27, 0.73, "MLP", fontsize=4.8, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.08", facecolor="white", edgecolor=SLATE, lw=0.65), zorder=4)
-    in_2c.text(0.27, 0.27, r"$\mathbf{E}^{\mathrm{orth}}$", fontsize=4.8, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.06", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.70), zorder=4)
-    in_2c.text(0.47, 0.50, r"$+$", fontsize=5.8, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.05", facecolor="white", edgecolor=TEAL, lw=0.75), zorder=5)
-    in_2c.annotate("", xy=(0.60, 0.50), xytext=(0.54, 0.50),
-                   arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=0.90, shrinkA=0, shrinkB=0))
-    in_2c.add_patch(FancyBboxPatch((0.60, 0.14), 0.39, 0.72, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.75, zorder=2))
-    in_2c.text(0.795, 0.60, r"$\mathbf{c}(\mathbf{\alpha})$", fontsize=5.3, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_2c.text(0.795, 0.29, r"$[J \times r]$", fontsize=4.9, ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor=TEAL, lw=0.40), zorder=5)
-
-    # 2.4 Gated Branch Net (Modified-MLP with u, v gates -> otimes)
-    bx, by, bw, bh = _draw_arch_card(ax, x2, row_ys[3], w2, card_h, "Gated Branch Net", "Mod-MLP", SOFT_NAVY, NAVY, NAVY)
-    in_2d = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
-    in_2d.set_xlim(0.0, 1.0)
-    in_2d.set_ylim(0.0, 1.0)
-    in_2d.axis("off")
-    in_2d.add_patch(FancyBboxPatch((0.01, 0.04), 0.53, 0.92, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_PILL, edgecolor=CELL_EDGE, lw=0.60, zorder=1))
-    _draw_mlp_stack(in_2d, (0.20, 0.33), y_bot=0.34, y_top=0.68, fill_col=HERO_HALO, edge_col=NAVY)
-    in_2d.plot([0.11, 0.24], [0.51, 0.82], color=NAVY, lw=0.70, zorder=2)
-    in_2d.plot([0.11, 0.24], [0.51, 0.19], color=TEAL, lw=0.70, zorder=2)
-    in_2d.plot([0.29, 0.46], [0.82, 0.56], color=NAVY, lw=0.70, zorder=2)
-    in_2d.plot([0.29, 0.46], [0.19, 0.46], color=TEAL, lw=0.70, zorder=2)
-    in_2d.plot([0.38, 0.43], [0.51, 0.51], color=SLATE, lw=0.70, zorder=2)
-    in_2d.text(0.07, 0.51, r"$\mathbf{z}$", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_2d.text(0.265, 0.82, r"$u$", fontsize=4.8, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.04", facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.55), zorder=5)
-    in_2d.text(0.265, 0.19, r"$v$", fontsize=4.8, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.04", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.55), zorder=5)
-    in_2d.text(0.47, 0.51, r"$\odot$", fontsize=5.6, ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.04", facecolor="white", edgecolor=NAVY, lw=0.70), zorder=5)
-    in_2d.annotate("", xy=(0.60, 0.50), xytext=(0.54, 0.50),
-                   arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.90, shrinkA=0, shrinkB=0))
-    in_2d.add_patch(FancyBboxPatch((0.60, 0.14), 0.39, 0.72, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.75, zorder=2))
-    in_2d.text(0.795, 0.60, r"$\mathbf{b}$", fontsize=5.4, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_2d.text(0.795, 0.29, r"$[B \times r]$", fontsize=4.9, ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor=NAVY, lw=0.40), zorder=5)
-
-    # ==================== COLUMN 3: 3A CONTRACTION & 3B HARD-IC ARITHMETIC GATE ====================
-    # 3A: 3-Tier Tensor Contraction (einsum) [2.98, 5.30]
-    y3a, h3a = 2.98, 2.32
-    bx3, by3, bw3, bh3 = _draw_arch_card(ax, x3, y3a, w3, h3a, r"3A. 3-Tier Contraction ($\mathtt{einsum}$)", "Eq. (14)", SOFT_NAVY, NAVY, NAVY, lw=1.20)
-    in_3a = ax.inset_axes([bx3, by3, bw3, bh3], transform=ax.transData, zorder=4)
-    in_3a.set_xlim(0.0, 1.0)
-    in_3a.set_ylim(0.0, 1.0)
-    in_3a.axis("off")
-
-    # Left contraction hub (x) branching into 3 color-coded Chaos Tiers -> 3D stacked blocks
-    in_3a.text(0.09, 0.58, r"$\otimes$", fontsize=8.2, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.08", facecolor=HERO_HALO, edgecolor=NAVY, lw=0.90), zorder=5)
-    tier_spec = [
-        (0.83, NAVY, HERO_HALO, r"$p\!=\!0:\ \mathbf{b}_0\!\cdot\!\mathbf{\tau}_0^x\!\cdot\!\mathbf{\tau}_0^t$", r"$\tilde{u}_{\mathbf{0}}$", 0.14),
-        (0.58, TEAL, SOFT_TEAL, r"$p\!=\!1:\ \mathbf{b}_1\!\cdot\!\mathbf{c}_1\!\cdot\!\mathbf{\tau}_1^{x,t}$", r"$\tilde{u}_{1}$", 0.17),
-        (0.32, ORANGE, SOFT_ORANGE_PILL, r"$p\!\geq\!2:\ \mathbf{b}\!\cdot\!\mathbf{c}\!\cdot\!\mathbf{\tau}^{x,t}$", r"$\tilde{u}_{\geq 2}$", 0.21),
+    inputs_spec = [
+        ("IC & Params", r"$(\mathbf{u}_0^{\mathrm{sens}}, \tilde{\mathbf{\theta}})$"),
+        (r"Space $x\!\in\![0,L)$", r"Periodic $\mathbf{\zeta}_{F_x}^{(x)}$"),
+        (r"Time $t\!\in\![0,T]$", r"Fourier $\mathbf{\zeta}_{F_t}^{(t)}$"),
+        (r"Chaos $\mathbf{\alpha}\!\in\!\mathcal{J}_{M,P}$", r"Features $\mathbf{\phi}(\mathbf{\alpha})$"),
     ]
-    for ry, tc, tf, formula_t, blk_lbl, sh_b in tier_spec:
-        in_3a.plot([0.14, 0.20], [0.58, ry], color=tc, lw=0.85, zorder=2)
-        in_3a.text(0.455, ry, formula_t, fontsize=4.85, ha="center", va="center", color=INK,
-                   bbox=dict(boxstyle="square,pad=0.09", facecolor=tf, edgecolor=tc, lw=0.62), zorder=4)
-        in_3a.annotate("", xy=(0.76, ry), xytext=(0.68, ry),
-                       arrowprops=dict(arrowstyle="-|>", color=tc, lw=0.85, shrinkA=0, shrinkB=0))
-        # Compact 3D slab
-        sy0 = ry - 0.5 * sh_b
-        in_3a.add_patch(Polygon([(0.77, sy0 + sh_b), (0.82, sy0 + sh_b + 0.03), (0.98, sy0 + sh_b + 0.03), (0.93, sy0 + sh_b)],
-                                facecolor=tf, edgecolor=tc, lw=0.55, zorder=2))
-        in_3a.add_patch(Polygon([(0.93, sy0), (0.98, sy0 + 0.03), (0.98, sy0 + sh_b + 0.03), (0.93, sy0 + sh_b)],
-                                facecolor=tf, edgecolor=tc, lw=0.55, zorder=2))
-        in_3a.add_patch(Rectangle((0.77, sy0), 0.16, sh_b, facecolor="white", edgecolor=tc, lw=0.85, zorder=3))
-        in_3a.text(0.85, ry, blk_lbl, fontsize=4.9, fontweight="bold", ha="center", va="center", color=INK, zorder=4)
-    in_3a.text(0.50, 0.07, r"Raw Modes $\tilde{\mathbf{U}} \in \mathbb{R}^{B \times J \times N_x \times N_t}$  (+ $\mathtt{jvp}$ $\partial_t,\partial_x,\partial_{xx}$)",
-               fontsize=4.75, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.07", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.55), zorder=5)
-
-    # 3B: Hard-IC & Noise-Scale Gate [0.40, 2.68] (2 clear arithmetic channels!)
-    y3b, h3b = 0.40, 2.28
-    bx3b, by3b, bw3b, bh3b = _draw_arch_card(ax, x3, y3b, w3, h3b, "3B. Hard-IC & Scale Gate", "Eq. (15)", SOFT_TEAL, TEAL, TEAL, lw=1.10)
-    in_3b = ax.inset_axes([bx3b, by3b, bw3b, bh3b], transform=ax.transData, zorder=4)
-    in_3b.set_xlim(0.0, 1.0)
-    in_3b.set_ylim(0.0, 1.0)
-    in_3b.axis("off")
-
-    # Left channel [0.01..0.48]: Mean p=0: u~_0 -> (x t) -> (+) <- I_Ns[u0] -> u^_0
-    in_3b.add_patch(FancyBboxPatch((0.01, 0.03), 0.47, 0.94, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.70, alpha=0.55, zorder=1))
-    in_3b.text(0.245, 0.91, r"Mean Channel ($p\!=\!0$)", fontsize=4.8, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
-    in_3b.annotate("", xy=(0.17, 0.72), xytext=(0.17, 0.82), arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.85, shrinkA=0, shrinkB=0))
-    in_3b.text(0.17, 0.65, r"$\times\,t$", fontsize=5.0, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.06", facecolor="white", edgecolor=NAVY, lw=0.70), zorder=5)
-    in_3b.annotate("", xy=(0.17, 0.46), xytext=(0.17, 0.56), arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.85, shrinkA=0, shrinkB=0))
-    in_3b.text(0.17, 0.39, r"$+$", fontsize=6.0, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.05", facecolor="white", edgecolor=TEAL, lw=0.80), zorder=5)
-    # Right branch u^_0 from (+)
-    in_3b.annotate("", xy=(0.31, 0.39), xytext=(0.22, 0.39), arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.85, shrinkA=0, shrinkB=0))
-    in_3b.text(0.38, 0.39, r"$\hat{u}_{\mathbf{0}}$", fontsize=5.3, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.07", facecolor="white", edgecolor=NAVY, lw=0.70), zorder=5)
-    # Bottom FFT skip feeding (+)
-    in_3b.annotate("", xy=(0.17, 0.31), xytext=(0.17, 0.16), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=0.90, shrinkA=0, shrinkB=0))
-    in_3b.text(0.17, 0.12, r"$\mathcal{I}_{N_s}[u_0]$", fontsize=4.7, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.04", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.50), zorder=5)
-    in_3b.text(0.37, 0.12, r"$t\!=\!0:\ u_0$", fontsize=4.55, ha="center", va="center", color=INK, zorder=5)
-
-    # Right channel [0.52..0.99]: Chaos p>=1: u~_alpha -> (x t sigma^|alpha|) -> u^_alpha (all downward!)
-    in_3b.add_patch(FancyBboxPatch((0.52, 0.03), 0.47, 0.94, boxstyle="square,pad=0.0",
-                                   facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.70, alpha=0.55, zorder=1))
-    in_3b.text(0.755, 0.91, r"Chaos Modes ($p\!\geq\!1$)", fontsize=4.8, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
-    in_3b.annotate("", xy=(0.755, 0.65), xytext=(0.755, 0.82), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=0.85, shrinkA=0, shrinkB=0))
-    in_3b.text(0.755, 0.56, r"$\times\,t\,\sigma^{|\mathbf{\alpha}|}$", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor=TEAL, lw=0.75), zorder=5)
-    in_3b.annotate("", xy=(0.755, 0.36), xytext=(0.755, 0.47), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=0.85, shrinkA=0, shrinkB=0))
-    in_3b.text(0.755, 0.28, r"$\hat{u}_{\mathbf{\alpha}}$", fontsize=5.3, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.07", facecolor="white", edgecolor=TEAL, lw=0.70), zorder=5)
-    in_3b.text(0.755, 0.12, r"$t\!=\!0:\ \mathrm{Var}(0)\!\equiv\!0$", fontsize=4.6, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-
-    # Two clear downward mode wires: 3A -> 3B
-    x_m0 = x3 + 0.28 * w3
-    x_mp = x3 + 0.72 * w3
-    _port(ax, x_m0, y3a, NAVY)
-    _port(ax, x_mp, y3a, TEAL)
-    _arrow(ax, (x_m0, y3a - 0.02), (x_m0, y3b + h3b + 0.02), color=NAVY, lw=1.25, scale=8.2, zorder=6)
-    _arrow(ax, (x_mp, y3a - 0.02), (x_mp, y3b + h3b + 0.02), color=TEAL, lw=1.25, scale=8.2, zorder=6)
-    ax.text(x_m0 - 0.08, 2.83, r"$\tilde{u}_{\mathbf{0}}$", fontsize=5.2, fontweight="bold", ha="right", va="center", color=INK)
-    ax.text(x_mp + 0.08, 2.83, r"$\tilde{u}_{|\mathbf{\alpha}|\geq 1}$", fontsize=5.2, fontweight="bold", ha="left", va="center", color=INK)
-
-    # ==================== COLUMN 4: 4A TRAINING (0 MC) & 4B INFERENCE (1-PASS) ====================
-    # 4A: Label-Free Training Loop [2.98, 5.30]
-    bx4a, by4a, bw4a, bh4a = _draw_arch_card(ax, x4, y3a, w4, h3a, "4A. Training (0 MC Data)", r"$\mathtt{jvp}$ ON", SOFT_ORANGE_PILL, ORANGE, ORANGE, lw=1.05)
-    in_4a = ax.inset_axes([bx4a, by4a, bw4a, bh4a], transform=ax.transData, zorder=4)
-    in_4a.set_xlim(0.0, 1.0)
-    in_4a.set_ylim(0.0, 1.0)
-    in_4a.axis("off")
-
-    steps_4a = [
-        (0.84, r"1. WCE PDE Residual ($\mathcal{P}_{\mathrm{sg}}$)", r"$\mathcal{R}_{\mathbf{\gamma}}=\partial_t\hat{u}_{\mathbf{\gamma}}-\mathcal{A}\hat{u}_{\mathbf{\gamma}}-\mathcal{N}_{\mathbf{\gamma}}^{\mathrm{sg}}-\sigma\sum\sqrt{\gamma_m}\psi_m\hat{g}^{\mathrm{sg}}$"),
-        (0.50, r"2. Noise Preconditioning", r"$\widetilde{\mathcal{R}}_{\mathbf{\gamma}} = \sigma^{-|\mathbf{\gamma}|}\,\mathcal{R}_{\mathbf{\gamma}} = \mathcal{O}(1)$"),
-        (0.16, r"3. Causal Parseval Loss", r"$\mathcal{L}=(1/N_t)\sum_k w_k(t)\sum_p \lambda_p \|\widetilde{\mathcal{R}}_{\mathbf{\gamma}}\|_2^2$"),
+    nets_spec = [
+        ("Gated Branch MLP", r"$\mathbf{b} \in \mathbb{R}^r$ (Mod-MLP)", SOFT_NAVY, NAVY),
+        (r"1D Spatial Trunk + $\mathtt{jvp}$", r"$\mathbf{\tau}^{(x)}, \partial_x\mathbf{\tau}^{(x)}, \partial_{xx}\mathbf{\tau}^{(x)}$", SOFT_NAVY, NAVY),
+        (r"1D Temporal Trunk + $\mathtt{jvp}$", r"$\mathbf{\tau}^{(t)}, \partial_t\mathbf{\tau}^{(t)}$", SOFT_NAVY, NAVY),
+        ("Stiefel Chaos Head", r"$\mathbf{c}_{\mathrm{MLP}}(\mathbf{\phi}) + \mathbf{E}_{\mathbf{\alpha}}^{\mathrm{orth}}$", SOFT_TEAL, TEAL),
     ]
-    for si, (sy, stitle, seq) in enumerate(steps_4a):
-        in_4a.add_patch(FancyBboxPatch((0.02, sy - 0.115), 0.96, 0.23, boxstyle="square,pad=0.0",
-                                       facecolor=SOFT_ORANGE_PILL if si == 2 else "white",
-                                       edgecolor=ORANGE, lw=0.70, zorder=2))
-        in_4a.text(0.50, sy + 0.055, stitle, fontsize=4.75, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-        in_4a.text(0.50, sy - 0.055, seq, fontsize=4.35 if si == 0 else 4.65, ha="center", va="center", color=INK, zorder=5)
-        if si < 2:
-            in_4a.annotate("", xy=(0.50, steps_4a[si + 1][0] + 0.125), xytext=(0.50, sy - 0.12),
-                           arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=0.90, shrinkA=0, shrinkB=0), zorder=5)
 
-    # 4B: 1-Pass Analytical UQ Inference [0.40, 2.68]
-    bx4b, by4b, bw4b, bh4b = _draw_arch_card(ax, x4, y3b, w4, h3b, "4B. Inference (1 Pass)", r"No $\mathtt{jvp}$", SOFT_NAVY, NAVY, NAVY, lw=1.25)
-    in_4b = ax.inset_axes([bx4b, by4b, bw4b, bh4b], transform=ax.transData, zorder=4)
-    in_4b.set_xlim(0.0, 1.0)
-    in_4b.set_ylim(0.0, 1.0)
-    in_4b.axis("off")
+    for ry, (in_t, in_s), (net_t, net_s, nhdr, ncol), is_stiefel in zip(
+        row_ys, inputs_spec, nets_spec, [False, False, False, True]
+    ):
+        # Clean input card
+        ax.add_patch(FancyBboxPatch((x_in + 0.028, ry - 0.028), w_in, row_h, boxstyle="square,pad=0.0",
+                                    facecolor=SHADOW, edgecolor="none", alpha=0.80, zorder=1))
+        ax.add_patch(FancyBboxPatch((x_in, ry), w_in, row_h, boxstyle="square,pad=0.0",
+                                    facecolor=SOFT_SLATE, edgecolor=SLATE, lw=0.90, zorder=2))
+        ax.text(x_in + 0.5 * w_in, ry + 0.64 * row_h, in_t, fontsize=6.0, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
+        ax.text(x_in + 0.5 * w_in, ry + 0.28 * row_h, in_s, fontsize=5.8, ha="center", va="center", color=INK, zorder=5)
 
-    x_ad = torch.linspace(0.0, 1.0, 64, dtype=torch.float64)[:-1]
-    t_ad = torch.linspace(0.0, 1.0, 41, dtype=torch.float64)
-    u0_ad = (0.98 + 0.36 * torch.cos(2.0 * math.pi * x_ad) + 0.14 * torch.sin(4.0 * math.pi * x_ad)).unsqueeze(0)
-    idx_ad = MultiIndexSet(3, 2)
+        # Clean Sub-Network card with crisp left neural layer icon + large formula
+        bx_n, by_n, bw_n, bh_n = _draw_card(
+            ax, x_net, ry, w_net, row_h, net_t, "", nhdr, ncol, ncol, lw=1.05, hdr_h=0.29, title_fs=6.1,
+        )
+        # Subtle 3-capsule MLP or Stiefel block icon on left 22% (zero extra text boxes!)
+        icon_x0 = bx_n + 0.02
+        ym_b = by_n + 0.50 * bh_n
+        if not is_stiefel:
+            layer_xs = [icon_x0 + 0.03, icon_x0 + 0.14, icon_x0 + 0.25]
+            for li in range(2):
+                for y1 in (-0.09, 0.0, 0.09):
+                    for y2 in (-0.09, 0.0, 0.09):
+                        ax.plot([layer_xs[li] + 0.03, layer_xs[li + 1] - 0.03], [ym_b + y1, ym_b + y2], color=GRID, lw=0.45, zorder=3)
+            for lx in layer_xs:
+                ax.add_patch(FancyBboxPatch((lx - 0.032, ym_b - 0.14), 0.064, 0.28,
+                                            boxstyle="round,pad=0.01,rounding_size=0.025",
+                                            facecolor=HERO_HALO, edgecolor=NAVY, lw=0.60, zorder=4))
+        else:
+            # Dual path icon: top MLP + bottom E^orth bars
+            ax.add_patch(Rectangle((icon_x0 + 0.01, ym_b + 0.03), 0.24, 0.11, facecolor=SOFT_SLATE, edgecolor=SLATE, lw=0.60, zorder=4))
+            ax.add_patch(Rectangle((icon_x0 + 0.01, ym_b - 0.14), 0.24, 0.11, facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.65, zorder=4))
+            for kd in range(4):
+                ax.plot([icon_x0 + 0.05 + kd * 0.05, icon_x0 + 0.05 + kd * 0.05], [ym_b - 0.14, ym_b - 0.03], color=TEAL, lw=0.50, zorder=4.5)
+        ax.text(bx_n + 0.62 * bw_n, by_n + 0.48 * bh_n, net_s, fontsize=5.85, ha="center", va="center", color=INK, zorder=7)
+
+        # Input -> Net arrow
+        ym = ry + 0.5 * row_h
+        _port(ax, x_in + w_in, ym, SLATE)
+        _arrow(ax, (x_in + w_in + 0.02, ym), (x_net - 0.015, ym), color=SLATE, lw=1.10, scale=8.2, zorder=6)
+
+    # ==================== 2. CENTER ZONE: (x) CONTRACTION HUB -> LIFTED WCE MODES ====================
+    cx_hub, cy_hub = 4.02, 2.84
+    bus_x = 3.60
+    net_cols = [NAVY, NAVY, NAVY, TEAL]
+    _polyline(ax, [(bus_x, row_ys[-1] + 0.5 * row_h), (bus_x, row_ys[0] + 0.5 * row_h)],
+              color=NAVY, lw=1.25, zorder=4.5, halo_color=HERO_HALO)
+    for ry, ncol in zip(row_ys, net_cols):
+        ym = ry + 0.5 * row_h
+        _port(ax, x_net + w_net, ym, ncol)
+        _polyline(ax, [(x_net + w_net + 0.02, ym), (bus_x, ym)], color=ncol, lw=1.10, zorder=4.8)
+        ax.add_patch(Circle((bus_x, ym), radius=0.024, facecolor=ncol, edgecolor="white", lw=0.35, zorder=6.5))
+    _polyline(ax, [(bus_x, cy_hub), (cx_hub - 0.21, cy_hub)], color=NAVY, lw=1.35, zorder=5, halo_color=HERO_HALO)
+
+    # (x) 3-Tier Contraction Hub (label cleanly sits in wire-free whitespace beneath!)
+    ax.add_patch(Circle((cx_hub, cy_hub), radius=0.255, facecolor=HERO_HALO, edgecolor="none", zorder=5.5))
+    ax.add_patch(Circle((cx_hub, cy_hub), radius=0.20, facecolor="white", edgecolor=NAVY, lw=1.40, zorder=6))
+    ax.text(cx_hub, cy_hub, r"$\otimes$", fontsize=11.0, fontweight="bold", ha="center", va="center", color=INK, zorder=7)
+    ax.text(cx_hub, cy_hub - 0.34, r"3-Tier $\mathtt{einsum}$", fontsize=5.85, fontweight="bold", ha="center", va="top", color=INK, zorder=7)
+    ax.text(cx_hub, cy_hub - 0.56, r"$|\mathbf{\alpha}|=0,1,\geq 2$", fontsize=5.55, ha="center", va="top", color=INK, zorder=7)
+    ax.text(cx_hub, cy_hub - 0.77, "Eq. (14)", fontsize=5.45, ha="center", va="top", color=INK, zorder=7)
+
+    # Central Hero Card: Lifted WCE Modes [4.54, 6.76] x [0.84, 4.84]
+    x_mid, w_mid = 4.54, 2.22
+    y_mid, h_mid = 0.84, 4.00
+    _arrow(ax, (cx_hub + 0.21, cy_hub), (x_mid - 0.015, cy_hub), color=NAVY, lw=1.45, scale=9.5, zorder=6)
+    ax.text(0.5 * (cx_hub + 0.21 + x_mid), cy_hub + 0.14, r"$\tilde{u}_{\mathbf{\alpha}}$", fontsize=6.2, fontweight="bold", ha="center", va="bottom", color=INK, zorder=7)
+
+    bx_m, by_m, bw_m, bh_m = _draw_card(
+        ax, x_mid, y_mid, w_mid, h_mid,
+        "Lifted WCE Modes", "Eq. (15)",
+        SOFT_TEAL, TEAL, TEAL, lw=1.25, hdr_h=0.32, title_fs=6.4, tag_fs=5.8,
+    )
+
+    # Top 55%: Large, clear deterministic WCE modes plot
+    in_modes = ax.inset_axes([bx_m, by_m + 0.44 * bh_m, bw_m, 0.55 * bh_m], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_modes)
+    xg_m = torch.linspace(0.0, 1.0, 64, dtype=torch.float64)[:-1]
+    t_m = torch.linspace(0.0, 1.0, 41, dtype=torch.float64)
+    u0_m = (0.98 + 0.36 * torch.cos(2.0 * math.pi * xg_m) + 0.14 * torch.sin(4.0 * math.pi * xg_m)).unsqueeze(0)
+    idx_m = MultiIndexSet(3, 2)
     with torch.no_grad():
         u_modes = solve_exact_wce_advection_diffusion(
-            u0_ad, t_ad,
+            u0_m, t_m,
             v=torch.tensor([0.45], dtype=torch.float64),
             nu=torch.tensor([0.015], dtype=torch.float64),
             sigma=torch.tensor([0.32], dtype=torch.float64),
-            index_set=idx_ad,
+            index_set=idx_m,
         )[0].numpy()
+    t_np = t_m.numpy()
+    ix0 = 8
+    in_modes.axhline(0.0, color=GRID, lw=0.50)
+    in_modes.plot(t_np, u_modes[0, ix0], color=NAVY, lw=1.45, zorder=3)
+    in_modes.plot(t_np, 1.45 * u_modes[1, ix0], color=TEAL, ls="--", lw=1.15, zorder=3)
+    in_modes.plot(t_np, 2.85 * u_modes[4, ix0], color=ORANGE, ls="-.", lw=1.05, zorder=3)
+    in_modes.scatter([0.0], [u_modes[0, ix0, 0]], s=14.0, color=NAVY, edgecolors="white", lw=0.40, zorder=5)
+    in_modes.scatter([0.0], [0.0], s=16.0, color=TEAL, edgecolors=INK, lw=0.50, zorder=6)
+    in_modes.set_xlim(-0.06, 1.04)
+    in_modes.set_ylim(-0.14, 1.56)
+    in_modes.text(0.05, u_modes[0, ix0, 0] + 0.05, r"$\hat{u}_{\mathbf{0}}(x,0)\!=\!u_0(x)$", fontsize=5.5, ha="left", va="bottom", fontweight="bold", color=INK)
+    in_modes.text(0.95, 1.05, r"$p=0$", fontsize=5.6, ha="right", va="bottom", fontweight="bold", color=INK)
+    in_modes.text(0.95, 0.56, r"$p=1$", fontsize=5.5, ha="right", va="bottom", fontweight="bold", color=INK)
+    in_modes.text(0.95, 0.22, r"$p=2$", fontsize=5.5, ha="right", va="bottom", fontweight="bold", color=INK)
+    in_modes.text(0.04, 0.08, r"$t=0$", fontsize=5.3, ha="left", va="bottom", color=INK)
+
+    # Bottom 41%: Two big, crystal-clear Lifting Equations + Exact IC note
+    ax.add_patch(FancyBboxPatch((bx_m, by_m + 0.01 * bh_m), bw_m, 0.39 * bh_m, boxstyle="square,pad=0.0",
+                                facecolor=SOFT_PILL, edgecolor=GRID, lw=0.60, zorder=3))
+    ax.text(bx_m + 0.5 * bw_m, by_m + 0.325 * bh_m,
+            r"Mean: $\hat{u}_{\mathbf{0}} = \mathcal{I}_{N_s}[u_0](x) + t\,\tilde{u}_{\mathbf{0}}$",
+            fontsize=5.95, ha="center", va="center", color=INK, zorder=7)
+    ax.text(bx_m + 0.5 * bw_m, by_m + 0.190 * bh_m,
+            r"Chaos ($p\!\geq\!1$): $\hat{u}_{\mathbf{\alpha}} = t\,\sigma^{|\mathbf{\alpha}|}\,\tilde{u}_{\mathbf{\alpha}}$",
+            fontsize=5.95, ha="center", va="center", color=INK, zorder=7)
+    ax.text(bx_m + 0.5 * bw_m, by_m + 0.065 * bh_m,
+            r"Hard IC: $\mathrm{Var}[\hat{u}(\cdot, 0)] \equiv 0$",
+            fontsize=5.85, fontweight="bold", ha="center", va="center", color=INK, zorder=7)
+
+    # ==================== 3. RIGHT ZONE: TWO-WAY OPERATIONAL FORK ====================
+    x_r, w_r = 7.16, 2.76         # Right cards: [7.16, 9.92]
+    h_r = 2.04
+    y_inf, y_trn = 2.98, 0.66     # Inference top [2.98, 5.02], Training bottom [0.66, 2.70]
+
+    # Fork from Lifted WCE Modes -> Inference & Training
+    x_fork = 6.96
+    y_fork = 2.84
+    y_inf_in = y_inf + 0.50 * h_r
+    y_trn_in = y_trn + 0.50 * h_r
+    _port(ax, x_mid + w_mid, y_fork, NAVY)
+    _polyline(ax, [(x_mid + w_mid + 0.02, y_fork), (x_fork, y_fork), (x_fork, y_inf_in)],
+              color=NAVY, lw=1.35, zorder=5, halo_color=HERO_HALO)
+    _arrow(ax, (x_fork, y_inf_in), (x_r - 0.015, y_inf_in), color=NAVY, lw=1.35, scale=9.2, zorder=6)
+    _port(ax, x_fork, y_fork, ORANGE, radius=0.028, zorder=8.5)
+    _polyline(ax, [(x_fork, y_fork), (x_fork, y_trn_in)],
+              color=ORANGE, lw=1.20, ls="--", zorder=5.2, halo_color=ORANGE_HALO)
+    _arrow(ax, (x_fork, y_trn_in), (x_r - 0.015, y_trn_in), color=ORANGE, lw=1.20, ls="--", scale=9.0, zorder=6)
+    ax.text(x_mid + w_mid + 0.12, y_fork - 0.16, r"$\hat{u}_{\mathbf{\alpha}}$", fontsize=6.1, fontweight="bold", ha="center", va="top", color=INK, zorder=7)
+
+    # Top-Right: Inference: 1-Pass Exact UQ (Hero Frame)
+    bx_i, by_i, bw_i, bh_i = _draw_card(
+        ax, x_r, y_inf, w_r, h_r,
+        "Inference: 1-Pass UQ", r"No $\mathtt{jvp}$ (Eqs. 10–12)",
+        SOFT_NAVY, NAVY, NAVY, lw=1.25, hdr_h=0.30, title_fs=6.2, tag_fs=5.5,
+    )
+    ax.text(bx_i, by_i + 0.80 * bh_i, r"Mean: $\mathbb{E}[\hat{u}] = \hat{u}_{\mathbf{0}}(x,t)$", fontsize=5.85, va="center", color=INK, zorder=7)
+    ax.text(bx_i, by_i + 0.50 * bh_i, r"Var: $\sum_{|\mathbf{\alpha}|\geq 1} \hat{u}_{\mathbf{\alpha}}(x,t)^2$", fontsize=5.85, va="center", color=INK, zorder=7)
+    ax.text(bx_i, by_i + 0.20 * bh_i, r"Cov & Law: $\hat{\mathbf{U}}\hat{\mathbf{U}}^\top,\ H_{\mathbf{\alpha}}$", fontsize=5.80, va="center", color=INK, zorder=7)
+
+    in_inf = ax.inset_axes([bx_i + 0.55 * bw_i, by_i + 0.02 * bh_i, 0.45 * bw_i, 0.96 * bh_i], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_inf)
     u_t_snap = u_modes[:, :, 22]
-    x_grid_ad = x_ad.numpy()
+    x_grid_ad = xg_m.numpy()
+    xm_i = 0.72 * (x_grid_ad / x_grid_ad[-1])
     mean_end = u_t_snap[0]
     sd_end = np.sqrt(np.sum(u_t_snap[1:] ** 2, axis=0))
+    in_inf.fill_between(xm_i, mean_end - 2.0 * sd_end, mean_end + 2.0 * sd_end, color=NAVY, alpha=0.14, zorder=2)
+    in_inf.fill_between(xm_i, mean_end - sd_end, mean_end + sd_end, color=NAVY, alpha=0.26, zorder=3)
+    in_inf.plot(xm_i, mean_end, color=NAVY, lw=1.35, zorder=4)
+    in_inf.axvline(0.74, color=SLATE, ls=":", lw=0.65, zorder=2)
+    mu_p = float(mean_end[-1])
+    sd_p = max(float(sd_end[-1]), 0.16)
+    s2_p = math.log(1.0 + (sd_p / mu_p) ** 2)
+    mu_ln_p = math.log(mu_p) - 0.5 * s2_p
+    u_supp_p = np.linspace(max(0.05, mu_p - 2.4 * sd_p), mu_p + 2.6 * sd_p, 90)
+    pdf_ln_p = np.exp(-0.5 * (np.log(u_supp_p) - mu_ln_p) ** 2 / s2_p) / (u_supp_p * math.sqrt(2.0 * math.pi * s2_p))
+    pdf_x = 0.76 + 0.20 * (pdf_ln_p / (np.max(pdf_ln_p) + 1e-12))
+    in_inf.fill_betweenx(u_supp_p, 0.76, pdf_x, color=NAVY, alpha=0.22, zorder=3)
+    in_inf.plot(pdf_x, u_supp_p, color=NAVY, lw=0.95, zorder=4)
+    in_inf.scatter([0.72], [mu_p], s=8.0, color=NAVY, zorder=5)
+    ymin_i = float(np.min(mean_end - 2.3 * sd_end))
+    ymax_i = float(np.max(mean_end + 2.3 * sd_end))
+    span_i = ymax_i - ymin_i
+    in_inf.set_xlim(0.0, 1.0)
+    in_inf.set_ylim(ymin_i - 0.12 * span_i, ymax_i + 0.36 * span_i)
+    in_inf.text(0.04, ymax_i + 0.29 * span_i, r"$\mathbb{E}[u]\!\pm\!2\mathrm{SD}$", fontsize=5.1, fontweight="bold", va="top", color=INK)
+    in_inf.text(0.86, ymax_i + 0.29 * span_i, r"$p(u)$", fontsize=5.1, fontweight="bold", va="top", ha="center", color=INK)
 
-    # Row 1: Mean
-    in_4b.text(0.28, 0.83, r"$\mathbb{E}[\hat{u}] = \hat{u}_{\mathbf{0}}$", fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.10", facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.65), zorder=4)
-    ax_m1 = in_4b.inset_axes([0.58, 0.70, 0.40, 0.26])
-    _clean_sub_box(ax_m1)
-    ax_m1.plot(x_grid_ad, mean_end, color=NAVY, lw=1.2)
-    ax_m1.set_xlim(0.0, x_grid_ad[-1])
-    ax_m1.set_ylim(0.45, 1.55)
-
-    # Row 2: Variance
-    in_4b.text(0.28, 0.50, r"$\mathrm{Var}[\hat{u}] = \sum\hat{u}_{\mathbf{\alpha}}^2$", fontsize=4.95, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.10", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.65), zorder=4)
-    ax_m2 = in_4b.inset_axes([0.58, 0.37, 0.40, 0.26])
-    _clean_sub_box(ax_m2)
-    ax_m2.fill_between(x_grid_ad, mean_end - 2.0 * sd_end, mean_end + 2.0 * sd_end, color=NAVY, alpha=0.18)
-    ax_m2.plot(x_grid_ad, mean_end, color=NAVY, lw=1.0)
-    ax_m2.set_xlim(0.0, x_grid_ad[-1])
-    ax_m2.set_ylim(0.10, 1.90)
-
-    # Row 3: Cov & Law
-    in_4b.text(0.28, 0.17, r"$\mathrm{Cov},\ \sum\hat{u}_{\mathbf{\alpha}}H_{\mathbf{\alpha}}$", fontsize=4.9, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.10", facecolor=SOFT_PILL, edgecolor=NAVY, lw=0.65), zorder=4)
-    ax_m3a = in_4b.inset_axes([0.58, 0.04, 0.19, 0.26])
-    ax_m3b = in_4b.inset_axes([0.79, 0.04, 0.19, 0.26])
-    _clean_sub_box(ax_m3a)
-    _clean_sub_box(ax_m3b)
-    sub_x = np.linspace(0.0, 1.0, 24, endpoint=False)
-    basis_modes = np.stack([0.6 * np.cos(2.0 * math.pi * sub_x), 0.6 * np.sin(2.0 * math.pi * sub_x), 0.35 * np.cos(4.0 * math.pi * sub_x)], axis=0)
-    ax_m3a.imshow(basis_modes.T @ basis_modes, cmap="Blues", origin="upper", aspect="auto")
-    ax_m3a.plot([0, 23], [0, 23], color="white", ls=":", lw=0.5)
-    u_g = np.linspace(-3.0, 3.0, 80)
-    p_g = np.exp(-0.5 * (u_g - 0.25) ** 2) * (1.0 + 0.25 * np.tanh(u_g))
-    ax_m3b.fill_between(u_g, 0.0, p_g, color=HERO_HALO)
-    ax_m3b.plot(u_g, p_g, color=NAVY, lw=1.0)
-    ax_m3b.set_xlim(-3.0, 3.0)
-    ax_m3b.set_ylim(0.0, 1.45)
-
-    for yr_arr in (0.83, 0.50, 0.17):
-        in_4b.annotate("", xy=(0.57, yr_arr), xytext=(0.51, yr_arr),
-                       arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.80, shrinkA=0, shrinkB=0))
-
-    # ==================== CLEAN INTER-STAGE WIRES (ZERO CROSSINGS) ====================
-    # Col 1 -> Col 2 horizontal arrows
-    for ry in row_ys:
-        ym = ry + 0.50 * card_h
-        _port(ax, x1 + w1, ym, SLATE)
-        _arrow(ax, (x1 + w1 + 0.02, ym), (x2 - 0.015, ym), color=SLATE, lw=1.05, scale=7.8, zorder=6)
-
-    # Col 2 -> Collector Bus (x=4.38) -> Stage 3A Contraction Hub
-    bus_x = 4.38
-    y_t = row_ys[0] + 0.50 * card_h
-    y_b = row_ys[3] + 0.50 * card_h
-    stub_cols = [NAVY, NAVY, TEAL, NAVY]
-    _polyline(ax, [(bus_x, y_b), (bus_x, y_t)], color=NAVY, lw=1.30, zorder=5, halo_color=HERO_HALO)
-    for ry, scol in zip(row_ys, stub_cols):
-        ym = ry + 0.50 * card_h
-        _port(ax, x2 + w2, ym, scol)
-        _polyline(ax, [(x2 + w2 + 0.02, ym), (bus_x, ym)], color=scol, lw=1.00, zorder=5.2)
-        ax.add_patch(Circle((bus_x, ym), radius=0.022, facecolor=scol, edgecolor="white", lw=0.32, zorder=7.5))
-    y_3a_in = y3a + 0.52 * h3a
-    _arrow(ax, (bus_x, y_3a_in), (x3 - 0.015, y_3a_in), color=NAVY, lw=1.40, scale=9.0, zorder=6)
-
-    # Bottom FFT Skip-Lift wire: 1.4 IC & Params bottom -> y=0.14 -> 3B bottom
-    x_1d_bot = x1 + 0.50 * w1
-    x_3b_bot = x3 + 0.50 * w3
-    y_skip = 0.14
-    _port(ax, x_1d_bot, row_ys[3], TEAL)
-    _port(ax, x_3b_bot, y3b, TEAL)
-    _polyline(
-        ax,
-        [(x_1d_bot, row_ys[3] - 0.02), (x_1d_bot, y_skip), (x_3b_bot, y_skip)],
-        color=TEAL, lw=1.15, ls="--", zorder=5, halo_color=TEAL_HALO,
+    # Bottom-Right: Training: Label-Free Physics Loss
+    bx_t, by_t, bw_t, bh_t = _draw_card(
+        ax, x_r, y_trn, w_r, h_r,
+        "Training: Physics Loss", "0 MC Data",
+        SOFT_ORANGE_PILL, ORANGE, ORANGE, lw=1.05, hdr_h=0.30, title_fs=6.2, tag_fs=5.7,
     )
-    _arrow(ax, (x_3b_bot, y_skip), (x_3b_bot, y3b - 0.02), color=TEAL, lw=1.15, ls="-", scale=8.5, zorder=6)
+    ax.text(bx_t, by_t + 0.85 * bh_t, r"1. WCE PDE Residual ($\mathtt{jvp}$ active):", fontsize=5.9, fontweight="bold", va="center", color=INK, zorder=7)
+    ax.text(bx_t + 0.04, by_t + 0.64 * bh_t,
+            r"$\mathcal{R}_{\mathbf{\gamma}} = \partial_t\hat{u}_{\mathbf{\gamma}} - \mathcal{A}\hat{u}_{\mathbf{\gamma}} - \mathcal{N}_{\mathbf{\gamma}}^{\mathrm{sg}} - \sigma\sum_m\sqrt{\gamma_m}\psi_m\hat{g}^{\mathrm{sg}}$",
+            fontsize=5.55, va="center", color=INK, zorder=7)
+    ax.plot([bx_t, bx_t + bw_t], [by_t + 0.49 * bh_t, by_t + 0.49 * bh_t], color=GRID, lw=0.55, zorder=5)
+    ax.text(bx_t, by_t + 0.36 * bh_t, "2. Preconditioned Causal Parseval Loss:", fontsize=5.9, fontweight="bold", va="center", color=INK, zorder=7)
+    ax.text(bx_t + 0.04, by_t + 0.14 * bh_t,
+            r"$\mathcal{L}_{\mathrm{Parseval}}(\Phi) = \frac{1}{N_t}\sum_k w_k(t)\sum_p \lambda_p \|\sigma^{-|\mathbf{\gamma}|}\mathcal{R}_{\mathbf{\gamma}}\|_2^2$",
+            fontsize=5.65, va="center", color=INK, zorder=7)
+
+    # ==================== 4. TOP SKIP WIRE & BOTTOM BACKPROP LOOP (ZERO CROSSINGS) ====================
+    # Top Skip: Row 1 IC & Params -> y=5.48 -> top of Lifted WCE Modes
+    x_skip_l = x_in + 0.50 * w_in
+    x_skip_r = x_mid + 0.50 * w_mid
+    y_skip = 5.48
+    _port(ax, x_skip_l, row_ys[0] + row_h, TEAL)
+    _port(ax, x_skip_r, y_mid + h_mid, TEAL)
+    _polyline(ax, [(x_skip_l, row_ys[0] + row_h + 0.02), (x_skip_l, y_skip), (x_skip_r, y_skip)],
+              color=TEAL, lw=1.20, ls="--", zorder=5, halo_color=TEAL_HALO)
+    _arrow(ax, (x_skip_r, y_skip), (x_skip_r, y_mid + h_mid + 0.02), color=TEAL, lw=1.20, ls="-", scale=8.8, zorder=6)
     ax.text(
-        3.35, y_skip,
-        r"Exact FFT Skip-Lift: $\mathcal{I}_{N_s}[u_0](x)$ & Noise $\sigma$",
-        ha="center", va="center", fontsize=5.6, fontweight="bold", color=INK,
-        bbox=dict(boxstyle="square,pad=0.13", facecolor="white", edgecolor=TEAL, linewidth=0.75), zorder=8,
+        0.5 * (x_skip_l + x_skip_r), y_skip,
+        r"Exact FFT Skip: $\mathcal{I}_{N_s}[u_0](x)$ & Noise $\sigma$",
+        ha="center", va="center", fontsize=6.0, fontweight="bold", color=INK,
+        bbox=dict(boxstyle="square,pad=0.16", facecolor="white", edgecolor=TEAL, linewidth=0.80), zorder=8,
     )
 
-    # 3B right port (U^) -> Bifurcation hub x=7.32 -> 4A (Training) & 4B (Inference)
-    x_bif = 7.32
-    y_3b_out = y3b + 0.45 * h3b
-    y_4a_in = y3a + 0.45 * h3a
-    _port(ax, x3 + w3, y_3b_out, NAVY)
-    _polyline(ax, [(x3 + w3 + 0.02, y_3b_out), (x4 - 0.015, y_3b_out)], color=NAVY, lw=1.35, zorder=5, halo_color=HERO_HALO)
-    _arrow(ax, (x_bif, y_3b_out), (x4 - 0.015, y_3b_out), color=NAVY, lw=1.35, scale=9.0, zorder=6)
-    _port(ax, x_bif, y_3b_out, ORANGE, radius=0.028, zorder=8.5)
-    _polyline(ax, [(x_bif, y_3b_out), (x_bif, y_4a_in)], color=ORANGE, lw=1.20, ls="--", zorder=5.2, halo_color=ORANGE_HALO)
-    _arrow(ax, (x_bif, y_4a_in), (x4 - 0.015, y_4a_in), color=ORANGE, lw=1.20, ls="--", scale=8.8, zorder=6)
-    ax.text(x_bif, y_3b_out - 0.24, r"$\hat{\mathbf{U}}$", fontsize=5.6, fontweight="bold", ha="center", va="top", color=INK,
-            bbox=dict(boxstyle="square,pad=0.06", facecolor="white", edgecolor=NAVY, lw=0.50), zorder=8)
-
-    # Top Backprop feedback loop: 4A top -> y=5.68 -> 2. Separable Encoders top
-    x_bp_start = x4 + 0.50 * w4
-    x_bp_end = x2 + 0.50 * w2
-    y_bp = 5.68
-    y_top_card = y3a + h3a  # 5.30
-    _port(ax, x_bp_start, y_top_card, ORANGE)
-    _port(ax, x_bp_end, grp_y0 + grp_h, ORANGE)
-    _polyline(
-        ax,
-        [(x_bp_start, y_top_card + 0.02), (x_bp_start, y_bp), (x_bp_end, y_bp)],
-        color=ORANGE, lw=1.20, ls="--", zorder=5, halo_color=ORANGE_HALO,
-    )
-    _arrow(ax, (x_bp_end, y_bp), (x_bp_end, grp_y0 + grp_h + 0.02), color=ORANGE, lw=1.20, ls="--", scale=8.8, zorder=6)
+    # Bottom Backprop: Training bottom -> y=0.22 -> bottom of 4 Sub-Networks
+    x_bp_r = x_r + 0.50 * w_r
+    x_bp_l = grp_x0 + 0.50 * grp_w
+    y_bp = 0.22
+    _port(ax, x_bp_r, y_trn, ORANGE)
+    _port(ax, x_bp_l, grp_y0, ORANGE)
+    _polyline(ax, [(x_bp_r, y_trn - 0.02), (x_bp_r, y_bp), (x_bp_l, y_bp)],
+              color=ORANGE, lw=1.20, ls="--", zorder=5, halo_color=ORANGE_HALO)
+    _arrow(ax, (x_bp_l, y_bp), (x_bp_l, grp_y0 - 0.02), color=ORANGE, lw=1.20, ls="--", scale=8.8, zorder=6)
     ax.text(
-        5.90, y_bp,
-        r"Backprop: Update Weights $\Phi$ (0 MC Labels)",
-        ha="center", va="center", fontsize=5.75, fontweight="bold", color=INK,
-        bbox=dict(boxstyle="square,pad=0.14", facecolor=SOFT_ORANGE_PILL, edgecolor=ORANGE, linewidth=0.80), zorder=8,
+        0.5 * (x_bp_l + x_bp_r), y_bp,
+        r"Backprop: Update Weights $\Phi$ (0 MC Trajectories)",
+        ha="center", va="center", fontsize=6.0, fontweight="bold", color=INK,
+        bbox=dict(boxstyle="square,pad=0.16", facecolor=SOFT_ORANGE_PILL, edgecolor=ORANGE, linewidth=0.80), zorder=8,
     )
 
     _assert_clean_layout(fig, out_stem.name)
