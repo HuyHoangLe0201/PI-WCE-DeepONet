@@ -120,20 +120,22 @@ python examples/quickstart_custom_spde.py --epochs 300
 python -m pytest tests -q
 
 # 2. Train PI-WCE-DeepONet v3 (Advection-Diffusion, Burgers, Allen-Cahn; 3 seeds)
-python experiments/run_kaggle_v3_suite.py --bench advdiff --seeds 42 43 44
-python experiments/run_kaggle_v3_suite.py --bench burgers --seeds 42 43 44
-python experiments/run_kaggle_v3_suite.py --bench allen_cahn --seeds 42 43 44 --val-metric physical
+python -m experiments.run_kaggle_v3_suite --bench advdiff --seeds 42 43 44
+python -m experiments.run_kaggle_v3_suite --bench burgers --seeds 42 43 44 --val-metric physical
+python -m experiments.reselect_v3_physical
+python -m experiments.run_kaggle_v3_suite --bench allen_cahn --seeds 42 43 44 --val-metric physical
 
 # 3. Baselines, 10-baseline spatial suite, and GPU scaling / break-even benchmarks
-python experiments/run_advdiff_baselines.py
-python experiments/run_ac_baselines.py
-python experiments/run_kaggle_10baselines.py
-python experiments/benchmark_scaling.py
-python experiments/benchmark_breakeven_v3.py
+python -m experiments.run_advdiff_baselines
+python -m experiments.run_ac_baselines
+python -m experiments.run_kaggle_10baselines
+python -m experiments.update_fig7_with_v3
+python -m experiments.benchmark_scaling
+python -m experiments.benchmark_breakeven_v3
 
-# 4. Generate publication figures (paper/figures/) and tables (results/q1/)
-python experiments/generate_paper_figures.py
-python experiments/plot_10baselines_figure.py
+# 4. Regenerate publication figures (paper/figures/) from canonical JSON & npz results
+python -m experiments.generate_paper_figures
+python -m experiments.plot_10baselines_figure
 
 # 5. Compile manuscript PDF
 cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex

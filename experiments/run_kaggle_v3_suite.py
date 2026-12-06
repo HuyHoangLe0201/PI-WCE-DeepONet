@@ -1184,12 +1184,38 @@ def main() -> None:
     parser.add_argument("--val-every", type=int, default=None)
     parser.add_argument("--val-metric", choices=list(VAL_METRICS), default="sigma_norm")
     parser.add_argument("--ema-decay", type=float, default=None)
+    parser.add_argument(
+        "--bench",
+        choices=["advdiff", "burgers", "allen_cahn"],
+        default=None,
+        help="Optional single-benchmark selector (overrides --*-seeds and selects canonical output dir).",
+    )
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Random seeds to run when --bench is specified (default: 42 43 44).",
+    )
     parser.add_argument("--verify-ema-restore", action="store_true")
     parser.add_argument("--merge-only", action="store_true")
-    parser.add_argument("--output-dir", type=str, default="results/kaggle_v3")
+    parser.add_argument("--output-dir", type=str, default=None)
     args = parser.parse_args()
 
-    out_dir = Path(args.output_dir)
+    if args.bench is not None:
+        bench_seeds = args.seeds if args.seeds is not None else [42, 43, 44]
+        args.advdiff_seeds = bench_seeds if args.bench == "advdiff" else []
+        args.burgers_seeds = bench_seeds if args.bench == "burgers" else []
+        args.allen_seeds = bench_seeds if args.bench == "allen_cahn" else []
+        default_out = (
+            "results/kaggle_v4/allen_cahn"
+            if args.bench == "allen_cahn"
+            else "results/kaggle_v3_final"
+        )
+    else:
+        default_out = "results/kaggle_v3"
+
+    out_dir = Path(args.output_dir or default_out)
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.merge_only:
         merge_summary(out_dir)

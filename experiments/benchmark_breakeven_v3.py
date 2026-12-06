@@ -30,7 +30,7 @@ def main() -> None:
     chaos_feats = index_set.features(device=device)
     orders = index_set.orders.to(device)
 
-    ckpt_path = Path("results/kaggle_v3_final/burgers_v3_s42/checkpoint.pt")
+    ckpt_path = Path("results/kaggle_v3_final/burgers_v3_s42/checkpoint_last.pt")
     sd = torch.load(ckpt_path, map_location=device, weights_only=True)
     t_proj_key = "trunk_t_net.u_proj.weight"
     if t_proj_key in sd:

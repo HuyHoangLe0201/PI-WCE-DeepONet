@@ -308,9 +308,10 @@ def main() -> None:
     ax_ins.tick_params(labelsize=8.0, direction="in", top=True, right=True)
     ax_ins.grid(True, alpha=0.3)
 
-    h_cwce = Line2D([0], [0], color="#64748B", lw=2.2, ls=(0, (5, 2)))
-    handles.insert(1, h_cwce)
-    labels.insert(1, "Classical WCE (same truncation)")
+    if "classical_wce__mean_T" in bur or "classical_wce__mean_T" in adv:
+        h_cwce = Line2D([0], [0], color="#64748B", lw=2.2, ls=(0, (5, 2)))
+        handles.insert(1, h_cwce)
+        labels.insert(1, "Classical WCE (same truncation)")
 
     fig.legend(
         handles,

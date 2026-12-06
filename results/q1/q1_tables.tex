@@ -95,7 +95,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3233$ \\
 \begin{table}[!htbp]
 \centering
 \small
-\caption{\textbf{Architectural ablation on 1D stochastic advection-diffusion.} Evaluation after $2{,}500$ epochs on Tesla T4 GPU (seed $42$) comparing our lifted $\sigma^{|\bm{\alpha}|}$-scaled ansatz (with and without curriculum staging) against standard soft initial-condition penalties. Removing spectral IC lifting and asymptotic scaling triggers a $28.9\times$ variance blow-up ($277.8\%$ error).}
+\caption{\textbf{Architectural ablation on 1D stochastic advection-diffusion.} Evaluation after $2{,}500$ epochs on Tesla T4 GPU (seed $42$) comparing our lifted $\sigma^{|\bm{\alpha}|}$-scaled ansatz (with and without curriculum staging) against standard soft initial-condition penalties. Removing spectral IC lifting and asymptotic scaling triggers a $28.9\times$ variance blow-up ($277.8\%$ error versus $9.60\%$ for simultaneous Hard-IC).}
 \label{tab:ablation}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccc}

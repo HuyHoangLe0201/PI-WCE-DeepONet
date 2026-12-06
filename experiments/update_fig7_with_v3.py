@@ -155,7 +155,7 @@ def _update_advdiff(base_dir: Path, device: torch.device) -> Dict[str, float]:
 
 
 def _update_burgers(
-    base_dir: Path, device: torch.device, burgers_ckpt: str = "checkpoint.pt"
+    base_dir: Path, device: torch.device, burgers_ckpt: str = "checkpoint_last.pt"
 ) -> Dict[str, float]:
     npz_path = base_dir / "responses_burgers.npz"
     raw = np.load(npz_path)
@@ -278,7 +278,7 @@ def _print_sorted_table(metrics: Dict, bench: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Update Fig. 7 with v3 checkpoints.")
-    parser.add_argument("--burgers-ckpt", type=str, default="checkpoint.pt")
+    parser.add_argument("--burgers-ckpt", type=str, default="checkpoint_last.pt")
     args = parser.parse_args()
 
     base_dir = Path("results/baseline_suite_gpu")
