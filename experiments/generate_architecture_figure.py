@@ -1,4 +1,4 @@
-"""Generate visual-first, minimal-text flagship Architecture plate (Fig. 2) at 1:1 journal width."""
+"""Generate compact, high-density numbered 5-stage Architecture plate (Fig. 2) at 1:1 width."""
 from __future__ import annotations
 
 import math
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import Arc, Circle, FancyBboxPatch, Polygon, Rectangle
 import numpy as np
 import torch
 import torch.nn as nn
@@ -77,12 +77,12 @@ def _draw_arch_card(
     accent_color: str,
     lw: float = 0.95,
     hdr_h: float = 0.255,
-    title_fs: float = 6.35,
-    tag_fs: float = 5.65,
+    title_fs: float = 6.1,
+    tag_fs: float = 5.45,
 ) -> tuple[float, float, float, float]:
-    """Draw a framed architectural card with shadow, twin header, and return usable body bounds."""
+    """Draw a flush-framed architectural card with shadow, twin header, and tight body bounds."""
     shadow = FancyBboxPatch(
-        (x0 + 0.034, y0 - 0.034),
+        (x0 + 0.032, y0 - 0.032),
         w,
         h,
         boxstyle="square,pad=0.0",
@@ -119,7 +119,7 @@ def _draw_arch_card(
 
     accent = Rectangle(
         (x0, y0 + h - hdr_h),
-        0.058,
+        0.056,
         hdr_h,
         facecolor=accent_color,
         edgecolor="none",
@@ -128,7 +128,7 @@ def _draw_arch_card(
     ax.add_patch(accent)
 
     ax.text(
-        x0 + 0.105,
+        x0 + 0.095,
         y0 + h - 0.50 * hdr_h,
         left_title,
         ha="left",
@@ -140,7 +140,7 @@ def _draw_arch_card(
     )
     if right_formula:
         ax.text(
-            x0 + w - 0.070,
+            x0 + w - 0.060,
             y0 + h - 0.50 * hdr_h,
             right_formula,
             ha="right",
@@ -150,9 +150,9 @@ def _draw_arch_card(
             zorder=7,
         )
 
-    pad_x = 0.085
-    pad_b = 0.068
-    pad_t = 0.058
+    pad_x = 0.060
+    pad_b = 0.052
+    pad_t = 0.045
     return (
         x0 + pad_x,
         y0 + pad_b,
@@ -161,9 +161,9 @@ def _draw_arch_card(
     )
 
 
-def _port(ax: plt.Axes, x: float, y: float, color: str, radius: float = 0.034, zorder: int = 8) -> None:
+def _port(ax: plt.Axes, x: float, y: float, color: str, radius: float = 0.032, zorder: int = 8) -> None:
     ax.add_patch(
-        Circle((x, y), radius=radius, facecolor=color, edgecolor="white", linewidth=0.55, zorder=zorder)
+        Circle((x, y), radius=radius, facecolor=color, edgecolor="white", linewidth=0.52, zorder=zorder)
     )
 
 
@@ -183,216 +183,112 @@ def _polyline(
     ax.plot(xs, ys, color=color, lw=lw, ls=ls, solid_capstyle="round", solid_joinstyle="round", zorder=zorder)
 
 
-def _draw_modmlp_icon(in_ax: plt.Axes) -> None:
-    """Compact Modified-MLP (u, v) input-gate neural schematic inside [0..1]^2."""
-    _clean_sub_box(in_ax)
-    in_ax.set_facecolor(SOFT_PILL)
-    in_ax.set_xlim(0.0, 1.0)
-    in_ax.set_ylim(0.0, 1.0)
-    # Wires
-    for p0, p1, col in [
-        ((0.16, 0.50), (0.35, 0.77), NAVY),
-        ((0.16, 0.50), (0.35, 0.23), TEAL),
-        ((0.16, 0.50), (0.58, 0.50), SLATE),
-        ((0.39, 0.77), (0.64, 0.56), NAVY),
-        ((0.39, 0.23), (0.64, 0.44), TEAL),
-        ((0.68, 0.50), (0.87, 0.50), NAVY),
-    ]:
-        in_ax.plot([p0[0], p1[0]], [p0[1], p1[1]], color=col, lw=0.75, zorder=2)
-    # Nodes
-    in_ax.text(0.11, 0.50, r"$\mathbf{z}$", fontsize=5.3, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.06", facecolor="white", edgecolor=SLATE, lw=0.6), zorder=4)
-    in_ax.text(0.36, 0.78, r"$u$", fontsize=5.0, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.05", facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.65), zorder=4)
-    in_ax.text(0.36, 0.22, r"$v$", fontsize=5.0, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.05", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.65), zorder=4)
-    in_ax.text(0.65, 0.50, r"$\odot$", fontsize=5.6, ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.04", facecolor="white", edgecolor=NAVY, lw=0.70), zorder=4)
-    in_ax.text(0.89, 0.50, r"$\mathbf{b}$", fontsize=5.2, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.08", facecolor=HERO_HALO, edgecolor=NAVY, lw=0.65), zorder=4)
-
-
-def _draw_jvp_icon(in_ax: plt.Axes, var_lbl: str, tan_lbl: str, d_lbl: str) -> None:
-    """Compact 1D Trunk + forward-mode jvp tangent push schematic."""
-    _clean_sub_box(in_ax)
-    in_ax.set_facecolor(SOFT_PILL)
-    in_ax.set_xlim(0.0, 1.0)
-    in_ax.set_ylim(0.0, 1.0)
-    # Hidden layer bars
-    for lx in (0.42, 0.58):
-        in_ax.add_patch(Rectangle((lx - 0.045, 0.44), 0.09, 0.40, facecolor=HERO_HALO, edgecolor=NAVY, lw=0.60, zorder=3))
-    # Primal forward flow
-    in_ax.annotate("", xy=(0.37, 0.64), xytext=(0.18, 0.64),
-                   arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.75, shrinkA=0, shrinkB=0))
-    in_ax.plot([0.465, 0.535], [0.64, 0.64], color=NAVY, lw=0.75, zorder=2)
-    in_ax.annotate("", xy=(0.82, 0.64), xytext=(0.625, 0.64),
-                   arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=0.75, shrinkA=0, shrinkB=0))
-    # Tangent jvp flow along bottom
-    in_ax.annotate("", xy=(0.76, 0.22), xytext=(0.24, 0.22),
-                   arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=0.80, ls="--", shrinkA=0, shrinkB=0))
-    in_ax.plot([0.50, 0.50], [0.22, 0.44], color=TEAL, ls=":", lw=0.70, zorder=2)
-    in_ax.text(0.11, 0.64, var_lbl, fontsize=5.1, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_ax.text(0.88, 0.64, r"$\mathbf{\tau}$", fontsize=5.3, fontweight="bold", ha="center", va="center", color=INK, zorder=5)
-    in_ax.text(0.14, 0.22, tan_lbl, fontsize=4.8, ha="center", va="center", color=INK, zorder=5)
-    in_ax.text(0.86, 0.22, d_lbl, fontsize=4.8, ha="center", va="center", color=INK, zorder=5)
-    in_ax.text(0.50, 0.14, r"$\mathtt{jvp}$", fontsize=4.6, fontweight="bold", ha="center", va="bottom", color=INK,
-               bbox=dict(boxstyle="square,pad=0.04", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.50), zorder=5)
-
-
-def _draw_stiefel_icon(in_ax: plt.Axes) -> None:
-    """Compact Hybrid Stiefel Chaos Head schematic: MLP(phi) + E^orth -> (+)."""
-    _clean_sub_box(in_ax)
-    in_ax.set_facecolor(SOFT_PILL)
-    in_ax.set_xlim(0.0, 1.0)
-    in_ax.set_ylim(0.0, 1.0)
-    in_ax.plot([0.16, 0.34], [0.73, 0.73], color=SLATE, lw=0.75, zorder=2)
-    in_ax.plot([0.56, 0.77], [0.73, 0.55], color=SLATE, lw=0.75, zorder=2)
-    in_ax.plot([0.16, 0.34], [0.27, 0.27], color=TEAL, lw=0.75, zorder=2)
-    in_ax.plot([0.56, 0.77], [0.27, 0.45], color=TEAL, lw=0.75, zorder=2)
-    in_ax.text(0.10, 0.73, r"$\mathbf{\phi}$", fontsize=5.0, ha="center", va="center", color=INK, zorder=4)
-    in_ax.text(0.10, 0.27, r"$\mathbf{\alpha}$", fontsize=5.0, ha="center", va="center", color=INK, zorder=4)
-    in_ax.text(0.44, 0.73, "MLP", fontsize=4.6, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.08", facecolor="white", edgecolor=SLATE, lw=0.60), zorder=4)
-    in_ax.text(0.44, 0.27, r"$\mathbf{E}^{\mathrm{orth}}$", fontsize=4.7, fontweight="bold", ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="square,pad=0.06", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.65), zorder=4)
-    in_ax.text(0.83, 0.50, r"$\oplus$", fontsize=6.0, ha="center", va="center", color=INK,
-               bbox=dict(boxstyle="circle,pad=0.02", facecolor="white", edgecolor=TEAL, lw=0.70), zorder=4)
-
-
 def generate_architecture_figure(out_stem: Path) -> None:
-    """Build Figure 2: Visual-First Three-Tier PI-WCE-DeepONet Architecture Plate."""
+    """Build Figure 2: Tight Rectangular 5-Stage PI-WCE-DeepONet Architecture (6.55 x 3.90 in)."""
     # Exact 1:1 cas-sc \textwidth = 6.55 in; isotropic coordinate aspect (0.655 in/unit)
-    fig = plt.figure(figsize=(6.55, 5.15))
+    fig = plt.figure(figsize=(6.55, 3.90))
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
     ax.set_xlim(0.0, 10.0)
-    ax.set_ylim(0.0, 7.86)
+    ax.set_ylim(0.0, 5.95)
     ax.axis("off")
 
-    # Geometry constants
-    x1, w1 = 0.12, 2.28         # Col I: [0.12, 2.40]
-    x2, w2 = 2.78, 3.10         # Col II: [2.78, 5.88]
-    x3, w3 = 6.32, 3.36         # Col III: [6.32, 9.68] (Skip-Lift right gutter x=9.86)
-    card_h = 0.98
-    row_ys = [6.06, 4.90, 3.74, 2.58]  # Top band [2.58, 7.04]
+    # Flush rectangular grid bounds: y_bot = 0.16, y_top = 5.24 across BOTH halves
+    x1, w1 = 0.10, 1.90         # Col 1: [0.10, 2.00]
+    x2, w2 = 2.26, 2.32         # Col 2: [2.26, 4.58] (bus_x=4.78 -> x3=5.06)
+    card_h = 1.15
+    row_ys = [4.09, 2.78, 1.47, 0.16]  # 4*1.15 + 3*0.16 = 5.08 -> top = 5.24!
 
-    # Subtle group container around Column II
-    grp_x0, grp_y0, grp_w, grp_h = x2 - 0.08, 2.48, w2 + 0.16, 4.74
-    grp_rect = FancyBboxPatch(
-        (grp_x0, grp_y0),
-        grp_w,
-        grp_h,
-        boxstyle="square,pad=0.0",
-        facecolor=SOFT_PILL,
-        edgecolor=MID_SLATE,
-        linestyle="--",
-        linewidth=0.78,
-        zorder=0.5,
+    # Subtle group frame around Column 2 (2. Separable Nets)
+    grp_x0, grp_y0, grp_w, grp_h = x2 - 0.06, 0.09, w2 + 0.12, 5.33
+    ax.add_patch(
+        FancyBboxPatch(
+            (grp_x0, grp_y0), grp_w, grp_h, boxstyle="square,pad=0.0",
+            facecolor=SOFT_PILL, edgecolor=MID_SLATE, linestyle="--", linewidth=0.75, zorder=0.5,
+        )
     )
-    ax.add_patch(grp_rect)
     ax.text(
-        grp_x0 + 0.5 * grp_w,
-        grp_y0 + grp_h - 0.015,
-        r"$\mathcal{O}(N_x + N_t)$ Separable Sub-Networks",
-        ha="center",
-        va="top",
-        fontsize=6.4,
-        fontweight="bold",
-        color=INK,
-        bbox=dict(boxstyle="square,pad=0.12", facecolor=SOFT_PILL, edgecolor="none"),
-        zorder=7,
+        grp_x0 + 0.5 * grp_w, grp_y0 + grp_h - 0.015,
+        r"2. Separable Nets ($\mathcal{O}(N_x\!+\!N_t)$)",
+        ha="center", va="top", fontsize=6.0, fontweight="bold", color=INK,
+        bbox=dict(boxstyle="square,pad=0.10", facecolor=SOFT_PILL, edgecolor="none"), zorder=7,
     )
 
-    # ==================== COLUMN I: 100% VISUAL OPERATOR INPUTS ====================
+    # ==================== COLUMN 1: NUMBERED OPERATOR INPUTS (FULL-BLEED) ====================
     xg = torch.linspace(0.0, 1.0, 97)
     u0s = sample_periodic_initial_conditions(2, xg, generator=torch.Generator().manual_seed(2026)).numpy()
     x_np = xg.numpy()
 
-    # I-1: Initial Condition & Physical Parameters [u0+{xs} | Theta]
+    # 1a. IC & Params
     bx, by, bw, bh = _draw_arch_card(
         ax, x1, row_ys[0], w1, card_h,
-        "Initial & Params",
-        r"$(\mathbf{u}_0^{\mathrm{sens}}, \tilde{\mathbf{\theta}})$",
+        "1a. IC & Params", r"$(\mathbf{u}_0,\tilde{\mathbf{\theta}})$",
         SOFT_SLATE, SLATE, SLATE,
     )
-    in_i1_u = ax.inset_axes([bx, by + 0.01 * bh, 0.67 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_i1_t = ax.inset_axes([bx + 0.71 * bw, by + 0.01 * bh, 0.29 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_i1_u)
-    _clean_sub_box(in_i1_t)
-    in_i1_u.axhline(0.0, color=GRID, lw=0.45)
-    in_i1_u.fill_between(x_np, 0.0, u0s[0], color=NAVY, alpha=0.12)
-    in_i1_u.plot(x_np, u0s[0], color=NAVY, lw=1.10)
-    in_i1_u.plot(x_np, u0s[1], color=TEAL, ls="--", lw=0.80)
+    in_1a = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_1a)
+    in_1a.axhline(0.0, color=GRID, lw=0.45)
+    in_1a.fill_between(x_np, 0.0, u0s[0], color=NAVY, alpha=0.12)
+    in_1a.plot(x_np, u0s[0], color=NAVY, lw=1.15)
+    in_1a.plot(x_np, u0s[1], color=TEAL, ls="--", lw=0.80)
     s_idx = np.linspace(5, len(x_np) - 6, 7, dtype=int)
-    in_i1_u.vlines(x_np[s_idx], 0.0, u0s[0, s_idx], color=NAVY, lw=0.45, alpha=0.55)
-    in_i1_u.scatter(x_np[s_idx], u0s[0, s_idx], s=6.0, color=NAVY, edgecolors="white", lw=0.25, zorder=4)
-    in_i1_u.set_xlim(0.0, 1.0)
-    in_i1_u.set_ylim(-0.20, 2.35)
-    in_i1_u.text(0.05, 2.18, r"$u_0,\{x_s\}$", fontsize=5.1, va="top", color=INK)
+    in_1a.vlines(x_np[s_idx], 0.0, u0s[0, s_idx], color=NAVY, lw=0.45, alpha=0.55)
+    in_1a.scatter(x_np[s_idx], u0s[0, s_idx], s=6.5, color=NAVY, edgecolors="white", lw=0.25, zorder=4)
+    in_1a.set_xlim(0.0, 1.0)
+    in_1a.set_ylim(-0.20, 2.40)
+    in_1a.text(0.04, 2.22, r"$u_0,\{x_s\}$", fontsize=4.9, va="top", color=INK)
+    in_1a.text(0.96, 2.22, r"$\tilde{\mathbf{\theta}}\!=\!(\tilde{\nu},\tilde{\sigma})$", fontsize=4.75, ha="right", va="top", color=INK,
+               bbox=dict(boxstyle="square,pad=0.05", facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.45))
 
-    in_i1_t.set_facecolor(SOFT_PILL)
-    in_i1_t.add_patch(Rectangle((0.12, 0.09), 0.76, 0.64, facecolor=SOFT_NAVY, edgecolor=NAVY, ls="--", lw=0.50, zorder=2))
-    in_i1_t.scatter([0.30, 0.68, 0.48], [0.24, 0.56, 0.40], s=7.5, color=[NAVY, TEAL, SLATE], edgecolors=INK, lw=0.30, zorder=4)
-    in_i1_t.set_xlim(0.0, 1.0)
-    in_i1_t.set_ylim(0.0, 1.15)
-    in_i1_t.text(0.50, 1.08, r"$\tilde{\Theta}$", fontsize=5.1, fontweight="bold", ha="center", va="top", color=INK)
-
-    # I-2: Spatial Periodic Fourier Basis
+    # 1b. Spatial Grid
     bx, by, bw, bh = _draw_arch_card(
         ax, x1, row_ys[1], w1, card_h,
-        "Spatial Basis",
-        r"$\mathbf{\zeta}_{F_x}^{(x)} \in \mathbb{R}^{2F_x}$",
+        "1b. Spatial", r"$\mathbf{\zeta}_{F_x}^{(x)}(x)$",
         SOFT_SLATE, SLATE, SLATE,
     )
-    in_i2 = ax.inset_axes([bx, by + 0.01 * bh, bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_i2)
-    in_i2.axhline(0.0, color=GRID, lw=0.45)
-    in_i2.axvline(0.04, color=GRID, ls=":", lw=0.60)
-    in_i2.axvline(0.96, color=GRID, ls=":", lw=0.60)
+    in_1b = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_1b)
+    in_1b.axhline(0.0, color=GRID, lw=0.45)
+    in_1b.axvline(0.04, color=GRID, ls=":", lw=0.60)
+    in_1b.axvline(0.96, color=GRID, ls=":", lw=0.60)
     x_per = np.linspace(0.04, 0.96, 97)
     u_per = np.linspace(0.0, 1.0, 97)
-    in_i2.plot(x_per, np.sin(2.0 * math.pi * u_per) + 0.25 * np.cos(2.0 * math.pi * u_per), color=NAVY, lw=1.05, zorder=3)
-    in_i2.plot(x_per, 0.65 * np.cos(4.0 * math.pi * u_per), color=TEAL, ls="--", lw=0.85, zorder=3)
-    in_i2.plot(x_per, 0.38 * np.sin(6.0 * math.pi * u_per), color=ORANGE, ls=":", lw=0.80, zorder=3)
-    in_i2.scatter([0.04, 0.96], [0.25, 0.25], s=8.5, color=NAVY, edgecolors="white", lw=0.3, zorder=5)
-    in_i2.set_xlim(0.0, 1.0)
-    in_i2.set_ylim(-1.32, 1.35)
-    in_i2.text(0.07, -1.24, r"$0$", fontsize=4.8, ha="left", va="bottom", color=INK)
-    in_i2.text(0.93, -1.24, r"$L$", fontsize=4.8, ha="right", va="bottom", color=INK)
-    in_i2.text(0.50, 1.24, r"$\cos,\sin(2\pi k x/L)$", fontsize=4.9, ha="center", va="top", color=INK,
-               bbox=dict(boxstyle="square,pad=0.02", facecolor="white", edgecolor="none", alpha=0.80))
+    in_1b.plot(x_per, np.sin(2.0 * math.pi * u_per) + 0.25 * np.cos(2.0 * math.pi * u_per), color=NAVY, lw=1.10, zorder=3)
+    in_1b.plot(x_per, 0.65 * np.cos(4.0 * math.pi * u_per), color=TEAL, ls="--", lw=0.85, zorder=3)
+    in_1b.plot(x_per, 0.38 * np.sin(6.0 * math.pi * u_per), color=ORANGE, ls=":", lw=0.80, zorder=3)
+    in_1b.scatter([0.04, 0.96], [0.25, 0.25], s=8.5, color=NAVY, edgecolors="white", lw=0.3, zorder=5)
+    in_1b.set_xlim(0.0, 1.0)
+    in_1b.set_ylim(-1.32, 1.54)
+    in_1b.text(0.07, -1.24, r"$0$", fontsize=4.7, ha="left", va="bottom", color=INK)
+    in_1b.text(0.93, -1.24, r"$L$", fontsize=4.7, ha="right", va="bottom", color=INK)
+    in_1b.text(0.50, 1.46, r"$\cos,\sin(2\pi kx/L)$", fontsize=4.75, ha="center", va="top", color=INK)
 
-    # I-3: Temporal Stratified Basis
+    # 1c. Temporal Grid
     bx, by, bw, bh = _draw_arch_card(
         ax, x1, row_ys[2], w1, card_h,
-        "Temporal Basis",
-        r"$\mathbf{\zeta}_{F_t}^{(t)} \in \mathbb{R}^{1+2F_t}$",
+        "1c. Temporal", r"$\mathbf{\zeta}_{F_t}^{(t)}(t)$",
         SOFT_SLATE, SLATE, SLATE,
     )
-    in_i3 = ax.inset_axes([bx, by + 0.01 * bh, bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_i3)
-    in_i3.axvspan(0.0, 0.16, color=HERO_HALO, alpha=0.85, zorder=1)
-    in_i3.plot(x_np, x_np, color=NAVY, lw=1.05, zorder=3)
-    in_i3.plot(x_np, 0.50 - 0.45 * np.cos(math.pi * x_np), color=TEAL, ls="--", lw=0.85, zorder=3)
-    in_i3.plot(x_np, 0.54 + 0.34 * np.sin(math.pi * x_np), color=SLATE, ls=":", lw=0.75, zorder=3)
+    in_1c = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_1c)
+    in_1c.axvspan(0.0, 0.16, color=HERO_HALO, alpha=0.85, zorder=1)
+    in_1c.plot(x_np, x_np, color=NAVY, lw=1.10, zorder=3)
+    in_1c.plot(x_np, 0.50 - 0.45 * np.cos(math.pi * x_np), color=TEAL, ls="--", lw=0.85, zorder=3)
+    in_1c.plot(x_np, 0.54 + 0.34 * np.sin(math.pi * x_np), color=SLATE, ls=":", lw=0.75, zorder=3)
     t_ticks = np.concatenate([np.linspace(0.02, 0.14, 4), np.linspace(0.22, 0.95, 7)])
-    in_i3.vlines(t_ticks, -0.10, 0.08, color=ORANGE, lw=0.80, zorder=4)
-    in_i3.set_xlim(0.0, 1.0)
-    in_i3.set_ylim(-0.14, 1.18)
-    in_i3.text(0.04, 1.10, r"$[0,0.1]$", fontsize=4.8, va="top", color=INK)
-    in_i3.text(0.96, 0.12, r"stratified $\{t_k\}$", fontsize=4.8, ha="right", va="bottom", color=INK)
+    in_1c.vlines(t_ticks, -0.10, 0.08, color=ORANGE, lw=0.85, zorder=4)
+    in_1c.set_xlim(0.0, 1.0)
+    in_1c.set_ylim(-0.14, 1.18)
+    in_1c.text(0.04, 1.10, r"$[0,0.1]$", fontsize=4.75, va="top", color=INK)
+    in_1c.text(0.96, 0.12, r"stratified $\{t_k\}$", fontsize=4.75, ha="right", va="bottom", color=INK)
 
-    # I-4: Chaos Index Lattice + Feature Vector phi(alpha)
+    # 1d. Chaos Index Lattice
     bx, by, bw, bh = _draw_arch_card(
         ax, x1, row_ys[3], w1, card_h,
-        "Chaos Index",
-        r"$\mathbf{\alpha} \in \mathcal{J}_{M,P}$",
+        "1d. Chaos Index", r"$\mathbf{\alpha}\in\mathcal{J}_{M,P}$",
         SOFT_SLATE, SLATE, SLATE,
     )
-    in_i4_mat = ax.inset_axes([bx, by + 0.01 * bh, 0.61 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_i4_phi = ax.inset_axes([bx + 0.65 * bw, by + 0.01 * bh, 0.35 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_i4_mat)
-    _clean_sub_box(in_i4_phi)
-
+    in_1d = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_1d)
     idx_set = MultiIndexSet(4, 2)
     alpha_mat = idx_set.alpha_tensor.numpy()  # (15, 4)
     orders = alpha_mat.sum(axis=1)
@@ -409,68 +305,57 @@ def generate_architecture_figure(out_stem: Path) -> None:
                 grid_rgb[r_i, c_i + 1] = tuple(0.35 + 0.65 * v for v in col_rgb)
             else:
                 grid_rgb[r_i, c_i + 1] = col_rgb
-    in_i4_mat.imshow(grid_rgb, aspect="auto", interpolation="nearest")
-    in_i4_mat.axvline(0.5, color=INK, lw=0.55)
-    in_i4_mat.axhline(0.5, color=INK, lw=0.55)
-    in_i4_mat.axhline(4.5, color=INK, lw=0.55)
-    in_i4_mat.text(4.25, 2.3, r"$p\!=\!1$", fontsize=4.5, fontweight="bold", ha="right", va="center", color=INK,
-                   bbox=dict(boxstyle="square,pad=0.02", facecolor="white", edgecolor="none", alpha=0.80))
-    in_i4_mat.text(4.25, 9.5, r"$p\!=\!2$", fontsize=4.5, fontweight="bold", ha="right", va="center", color=INK,
-                   bbox=dict(boxstyle="square,pad=0.02", facecolor="white", edgecolor="none", alpha=0.80))
+    in_1d.imshow(grid_rgb, aspect="auto", interpolation="nearest")
+    in_1d.axvline(0.5, color=INK, lw=0.55)
+    in_1d.axhline(0.5, color=INK, lw=0.55)
+    in_1d.axhline(4.5, color=INK, lw=0.55)
+    in_1d.text(4.30, 2.3, r"$p\!=\!1$", fontsize=4.65, fontweight="bold", ha="right", va="center", color=INK,
+               bbox=dict(boxstyle="square,pad=0.03", facecolor="white", edgecolor="none", alpha=0.84))
+    in_1d.text(4.30, 9.5, r"$p\!=\!2$", fontsize=4.65, fontweight="bold", ha="right", va="center", color=INK,
+               bbox=dict(boxstyle="square,pad=0.03", facecolor="white", edgecolor="none", alpha=0.84))
+    in_1d.text(1.65, 13.5, r"$\mathbf{\phi}(\mathbf{\alpha})$", fontsize=4.75, fontweight="bold", ha="center", va="bottom", color=INK,
+               bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor=SLATE, lw=0.45, alpha=0.92))
 
-    in_i4_phi.set_facecolor(SOFT_PILL)
-    # Visualize invariant feature components phi(alpha) = (alpha/P, |alpha|/P, ||alpha||^2/P^2)
-    phi_demo = np.array([0.50, 0.00, 0.50, 0.00, 1.00, 0.50])
-    bar_cols = [SLATE, SLATE, SLATE, SLATE, TEAL, ORANGE]
-    in_i4_phi.barh(np.arange(6) + 1.35, phi_demo, height=0.56, color=bar_cols, edgecolor=INK, lw=0.35)
-    in_i4_phi.set_xlim(0.0, 1.18)
-    in_i4_phi.set_ylim(7.25, -1.35)
-    in_i4_phi.text(0.58, -1.05, r"$\mathbf{\phi}(\mathbf{\alpha})$", fontsize=4.85, fontweight="bold", ha="center", va="top", color=INK)
-
-    # ==================== COLUMN II: NEURAL SCHEMATIC -> LIVE SIGNAL / MATRIX ====================
-    # II-1: Gated Branch Net
+    # ==================== COLUMN 2: SEPARABLE MODIFIED-MLP ENCODERS (FULL-BLEED) ====================
+    # 2a. Gated Branch Net
     bx, by, bw, bh = _draw_arch_card(
         ax, x2, row_ys[0], w2, card_h,
-        "Gated Branch",
-        r"$\mathbf{b} \in \mathbb{R}^{B \times r}$",
+        "2a. Branch", r"$\mathbf{b}\in\mathbb{R}^{B\times r}$",
         SOFT_NAVY, NAVY, NAVY,
     )
-    in_ii1_ic = ax.inset_axes([bx, by + 0.01 * bh, 0.36 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_ii1_pl = ax.inset_axes([bx + 0.39 * bw, by + 0.01 * bh, 0.61 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _draw_modmlp_icon(in_ii1_ic)
-    _clean_sub_box(in_ii1_pl)
+    in_2a = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_2a)
     torch.manual_seed(7)
     mod_branch = ModifiedMLP(in_dim=66, hidden_dims=[64, 64], out_dim=12, activation="tanh")
     branch_in = torch.cat([torch.tensor(u0s[0, :64], dtype=torch.float32), torch.tensor([-0.3, 0.4])]).unsqueeze(0)
     with torch.no_grad():
         raw_b = torch.abs(mod_branch(branch_in)[0]).numpy()
-    raw_b = 0.25 + 0.62 * (raw_b / (np.max(raw_b) + 1e-8))
+    raw_b = 0.25 + 0.60 * (raw_b / (np.max(raw_b) + 1e-8))
     q_x = np.arange(12)
-    in_ii1_pl.axvspan(-0.7, 3.5, color=SOFT_NAVY, alpha=0.75, zorder=1)
-    in_ii1_pl.axvspan(3.5, 7.5, color=SOFT_TEAL, alpha=0.75, zorder=1)
-    in_ii1_pl.axvspan(7.5, 11.7, color=SOFT_ORANGE_PILL, alpha=0.75, zorder=1)
-    in_ii1_pl.bar(q_x[:4], raw_b[:4], width=0.66, color=NAVY, edgecolor=INK, lw=0.35, zorder=3)
-    in_ii1_pl.bar(q_x[4:8], raw_b[4:8], width=0.66, color=TEAL, edgecolor=INK, lw=0.35, zorder=3)
-    in_ii1_pl.bar(q_x[8:], raw_b[8:], width=0.66, color=ORANGE, edgecolor=INK, lw=0.35, zorder=3)
-    in_ii1_pl.axvline(3.5, color=GRID, ls=":", lw=0.6, zorder=2)
-    in_ii1_pl.axvline(7.5, color=GRID, ls=":", lw=0.6, zorder=2)
-    in_ii1_pl.set_xlim(-0.7, 11.7)
-    in_ii1_pl.set_ylim(0.0, 1.15)
-    in_ii1_pl.text(1.4, 1.07, r"$r_0$", fontsize=5.1, ha="center", va="top", fontweight="bold", color=INK)
-    in_ii1_pl.text(5.5, 1.07, r"$r_1$", fontsize=5.1, ha="center", va="top", fontweight="bold", color=INK)
-    in_ii1_pl.text(9.6, 1.07, r"$r$", fontsize=5.1, ha="center", va="top", fontweight="bold", color=INK)
+    in_2a.axvspan(-0.7, 3.5, color=SOFT_NAVY, alpha=0.75, zorder=1)
+    in_2a.axvspan(3.5, 7.5, color=SOFT_TEAL, alpha=0.75, zorder=1)
+    in_2a.axvspan(7.5, 11.7, color=SOFT_ORANGE_PILL, alpha=0.75, zorder=1)
+    in_2a.bar(q_x[:4], raw_b[:4], width=0.66, color=NAVY, edgecolor=INK, lw=0.35, zorder=3)
+    in_2a.bar(q_x[4:8], raw_b[4:8], width=0.66, color=TEAL, edgecolor=INK, lw=0.35, zorder=3)
+    in_2a.bar(q_x[8:], raw_b[8:], width=0.66, color=ORANGE, edgecolor=INK, lw=0.35, zorder=3)
+    in_2a.axvline(3.5, color=GRID, ls=":", lw=0.6, zorder=2)
+    in_2a.axvline(7.5, color=GRID, ls=":", lw=0.6, zorder=2)
+    in_2a.set_xlim(-0.7, 11.7)
+    in_2a.set_ylim(0.0, 1.18)
+    in_2a.text(1.4, 1.09, r"$r_0$", fontsize=5.1, ha="center", va="top", fontweight="bold", color=INK)
+    in_2a.text(5.5, 1.09, r"$r_1$", fontsize=5.1, ha="center", va="top", fontweight="bold", color=INK)
+    in_2a.text(9.6, 1.09, r"$r$", fontsize=5.1, ha="center", va="top", fontweight="bold", color=INK)
+    in_2a.text(11.3, 0.90, r"$(u,v)\!\odot$", fontsize=4.65, ha="right", va="top", color=INK,
+               bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor=NAVY, lw=0.40, alpha=0.90))
 
-    # II-2: 1D Spatial Trunk + jvp
+    # 2b. 1D Spatial Trunk + jvp
     bx, by, bw, bh = _draw_arch_card(
         ax, x2, row_ys[1], w2, card_h,
-        "1D Spatial Trunk",
-        r"$\mathtt{jvp}\!\rightarrow\!\mathbb{R}^{N_x \times r}$",
+        "2b. x-Trunk", r"$\mathtt{jvp}\!\rightarrow\!\mathbb{R}^{N_x\times r}$",
         SOFT_NAVY, NAVY, NAVY,
     )
-    in_ii2_ic = ax.inset_axes([bx, by + 0.01 * bh, 0.36 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_ii2_pl = ax.inset_axes([bx + 0.39 * bw, by + 0.01 * bh, 0.61 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _draw_jvp_icon(in_ii2_ic, r"$x$", r"$\mathbf{1}_{N_x}$", r"$\partial_{xx}$")
-    _clean_sub_box(in_ii2_pl)
+    in_2b = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_2b)
     x_torch = torch.linspace(0.0, 1.0, 100)
     def _spatial_neuron(xv: torch.Tensor) -> torch.Tensor:
         a = 2.0 * math.pi * xv
@@ -483,25 +368,22 @@ def generate_architecture_figure(out_stem: Path) -> None:
     _, d2tau_x_t = torch.autograd.functional.jvp(_spatial_d1, (x_torch,), (torch.ones_like(x_torch),))
     d2tau_x = d2tau_x_t.detach().numpy()
     x_jvp = x_torch.numpy()
-    in_ii2_pl.axhline(0.0, color=GRID, lw=0.45)
-    in_ii2_pl.plot(x_jvp, tau_x / (np.max(np.abs(tau_x)) + 1e-8), color=NAVY, lw=1.10)
-    in_ii2_pl.plot(x_jvp, 0.85 * dtau_x / (np.max(np.abs(dtau_x)) + 1e-8), color=TEAL, ls="--", lw=0.85)
-    in_ii2_pl.plot(x_jvp, 0.72 * d2tau_x / (np.max(np.abs(d2tau_x)) + 1e-8), color=ORANGE, ls="-.", lw=0.75)
-    in_ii2_pl.set_xlim(0.0, 1.0)
-    in_ii2_pl.set_ylim(-1.18, 1.28)
-    in_ii2_pl.text(0.05, 1.18, r"$\tau,\partial_x\tau,\partial_{xx}\tau$", fontsize=4.9, va="top", color=INK)
+    in_2b.axhline(0.0, color=GRID, lw=0.45)
+    in_2b.plot(x_jvp, tau_x / (np.max(np.abs(tau_x)) + 1e-8), color=NAVY, lw=1.15)
+    in_2b.plot(x_jvp, 0.85 * dtau_x / (np.max(np.abs(dtau_x)) + 1e-8), color=TEAL, ls="--", lw=0.90)
+    in_2b.plot(x_jvp, 0.72 * d2tau_x / (np.max(np.abs(d2tau_x)) + 1e-8), color=ORANGE, ls="-.", lw=0.80)
+    in_2b.set_xlim(0.0, 1.0)
+    in_2b.set_ylim(-1.18, 1.32)
+    in_2b.text(0.04, 1.22, r"$\mathbf{1}_{N_x}\!\rightarrow\!\tau,\partial_x,\partial_{xx}$", fontsize=4.85, va="top", color=INK)
 
-    # II-3: 1D Temporal Trunk + jvp
+    # 2c. 1D Temporal Trunk + jvp
     bx, by, bw, bh = _draw_arch_card(
         ax, x2, row_ys[2], w2, card_h,
-        "1D Temporal Trunk",
-        r"$\mathtt{jvp}\!\rightarrow\!\mathbb{R}^{N_t \times r}$",
+        "2c. t-Trunk", r"$\mathtt{jvp}\!\rightarrow\!\mathbb{R}^{N_t\times r}$",
         SOFT_NAVY, NAVY, NAVY,
     )
-    in_ii3_ic = ax.inset_axes([bx, by + 0.01 * bh, 0.36 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_ii3_pl = ax.inset_axes([bx + 0.39 * bw, by + 0.01 * bh, 0.61 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _draw_jvp_icon(in_ii3_ic, r"$t$", r"$\mathbf{1}_{N_t}$", r"$\partial_t$")
-    _clean_sub_box(in_ii3_pl)
+    in_2c = ax.inset_axes([bx, by, bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_2c)
     t_torch = torch.linspace(0.0, 1.0, 90)
     def _time_neuron(tv: torch.Tensor) -> torch.Tensor:
         return torch.tanh(1.8 * tv - 0.55 * torch.sin(math.pi * tv))
@@ -509,24 +391,24 @@ def generate_architecture_figure(out_stem: Path) -> None:
     t_jvp = t_torch.numpy()
     tau_t = tau_t_tr.detach().numpy()
     dtau_t = dtau_t_tr.detach().numpy()
-    in_ii3_pl.axhline(0.0, color=GRID, lw=0.45)
-    in_ii3_pl.plot(t_jvp, tau_t / (np.max(np.abs(tau_t)) + 1e-8), color=NAVY, lw=1.10)
-    in_ii3_pl.plot(t_jvp, 0.80 * dtau_t / (np.max(np.abs(dtau_t)) + 1e-8), color=TEAL, ls="--", lw=0.88)
-    in_ii3_pl.set_xlim(0.0, 1.0)
-    in_ii3_pl.set_ylim(-0.22, 1.25)
-    in_ii3_pl.text(0.05, 1.16, r"$\tau^{(t)},\partial_t\tau^{(t)}$", fontsize=4.9, va="top", color=INK)
+    in_2c.axhline(0.0, color=GRID, lw=0.45)
+    in_2c.plot(t_jvp, tau_t / (np.max(np.abs(tau_t)) + 1e-8), color=NAVY, lw=1.15)
+    in_2c.plot(t_jvp, 0.80 * dtau_t / (np.max(np.abs(dtau_t)) + 1e-8), color=TEAL, ls="--", lw=0.92)
+    in_2c.set_xlim(0.0, 1.0)
+    in_2c.set_ylim(-0.22, 1.28)
+    in_2c.text(0.04, 1.18, r"$\mathbf{1}_{N_t}\!\rightarrow\!\tau^{(t)},\partial_t\tau^{(t)}$", fontsize=4.85, va="top", color=INK)
 
-    # II-4: Stiefel Chaos Head
+    # 2d. Hybrid Stiefel Head [Gram matrix | Stiefel orthogonal vs. MLP collinear vectors]
     bx, by, bw, bh = _draw_arch_card(
         ax, x2, row_ys[3], w2, card_h,
-        "Stiefel Chaos Head",
-        r"$\mathbf{c}(\mathbf{\alpha}) \in \mathbb{R}^{J\times r}$",
+        "2d. Stiefel", r"$\mathbf{c}_{\mathrm{MLP}}\!+\!\mathbf{E}_{\mathbf{\alpha}}^{\mathrm{orth}}$",
         SOFT_TEAL, TEAL, TEAL,
     )
-    in_ii4_ic = ax.inset_axes([bx, by + 0.01 * bh, 0.36 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_ii4_pl = ax.inset_axes([bx + 0.39 * bw, by + 0.01 * bh, 0.61 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _draw_stiefel_icon(in_ii4_ic)
-    _clean_sub_box(in_ii4_pl)
+    in_2d_g = ax.inset_axes([bx, by, 0.53 * bw, bh], transform=ax.transData, zorder=4)
+    in_2d_v = ax.inset_axes([bx + 0.56 * bw, by, 0.44 * bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_2d_g)
+    _clean_sub_box(in_2d_v)
+
     torch.manual_seed(11)
     phi_feat = torch.cat(
         [
@@ -543,52 +425,68 @@ def generate_architecture_figure(out_stem: Path) -> None:
         c_vec = 0.35 * c_mlp(phi_feat) + e_orth
         c_norm = c_vec / (c_vec.norm(dim=1, keepdim=True) + 1e-12)
         gram = (c_norm @ c_norm.t()).abs().numpy()
-    in_ii4_pl.imshow(gram, cmap="Blues", vmin=0.0, vmax=1.0, aspect="auto")
-    in_ii4_pl.text(14.0, 1.3, r"$|\cos|\!\approx\! \mathbf{I}_J$", fontsize=4.8, ha="right", va="top", color=INK,
-                   bbox=dict(boxstyle="square,pad=0.03", facecolor="white", edgecolor="none", alpha=0.84))
+    in_2d_g.imshow(gram, cmap="Blues", vmin=0.0, vmax=1.0, aspect="auto")
+    in_2d_g.text(14.0, 1.3, r"$|\cos|\!\approx\! \mathbf{I}_J$", fontsize=4.65, ha="right", va="top", color=INK,
+                 bbox=dict(boxstyle="square,pad=0.03", facecolor="white", edgecolor="none", alpha=0.84))
 
-    # ==================== COLUMN III: VISUAL TENSOR CONTRACTION & LIFTING ====================
-    # III-A: Visual 3-Tier Factor Contraction Tracks -> Volumetric 3D Tensor Slabs
-    y3a, h3a = 4.92, 2.12
-    bx_3a, by_3a, bw_3a, bh_3a = _draw_arch_card(
-        ax, x3, y3a, w3, h3a,
-        "Three-Tier Contraction",
-        r"$\mathtt{einsum}$, Eq. (14)",
+    in_2d_v.set_facecolor(SOFT_PILL)
+    in_2d_v.set_xlim(-0.15, 1.15)
+    in_2d_v.set_ylim(-0.15, 1.18)
+    in_2d_v.add_patch(Arc((0.0, 0.0), 1.8, 1.8, theta1=0, theta2=90, color=GRID, lw=0.65, ls=":", zorder=1))
+    # Orthogonal Stiefel pair (90 deg TEAL) vs Collinear MLP pair (ORANGE dashed)
+    for (vx, vy), col_v, ls_v in [
+        ((0.86, 0.08), TEAL, "-"),
+        ((0.08, 0.86), TEAL, "-"),
+        ((0.68, 0.56), ORANGE, "--"),
+        ((0.56, 0.68), ORANGE, "--"),
+    ]:
+        in_2d_v.annotate("", xy=(vx, vy), xytext=(0.0, 0.0),
+                         arrowprops=dict(arrowstyle="-|>", color=col_v, lw=0.95, ls=ls_v, shrinkA=0, shrinkB=0), zorder=4)
+    in_2d_v.plot([0.16, 0.16, 0.02], [0.02, 0.16, 0.16], color=TEAL, lw=0.65, zorder=3)
+    in_2d_v.text(0.50, 1.12, r"$\mathbf{E}^{\mathrm{orth}}\!\perp$", fontsize=4.65, fontweight="bold", ha="center", va="top", color=INK)
+
+    # ==================== RIGHT HALF TOP ROW: STAGE 3 -> STAGE 4 ====================
+    y_top_r, h_top_r = 2.84, 2.40  # [2.84, 5.24] -> top matches Col 1 & Col 2 exact!
+    x3, w3 = 5.06, 2.28            # Stage 3: [5.06, 7.34]
+    x4, w4 = 7.64, 2.26            # Stage 4: [7.64, 9.90]
+
+    # Stage 3: 3-Tier Contraction (Hero Frame)
+    bx_3, by_3, bw_3, bh_3 = _draw_arch_card(
+        ax, x3, y_top_r, w3, h_top_r,
+        "3. 3-Tier Contraction", r"Eq. (14)",
         SOFT_NAVY, NAVY, NAVY, lw=1.25,
     )
-    in_3a_tr = ax.inset_axes([bx_3a, by_3a + 0.01 * bh_3a, 0.56 * bw_3a, 0.98 * bh_3a], transform=ax.transData, zorder=4)
-    in_3a_tr.set_xlim(0.0, 1.0)
-    in_3a_tr.set_ylim(0.0, 1.0)
-    in_3a_tr.axis("off")
+    in_3_tr = ax.inset_axes([bx_3, by_3, 0.51 * bw_3, bh_3], transform=ax.transData, zorder=4)
+    in_3_tr.set_xlim(0.0, 1.0)
+    in_3_tr.set_ylim(0.0, 1.0)
+    in_3_tr.axis("off")
 
-    # Visual 3-tier factor contraction tracks aligned vertically with the 3 incoming arrows
     tier_tracks = [
-        (0.84, NAVY, HERO_HALO, r"$p=0$", [r"$\mathbf{b}^{(0)}$", r"$\mathbf{\tau}^{(0,x)}$", r"$\mathbf{\tau}^{(0,t)}$"]),
-        (0.58, TEAL, SOFT_TEAL, r"$p=1$", [r"$\mathbf{b}^{(1)}$", r"$\mathbf{c}^{(1)}$", r"$\mathbf{\tau}^{(1)}$"]),
-        (0.32, ORANGE, SOFT_ORANGE_PILL, r"$p\geq 2$", [r"$\mathbf{b}$", r"$\mathbf{c}$", r"$\mathbf{\tau}^{x,t}$"]),
+        (0.815, NAVY, HERO_HALO, [r"$\mathbf{b}_0$", r"$\mathbf{\tau}_0$"]),
+        (0.570, TEAL, SOFT_TEAL, [r"$\mathbf{b}_1$", r"$\mathbf{c}_1$", r"$\mathbf{\tau}_1$"]),
+        (0.285, ORANGE, SOFT_ORANGE_PILL, [r"$\mathbf{b}$", r"$\mathbf{c}$", r"$\mathbf{\tau}$"]),
     ]
     tier_ys_abs: list[float] = []
-    for ry, col_t, fill_t, plbl, factors in tier_tracks:
-        tier_ys_abs.append(by_3a + (0.01 + 0.98 * ry) * bh_3a)
-        # Subtle tinted row track
-        in_3a_tr.add_patch(FancyBboxPatch((0.01, ry - 0.10), 0.97, 0.20, boxstyle="square,pad=0.0",
-                                          facecolor=fill_t, edgecolor=col_t, lw=0.55, alpha=0.55, zorder=1))
-        in_3a_tr.text(0.035, ry, plbl, fontsize=4.8, fontweight="bold", ha="left", va="center", color=INK, zorder=4)
-        xs_fac = [0.31, 0.555, 0.805]
+    for ry, col_t, fill_t, factors in tier_tracks:
+        tier_ys_abs.append(by_3 + ry * bh_3)
+        in_3_tr.add_patch(FancyBboxPatch((0.01, ry - 0.10), 0.97, 0.20, boxstyle="square,pad=0.0",
+                                         facecolor=fill_t, edgecolor=col_t, lw=0.55, alpha=0.55, zorder=1))
+        xs_fac = [0.28, 0.72] if len(factors) == 2 else [0.18, 0.50, 0.82]
         for fi, (fx, flbl) in enumerate(zip(xs_fac, factors)):
-            in_3a_tr.text(fx, ry, flbl, fontsize=4.85, ha="center", va="center", color=INK,
-                          bbox=dict(boxstyle="square,pad=0.07", facecolor="white", edgecolor=col_t, lw=0.60), zorder=4)
-            if fi < 2:
-                in_3a_tr.text(fx + 0.1225, ry, r"$\otimes$", fontsize=5.1, ha="center", va="center", color=INK, zorder=4)
-    in_3a_tr.text(0.49, 0.08, r"$(\tilde{\mathbf{U}},\,\partial_t\tilde{\mathbf{U}},\,\partial_x\tilde{\mathbf{U}},\,\partial_{xx}\tilde{\mathbf{U}})$",
-                  fontsize=5.0, ha="center", va="center", color=INK,
-                  bbox=dict(boxstyle="square,pad=0.06", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.50), zorder=4)
+            in_3_tr.text(fx, ry, flbl, fontsize=4.65, ha="center", va="center", color=INK,
+                         bbox=dict(boxstyle="square,pad=0.06", facecolor="white", edgecolor=col_t, lw=0.58), zorder=4)
+            if fi < len(factors) - 1:
+                xm_op = 0.5 * (xs_fac[fi] + xs_fac[fi + 1])
+                in_3_tr.text(xm_op, ry, r"$\otimes$", fontsize=4.8, ha="center", va="center", color=INK, zorder=4)
+    in_3_tr.text(0.49, 0.08, r"$\tilde{\mathbf{U}},\,\partial_t,\,\partial_x,\,\partial_{xx}$",
+                 fontsize=4.75, ha="center", va="center", color=INK,
+                 bbox=dict(boxstyle="square,pad=0.06", facecolor=SOFT_PILL, edgecolor=GRID, lw=0.50), zorder=4)
 
-    in_3a_vol = ax.inset_axes([bx_3a + 0.59 * bw_3a, by_3a + 0.01 * bh_3a, 0.41 * bw_3a, 0.98 * bh_3a], transform=ax.transData, zorder=4)
-    in_3a_vol.set_xlim(0.0, 1.0)
-    in_3a_vol.set_ylim(0.0, 1.0)
-    _clean_sub_box(in_3a_vol)
-    in_3a_vol.set_facecolor(SOFT_PILL)
+    in_3_vol = ax.inset_axes([bx_3 + 0.54 * bw_3, by_3, 0.46 * bw_3, bh_3], transform=ax.transData, zorder=4)
+    in_3_vol.set_xlim(0.0, 1.0)
+    in_3_vol.set_ylim(0.0, 1.0)
+    _clean_sub_box(in_3_vol)
+    in_3_vol.set_facecolor(SOFT_PILL)
     slabs = [
         (0.75, 0.13, NAVY, HERO_HALO, r"$p=0$", r"$r_0$", []),
         (0.48, 0.18, TEAL, SOFT_TEAL, r"$p=1$", r"$r_1$", [0.22]),
@@ -596,54 +494,40 @@ def generate_architecture_figure(out_stem: Path) -> None:
     ]
     for sy0, sh, ec_s, fc_s, plbl, rlbl, div_fracs in slabs:
         poly = Polygon(
-            [(0.12, sy0 + sh), (0.24, sy0 + sh + 0.050), (0.90, sy0 + sh + 0.050), (0.78, sy0 + sh)],
+            [(0.10, sy0 + sh), (0.22, sy0 + sh + 0.050), (0.90, sy0 + sh + 0.050), (0.78, sy0 + sh)],
             facecolor=fc_s, edgecolor=ec_s, lw=0.60, zorder=2,
         )
-        in_3a_vol.add_patch(poly)
+        in_3_vol.add_patch(poly)
         side = Polygon(
             [(0.78, sy0), (0.90, sy0 + 0.050), (0.90, sy0 + sh + 0.050), (0.78, sy0 + sh)],
             facecolor=fc_s, edgecolor=ec_s, lw=0.60, zorder=2,
         )
-        in_3a_vol.add_patch(side)
-        front = Rectangle((0.12, sy0), 0.66, sh, facecolor="white", edgecolor=ec_s, lw=0.95, zorder=3)
-        in_3a_vol.add_patch(front)
+        in_3_vol.add_patch(side)
+        front = Rectangle((0.10, sy0), 0.68, sh, facecolor="white", edgecolor=ec_s, lw=0.95, zorder=3)
+        in_3_vol.add_patch(front)
         for df in div_fracs:
             y_sub = sy0 + sh * df
-            in_3a_vol.plot([0.22, 0.78], [y_sub, y_sub], color=ec_s, lw=0.45, alpha=0.45, zorder=3.2)
-            in_3a_vol.plot([0.78, 0.90], [y_sub, y_sub + 0.050], color=ec_s, lw=0.45, alpha=0.45, zorder=2.5)
-        in_3a_vol.add_patch(Rectangle((0.12, sy0), 0.10, sh, facecolor=ec_s, edgecolor="none", alpha=0.85, zorder=3.5))
-        in_3a_vol.text(0.50, sy0 + 0.50 * sh, f"{plbl} ({rlbl})", fontsize=4.85, fontweight="bold", ha="center", va="center", color=INK, zorder=4)
-    in_3a_vol.text(0.50, 0.055, r"$\tilde{\mathbf{U}}\!\in\!\mathbb{R}^{B\times J\times N_x\times N_t}$", fontsize=4.65, ha="center", va="center", color=INK, zorder=5)
+            in_3_vol.plot([0.20, 0.78], [y_sub, y_sub], color=ec_s, lw=0.45, alpha=0.45, zorder=3.2)
+            in_3_vol.plot([0.78, 0.90], [y_sub, y_sub + 0.050], color=ec_s, lw=0.45, alpha=0.45, zorder=2.5)
+        in_3_vol.add_patch(Rectangle((0.10, sy0), 0.10, sh, facecolor=ec_s, edgecolor="none", alpha=0.85, zorder=3.5))
+        in_3_vol.text(0.49, sy0 + 0.50 * sh, f"{plbl} ({rlbl})", fontsize=4.65, fontweight="bold", ha="center", va="center", color=INK, zorder=4)
+    in_3_vol.text(0.50, 0.055, r"$\mathbb{R}^{B\times J\times N_x\times N_t}$", fontsize=4.55, ha="center", va="center", color=INK, zorder=5)
 
-    # III-B: Scale-Invariant Lifting (2 compact pills + wide exact WCE mode fan)
-    y3b, h3b = 2.58, 2.06
-    bx, by, bw, bh = _draw_arch_card(
-        ax, x3, y3b, w3, h3b,
-        "Scale-Invariant Lifting",
-        "Eq. (15)",
+    # Stage 4: Spectral Lifting (top compact formula banner + full-width exact WCE mode fan)
+    bx_4, by_4, bw_4, bh_4 = _draw_arch_card(
+        ax, x4, y_top_r, w4, h_top_r,
+        "4. Spectral Lifting", "Eq. (15)",
         SOFT_TEAL, TEAL, TEAL, lw=1.10,
     )
     ax.text(
-        bx + 0.22 * bw, by + 0.81 * bh,
-        r"$\hat{u}_{\mathbf{0}} = \mathcal{I}_{N_s}[u_0] + t\,\tilde{u}_{\mathbf{0}}$",
-        fontsize=5.3, ha="center", va="center", color=INK,
-        bbox=dict(boxstyle="square,pad=0.14", facecolor=SOFT_NAVY, edgecolor=NAVY, lw=0.60), zorder=7,
+        bx_4 + 0.50 * bw_4, by_4 + 0.87 * bh_4,
+        r"$\hat{u}_{\mathbf{0}} = \mathcal{I}_{N_s}[u_0] + t\tilde{u}_{\mathbf{0}},\quad \hat{u}_{\mathbf{\alpha}} = t\sigma^{|\mathbf{\alpha}|}\tilde{u}_{\mathbf{\alpha}}$",
+        fontsize=4.85, ha="center", va="center", color=INK,
+        bbox=dict(boxstyle="square,pad=0.12", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.58), zorder=7,
     )
-    ax.text(
-        bx + 0.22 * bw, by + 0.47 * bh,
-        r"$\hat{u}_{\mathbf{\alpha}} = t\,\sigma^{|\mathbf{\alpha}|}\,\tilde{u}_{\mathbf{\alpha}}$",
-        fontsize=5.3, ha="center", va="center", color=INK,
-        bbox=dict(boxstyle="square,pad=0.14", facecolor=SOFT_TEAL, edgecolor=TEAL, lw=0.60), zorder=7,
-    )
-    ax.text(
-        bx + 0.22 * bw, by + 0.14 * bh,
-        r"$\mathrm{Var}[\hat{u}(\cdot, 0)] \equiv 0$",
-        fontsize=5.3, fontweight="bold", ha="center", va="center", color=INK,
-        bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor=TEAL, lw=0.65), zorder=7,
-    )
+    in_4 = ax.inset_axes([bx_4, by_4, bw_4, 0.72 * bh_4], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_4)
 
-    in_3b = ax.inset_axes([bx + 0.47 * bw, by + 0.01 * bh, 0.53 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_3b)
     x_ad = torch.linspace(0.0, 1.0, 64, dtype=torch.float64)[:-1]
     t_ad = torch.linspace(0.0, 1.0, 41, dtype=torch.float64)
     u0_ad = (0.98 + 0.36 * torch.cos(2.0 * math.pi * x_ad) + 0.14 * torch.sin(4.0 * math.pi * x_ad)).unsqueeze(0)
@@ -655,146 +539,112 @@ def generate_architecture_figure(out_stem: Path) -> None:
             nu=torch.tensor([0.015], dtype=torch.float64),
             sigma=torch.tensor([0.32], dtype=torch.float64),
             index_set=idx_ad,
-        )[0].numpy()  # (J, N_x, N_t)
+        )[0].numpy()
     t_np = t_ad.numpy()
     ix0 = 8
-    in_3b.axhline(0.0, color=GRID, lw=0.45)
-    in_3b.plot(t_np, 0.26 * np.exp(-1.5 * t_np) + 0.42 * u_modes[1, ix0], color=ORANGE, ls=":", lw=0.80, alpha=0.70, zorder=2)
-    in_3b.plot([0.0], [0.26], marker="x", ms=4.2, mew=1.0, color=ORANGE, zorder=5)
-    in_3b.plot(t_np, u_modes[0, ix0], color=NAVY, lw=1.20, zorder=3)
-    in_3b.plot(t_np, 1.40 * u_modes[1, ix0], color=TEAL, ls="--", lw=1.00, zorder=3)
-    in_3b.plot(t_np, 2.80 * u_modes[4, ix0], color=ORANGE, ls="-.", lw=0.88, zorder=3)
-    in_3b.scatter([0.0], [u_modes[0, ix0, 0]], s=11.0, color=NAVY, edgecolors="white", lw=0.35, zorder=5)
-    in_3b.scatter([0.0], [0.0], s=14.0, color=TEAL, edgecolors=INK, lw=0.45, zorder=6)
-    in_3b.set_xlim(-0.07, 1.04)
-    in_3b.set_ylim(-0.14, 1.52)
-    in_3b.annotate(
+    in_4.axhline(0.0, color=GRID, lw=0.45)
+    in_4.plot(t_np, 0.26 * np.exp(-1.5 * t_np) + 0.42 * u_modes[1, ix0], color=ORANGE, ls=":", lw=0.80, alpha=0.70, zorder=2)
+    in_4.plot([0.0], [0.26], marker="x", ms=4.2, mew=1.0, color=ORANGE, zorder=5)
+    in_4.plot(t_np, u_modes[0, ix0], color=NAVY, lw=1.25, zorder=3)
+    in_4.plot(t_np, 1.40 * u_modes[1, ix0], color=TEAL, ls="--", lw=1.00, zorder=3)
+    in_4.plot(t_np, 2.80 * u_modes[4, ix0], color=ORANGE, ls="-.", lw=0.90, zorder=3)
+    in_4.scatter([0.0], [u_modes[0, ix0, 0]], s=11.0, color=NAVY, edgecolors="white", lw=0.35, zorder=5)
+    in_4.scatter([0.0], [0.0], s=14.0, color=TEAL, edgecolors=INK, lw=0.45, zorder=6)
+    in_4.set_xlim(-0.07, 1.04)
+    in_4.set_ylim(-0.14, 1.54)
+    in_4.annotate(
         r"$t=0$ pinch",
         xy=(0.01, 0.02),
-        xytext=(0.18, 0.62),
-        fontsize=4.9,
+        xytext=(0.18, 0.60),
+        fontsize=4.75,
         color=INK,
         arrowprops=dict(arrowstyle="->", color=TEAL, lw=0.70, shrinkA=1, shrinkB=2),
         zorder=6,
     )
-    in_3b.text(0.95, 1.32, r"$p=0$", fontsize=5.0, ha="right", color=INK, fontweight="bold")
-    in_3b.text(0.95, 0.56, r"$p\geq 1$", fontsize=5.0, ha="right", color=INK)
+    in_4.text(0.95, 1.38, r"$\mathrm{Var}(0)\!\equiv\!0$", fontsize=4.75, fontweight="bold", ha="right", va="top", color=INK)
+    in_4.text(0.95, 0.56, r"$p\geq 1$", fontsize=4.75, ha="right", color=INK)
 
-    # ==================== WIRES & MULTIPLEXED BUS IN TOP BAND ====================
+    # ==================== WIRES & BUSES IN COMPACT PIPELINE ====================
+    # Col 1 -> Col 2 straight arrows
     for ry in row_ys:
         ym = ry + 0.50 * card_h
         _port(ax, x1 + w1, ym, SLATE)
-        _arrow(ax, (x1 + w1 + 0.03, ym), (x2 - 0.02, ym), color=SLATE, lw=1.05, scale=8.2, zorder=6)
+        _arrow(ax, (x1 + w1 + 0.025, ym), (x2 - 0.015, ym), color=SLATE, lw=1.05, scale=8.0, zorder=6)
 
-    bus_x = 6.10
+    # Collector Bus (x = 4.78) -> 3 aligned Tier entry arrows into Stage 3
+    bus_x = 4.78
     y_top_stub = row_ys[0] + 0.50 * card_h
     y_bot_stub = row_ys[3] + 0.50 * card_h
     stub_cols = [NAVY, NAVY, NAVY, TEAL]
-    _polyline(ax, [(bus_x, y_bot_stub), (bus_x, y_top_stub)], color=NAVY, lw=1.35, zorder=5, halo_color=HERO_HALO)
+    _polyline(ax, [(bus_x, y_bot_stub), (bus_x, y_top_stub)], color=NAVY, lw=1.30, zorder=5, halo_color=HERO_HALO)
     for ry, scol in zip(row_ys, stub_cols):
         ym = ry + 0.50 * card_h
         _port(ax, x2 + w2, ym, scol)
-        _polyline(ax, [(x2 + w2 + 0.03, ym), (bus_x, ym)], color=scol, lw=1.05, zorder=5.2)
-        ax.add_patch(Circle((bus_x, ym), radius=0.024, facecolor=scol, edgecolor="white", lw=0.35, zorder=7.5))
+        _polyline(ax, [(x2 + w2 + 0.025, ym), (bus_x, ym)], color=scol, lw=1.00, zorder=5.2)
+        ax.add_patch(Circle((bus_x, ym), radius=0.022, facecolor=scol, edgecolor="white", lw=0.32, zorder=7.5))
 
     for y_tier, col_tier in zip(tier_ys_abs, (NAVY, TEAL, ORANGE)):
-        ax.add_patch(Circle((bus_x, y_tier), radius=0.024, facecolor=col_tier, edgecolor="white", lw=0.35, zorder=7.5))
-        _arrow(ax, (bus_x + 0.02, y_tier), (x3 - 0.02, y_tier), color=col_tier, lw=1.15, scale=7.8, zorder=6)
+        ax.add_patch(Circle((bus_x, y_tier), radius=0.022, facecolor=col_tier, edgecolor="white", lw=0.32, zorder=7.5))
+        _arrow(ax, (bus_x + 0.018, y_tier), (x3 - 0.015, y_tier), color=col_tier, lw=1.10, scale=7.4, zorder=6)
 
-    x_3mid = x3 + 0.50 * w3
-    _port(ax, x_3mid, y3a, NAVY)
-    _arrow(ax, (x_3mid, y3a - 0.03), (x_3mid, y3b + h3b + 0.02), color=NAVY, lw=1.35, scale=9.5, zorder=6)
+    # Stage 3 -> Stage 4 direct horizontal hero arrow
+    y_3to4 = y_top_r + 0.45 * h_top_r
+    _port(ax, x3 + w3, y_3to4, NAVY)
+    _arrow(ax, (x3 + w3 + 0.025, y_3to4), (x4 - 0.015, y_3to4), color=NAVY, lw=1.40, scale=9.0, zorder=6)
 
-    # Overhead Spectral Skip-Lifting Conduit with Soft-Teal halo -> right port of III-B
-    x_i1_top = x1 + 0.50 * w1
-    y_i1_top = row_ys[0] + card_h
-    y_skip = 7.46
-    x_skip_r = 9.86
-    y_3b_r = y3b + 0.52 * h3b
-    _port(ax, x_i1_top, y_i1_top, TEAL)
+    # Compact Overhead Skip-Lift: 1a top -> y=5.68 -> top port of Stage 4 (no wrap-around!)
+    x_1a_top = x1 + 0.50 * w1
+    x_4_top = x4 + 0.50 * w4
+    y_top_line = y_top_r + h_top_r  # 5.24
+    y_skip = 5.68
+    _port(ax, x_1a_top, y_top_line, TEAL)
+    _port(ax, x_4_top, y_top_line, TEAL)
     _polyline(
         ax,
-        [(x_i1_top, y_i1_top + 0.03), (x_i1_top, y_skip), (x_skip_r, y_skip), (x_skip_r, y_3b_r)],
+        [(x_1a_top, y_top_line + 0.025), (x_1a_top, y_skip), (x_4_top, y_skip)],
         color=TEAL, lw=1.15, ls="--", zorder=5, halo_color=TEAL_HALO,
     )
-    _port(ax, x3 + w3, y_3b_r, TEAL)
-    _arrow(ax, (x_skip_r, y_3b_r), (x3 + w3 + 0.035, y_3b_r), color=TEAL, lw=1.15, ls="-", scale=9.0, zorder=6)
+    _arrow(ax, (x_4_top, y_skip), (x_4_top, y_top_line + 0.025), color=TEAL, lw=1.15, ls="-", scale=8.8, zorder=6)
     ax.text(
-        5.56,
+        5.55,
         y_skip,
         r"FFT Skip-Lift: $\mathcal{I}_{N_s}[u_0](x)$ & $t\,\sigma^{|\mathbf{\alpha}|}$",
         ha="center",
         va="center",
-        fontsize=6.2,
+        fontsize=5.9,
         fontweight="bold",
         color=INK,
-        bbox=dict(boxstyle="square,pad=0.20", facecolor="white", edgecolor=TEAL, linewidth=0.85),
+        bbox=dict(boxstyle="square,pad=0.16", facecolor="white", edgecolor=TEAL, linewidth=0.80),
         zorder=8,
     )
 
-    # ==================== BOTTOM BAND: PURE 3-PANE VISUAL TRAINING & INFERENCE ====================
-    yb, hb = 0.12, 1.76
-    xl_b, wl_b = 0.12, 4.76      # [0.12, 4.88]
-    xr_b, wr_b = 5.12, 4.76      # [5.12, 9.88]
+    # ==================== RIGHT HALF BOTTOM ROW: STAGE 5a & 5b (FLUSH BOTTOM y=0.16) ====================
+    yb_r, hb_r = 0.16, 2.16       # [0.16, 2.32] -> 0.52 gap to y_top_r = 2.84
+    x5a, w5a = 5.06, 2.32         # [5.06, 7.38]
+    x5b, w5b = 7.56, 2.34         # [7.56, 9.90]
 
-    # Bottom-Left: 3-Pane Visual Causal Parseval Loss
+    # 5a. Physics Loss (0 MC): Twin full-bleed plots
     bx, by, bw, bh = _draw_arch_card(
-        ax, xl_b, yb, wl_b, hb,
-        "Label-Free Causal Parseval Loss",
-        r"$\widetilde{\mathcal{R}}_{\mathbf{\gamma}} = \sigma^{-|\mathbf{\gamma}|}\mathcal{R}_{\mathbf{\gamma}}$",
+        ax, x5a, yb_r, w5a, hb_r,
+        "5a. Physics Loss (0 MC)", r"$\widetilde{\mathcal{R}}_{\mathbf{\gamma}}\!=\!\mathcal{O}(1)$",
         SOFT_ORANGE_PILL, ORANGE, ORANGE, lw=1.05,
     )
-    in_bl1 = ax.inset_axes([bx, by + 0.01 * bh, 0.32 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_bl2 = ax.inset_axes([bx + 0.35 * bw, by + 0.01 * bh, 0.30 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_bl3 = ax.inset_axes([bx + 0.68 * bw, by + 0.01 * bh, 0.32 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_bl1)
-    _clean_sub_box(in_bl2)
-    _clean_sub_box(in_bl3)
+    in_5a_s = ax.inset_axes([bx, by, 0.46 * bw, bh], transform=ax.transData, zorder=4)
+    in_5a_w = ax.inset_axes([bx + 0.49 * bw, by, 0.51 * bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_5a_s)
+    _clean_sub_box(in_5a_w)
 
-    # BL Pane 1: Visual 10x10 WCE Propagator + Detached P_sg Matrix Icon
-    in_bl1.set_facecolor(SOFT_PILL)
-    n_mat = 10
-    mat_rgb = np.ones((n_mat, n_mat, 3))
-    c_ito = mpl.colors.to_rgb(NAVY)
-    c_fld = mpl.colors.to_rgb(GRID)
-    c_psg = mpl.colors.to_rgb(SOFT_ORANGE)
-    for gi in range(n_mat):
-        for gj in range(n_mat):
-            if gi == 0 and gj >= 1:
-                mat_rgb[gi, gj] = c_psg
-            elif gj == 0 and gi in (1, 2, 3):
-                mat_rgb[gi, gj] = c_ito
-            elif gj in (1, 2, 3) and gi >= 4 and (gi - gj) % 2 == 1:
-                mat_rgb[gi, gj] = c_ito
-            elif gi >= 1 and gj <= gi + 2 and (gi + gj) % 3 == 0:
-                mat_rgb[gi, gj] = c_fld
-            else:
-                mat_rgb[gi, gj] = (0.985, 0.990, 0.995)
-    in_bl1.imshow(mat_rgb, aspect="equal", origin="upper", extent=[0.08, 0.92, 0.14, 0.80], interpolation="nearest", zorder=2)
-    # Subtle hatch over P_sg top feedback band
-    in_bl1.add_patch(Rectangle((0.08 + 0.84 / n_mat, 0.80 - 0.66 / n_mat), 0.84 * (n_mat - 1) / n_mat, 0.66 / n_mat,
-                               facecolor="none", edgecolor=ORANGE, hatch="////", lw=0.45, zorder=3))
-    in_bl1.add_patch(Rectangle((0.08, 0.14), 0.84, 0.66, facecolor="none", edgecolor=SLATE, lw=0.45, zorder=4))
-    in_bl1.set_xlim(0.0, 1.0)
-    in_bl1.set_ylim(0.0, 1.04)
-    in_bl1.text(0.50, 0.97, r"Propagator & $\mathcal{P}_{\mathrm{sg}}$", fontsize=4.65, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
-    in_bl1.text(0.50, 0.04, r"$\mathcal{R}_{\mathbf{\gamma}} = 0$ (0 MC)", fontsize=4.55, ha="center", va="bottom", color=INK, zorder=5)
-
-    # BL Pane 2: Shell Scale Preconditioning O(1) vs sigma^{2p}
-    in_bl2.set_facecolor(SOFT_PILL)
+    in_5a_s.set_facecolor(SOFT_PILL)
     p_idx = np.array([0.0, 1.0, 2.0])
-    raw_h = np.array([0.74, 0.40, 0.12])
-    pre_h = np.array([0.74, 0.74, 0.74])
-    in_bl2.axhline(0.0, color=GRID, lw=0.55, zorder=2)
-    in_bl2.bar(p_idx - 0.16, raw_h, width=0.28, color=SOFT_ORANGE, edgecolor=ORANGE, lw=0.60, zorder=3)
-    in_bl2.bar(p_idx + 0.16, pre_h, width=0.28, color=TEAL, edgecolor=INK, lw=0.45, zorder=3)
-    in_bl2.set_xlim(-0.55, 2.55)
-    in_bl2.set_ylim(-0.20, 1.04)
+    in_5a_s.axhline(0.0, color=GRID, lw=0.55, zorder=2)
+    in_5a_s.bar(p_idx - 0.16, [0.74, 0.40, 0.12], width=0.28, color=SOFT_ORANGE, edgecolor=ORANGE, lw=0.60, zorder=3)
+    in_5a_s.bar(p_idx + 0.16, [0.74, 0.74, 0.74], width=0.28, color=TEAL, edgecolor=INK, lw=0.45, zorder=3)
+    in_5a_s.set_xlim(-0.55, 2.55)
+    in_5a_s.set_ylim(-0.20, 1.06)
     for pv in (0, 1, 2):
-        in_bl2.text(pv, -0.04, f"$p\\!=\\!{pv}$", fontsize=4.35, ha="center", va="top", fontweight="bold", color=INK, zorder=5)
-    in_bl2.text(0.50, 0.96, r"$\mathcal{O}(1)$ Scale", transform=in_bl2.transAxes, fontsize=4.75, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
+        in_5a_s.text(pv, -0.04, f"$p\\!=\\!{pv}$", fontsize=4.3, ha="center", va="top", fontweight="bold", color=INK)
+    in_5a_s.text(0.50, 0.96, r"$\mathcal{O}(1)$ Scale", transform=in_5a_s.transAxes, fontsize=4.6, fontweight="bold", ha="center", va="top", color=INK)
 
-    # BL Pane 3: Causal Wavefront Weights w_k(t)
     tc = np.linspace(0.0, 1.0, 60)
     w_stages = [
         (np.exp(-4.2 * tc), ORANGE, "-", 1.15),
@@ -805,52 +655,60 @@ def generate_architecture_figure(out_stem: Path) -> None:
     for raw_w, col_w, ls_w, lw_w in w_stages:
         wk = raw_w / np.mean(raw_w)
         if col_w == ORANGE:
-            in_bl3.fill_between(tc, 0.0, wk, color=ORANGE, alpha=0.10, zorder=1)
-        in_bl3.plot(tc, wk, color=col_w, ls=ls_w, lw=lw_w, zorder=3)
-    in_bl3.set_xlim(0.0, 1.0)
-    in_bl3.set_ylim(0.0, 4.85)
-    in_bl3.annotate("", xy=(0.86, 2.35), xytext=(0.34, 2.35),
-                    arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.70, shrinkA=0, shrinkB=0))
-    in_bl3.text(0.60, 2.52, r"$t:0\rightarrow T$", fontsize=4.65, ha="center", va="bottom", fontweight="bold", color=INK)
-    in_bl3.text(0.50, 4.65, r"Causal $w_k(t)$", fontsize=4.75, fontweight="bold", ha="center", va="top", color=INK)
-    in_bl3.text(0.95, 1.15, r"$\bar{w}\!=\!1$", fontsize=4.65, ha="right", va="bottom", color=INK)
+            in_5a_w.fill_between(tc, 0.0, wk, color=ORANGE, alpha=0.10, zorder=1)
+        in_5a_w.plot(tc, wk, color=col_w, ls=ls_w, lw=lw_w, zorder=3)
+    in_5a_w.set_xlim(0.0, 1.0)
+    in_5a_w.set_ylim(0.0, 4.90)
+    in_5a_w.annotate("", xy=(0.86, 2.35), xytext=(0.34, 2.35),
+                     arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.70, shrinkA=0, shrinkB=0))
+    in_5a_w.text(0.60, 2.52, r"$t\!:\!0\!\rightarrow\!T$", fontsize=4.45, ha="center", va="bottom", fontweight="bold", color=INK)
+    in_5a_w.text(0.50, 4.70, r"Causal $w_k$, $\mathcal{P}_{\mathrm{sg}}$", fontsize=4.55, fontweight="bold", ha="center", va="top", color=INK)
+    in_5a_w.text(0.95, 1.15, r"$\bar{w}\!=\!1$", fontsize=4.5, ha="right", va="bottom", color=INK)
 
-    # Bottom-Right: 3-Pane Visual 1-Pass Analytical UQ (Hero Frame)
+    # 5b. 1-Pass Exact UQ (Hero Frame): Twin full-bleed plots
     bx, by, bw, bh = _draw_arch_card(
-        ax, xr_b, yb, wr_b, hb,
-        r"1-Pass Analytical UQ (No $\mathtt{jvp}$)",
-        "Eqs. (10)–(12)",
+        ax, x5b, yb_r, w5b, hb_r,
+        r"5b. 1-Pass UQ", "Eqs. (10)–(12)",
         SOFT_NAVY, NAVY, NAVY, lw=1.30,
     )
-    in_br1 = ax.inset_axes([bx, by + 0.01 * bh, 0.37 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_br2 = ax.inset_axes([bx + 0.40 * bw, by + 0.01 * bh, 0.28 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    in_br3 = ax.inset_axes([bx + 0.71 * bw, by + 0.01 * bh, 0.29 * bw, 0.98 * bh], transform=ax.transData, zorder=4)
-    _clean_sub_box(in_br1)
-    _clean_sub_box(in_br2)
-    _clean_sub_box(in_br3)
+    in_5b_m = ax.inset_axes([bx, by, 0.60 * bw, bh], transform=ax.transData, zorder=4)
+    in_5b_c = ax.inset_axes([bx + 0.63 * bw, by, 0.37 * bw, bh], transform=ax.transData, zorder=4)
+    _clean_sub_box(in_5b_m)
+    _clean_sub_box(in_5b_c)
 
-    # BR Pane 1: Mean u_0 +/- 2 SD ribbon across spatial domain x
     u_t_snap = u_modes[:, :, 22]
     x_grid_ad = x_ad.numpy()
-    xm_br = x_grid_ad / x_grid_ad[-1]
+    xm_br = 0.72 * (x_grid_ad / x_grid_ad[-1])
     mean_end = u_t_snap[0]
-    var_end = np.sum(u_t_snap[1:] ** 2, axis=0)
-    sd_end = np.sqrt(var_end)
-    in_br1.fill_between(xm_br, mean_end - 2.0 * sd_end, mean_end + 2.0 * sd_end, color=NAVY, alpha=0.13, zorder=2)
-    in_br1.fill_between(xm_br, mean_end - sd_end, mean_end + sd_end, color=NAVY, alpha=0.26, zorder=3)
-    in_br1.plot(xm_br, mean_end + 2.0 * sd_end, color=NAVY, lw=0.45, alpha=0.60, zorder=3.5)
-    in_br1.plot(xm_br, mean_end - 2.0 * sd_end, color=NAVY, lw=0.45, alpha=0.60, zorder=3.5)
-    in_br1.plot(xm_br, mean_end, color=NAVY, lw=1.35, zorder=4)
+    sd_end = np.sqrt(np.sum(u_t_snap[1:] ** 2, axis=0))
+    in_5b_m.fill_between(xm_br, mean_end - 2.0 * sd_end, mean_end + 2.0 * sd_end, color=NAVY, alpha=0.13, zorder=2)
+    in_5b_m.fill_between(xm_br, mean_end - sd_end, mean_end + sd_end, color=NAVY, alpha=0.26, zorder=3)
+    in_5b_m.plot(xm_br, mean_end + 2.0 * sd_end, color=NAVY, lw=0.45, alpha=0.60, zorder=3.5)
+    in_5b_m.plot(xm_br, mean_end - 2.0 * sd_end, color=NAVY, lw=0.45, alpha=0.60, zorder=3.5)
+    in_5b_m.plot(xm_br, mean_end, color=NAVY, lw=1.35, zorder=4)
+
+    in_5b_m.axvline(0.74, color=SLATE, ls=":", lw=0.65, zorder=2)
+    mu_p = float(mean_end[-1])
+    sd_p = max(float(sd_end[-1]), 0.16)
+    s2_p = math.log(1.0 + (sd_p / mu_p) ** 2)
+    mu_ln_p = math.log(mu_p) - 0.5 * s2_p
+    u_supp_p = np.linspace(max(0.05, mu_p - 2.4 * sd_p), mu_p + 2.6 * sd_p, 100)
+    pdf_ln_p = np.exp(-0.5 * (np.log(u_supp_p) - mu_ln_p) ** 2 / s2_p) / (u_supp_p * math.sqrt(2.0 * math.pi * s2_p))
+    pdf_x = 0.76 + 0.20 * (pdf_ln_p / (np.max(pdf_ln_p) + 1e-12))
+    in_5b_m.fill_betweenx(u_supp_p, 0.76, pdf_x, color=NAVY, alpha=0.22, zorder=3)
+    in_5b_m.plot(pdf_x, u_supp_p, color=NAVY, lw=0.90, zorder=4)
+    in_5b_m.plot([0.76, 0.96], [mu_p, mu_p], color=NAVY, lw=0.65, zorder=4)
+    in_5b_m.scatter([0.72], [mu_p], s=8.0, color=NAVY, zorder=5)
+
     ymin_br = float(np.min(mean_end - 2.3 * sd_end))
     ymax_br = float(np.max(mean_end + 2.3 * sd_end))
     span_br = ymax_br - ymin_br
-    in_br1.set_xlim(0.0, 1.0)
-    in_br1.set_ylim(ymin_br - 0.14 * span_br, ymax_br + 0.34 * span_br)
-    in_br1.text(0.50, ymax_br + 0.28 * span_br, r"$\mathbb{E}[\hat{u}]\!\pm\!2\mathrm{SD}$", fontsize=4.8, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
-    in_br1.text(0.50, ymin_br - 0.08 * span_br, r"$\hat{u}_{\mathbf{0}},\,\sum\hat{u}_{\mathbf{\alpha}}^2$", fontsize=4.5, ha="center", va="bottom", color=INK, zorder=5)
+    in_5b_m.set_xlim(0.0, 1.0)
+    in_5b_m.set_ylim(ymin_br - 0.12 * span_br, ymax_br + 0.36 * span_br)
+    in_5b_m.text(0.04, ymax_br + 0.29 * span_br, r"$\mathbb{E}[\hat{u}]\!\pm\!2\mathrm{SD}$", fontsize=4.65, fontweight="bold", va="top", ha="left", color=INK, zorder=5)
+    in_5b_m.text(0.86, ymax_br + 0.29 * span_br, r"$p(u)$", fontsize=4.65, fontweight="bold", va="top", ha="center", color=INK, zorder=5)
 
-    # BR Pane 2: Framed 2D Covariance Matrix Cov(x,x') + bottom cross-section slice
-    in_br2.set_facecolor(SOFT_PILL)
+    in_5b_c.set_facecolor(SOFT_PILL)
     sub_x = np.linspace(0.0, 1.0, 32, endpoint=False)
     basis_modes = np.stack(
         [
@@ -865,86 +723,57 @@ def generate_architecture_figure(out_stem: Path) -> None:
         axis=0,
     )
     cov_mat = basis_modes.T @ basis_modes
-    in_br2.imshow(cov_mat, cmap="Blues", origin="upper", aspect="auto", extent=[0.10, 0.90, 0.34, 0.82], zorder=2)
-    in_br2.plot([0.10, 0.90], [0.82, 0.34], color="white", ls=":", lw=0.55, alpha=0.85, zorder=3)
-    in_br2.add_patch(Rectangle((0.10, 0.34), 0.80, 0.48, facecolor="none", edgecolor=SLATE, lw=0.45, zorder=4))
+    in_5b_c.imshow(cov_mat, cmap="Blues", origin="upper", aspect="auto", extent=[0.08, 0.92, 0.34, 0.80], zorder=2)
+    in_5b_c.plot([0.08, 0.92], [0.80, 0.34], color="white", ls=":", lw=0.55, alpha=0.85, zorder=3)
+    in_5b_c.add_patch(Rectangle((0.08, 0.34), 0.84, 0.46, facecolor="none", edgecolor=SLATE, lw=0.45, zorder=4))
     cov_slice = cov_mat[:, cov_mat.shape[1] // 2]
     cov_norm = 0.06 + 0.20 * ((cov_slice - np.min(cov_slice)) / (np.max(cov_slice) - np.min(cov_slice) + 1e-12))
-    xc_br = np.linspace(0.10, 0.90, len(cov_norm))
-    in_br2.fill_between(xc_br, 0.06, cov_norm, color=NAVY, alpha=0.18, zorder=2)
-    in_br2.plot(xc_br, cov_norm, color=NAVY, lw=0.85, zorder=3)
-    in_br2.set_xlim(0.0, 1.0)
-    in_br2.set_ylim(0.0, 1.04)
-    in_br2.text(0.50, 0.98, r"$\mathrm{Cov}(x,x')$", fontsize=4.75, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
+    xc_br = np.linspace(0.08, 0.92, len(cov_norm))
+    in_5b_c.fill_between(xc_br, 0.06, cov_norm, color=NAVY, alpha=0.18, zorder=2)
+    in_5b_c.plot(xc_br, cov_norm, color=NAVY, lw=0.85, zorder=3)
+    in_5b_c.set_xlim(0.0, 1.0)
+    in_5b_c.set_ylim(0.0, 1.04)
+    in_5b_c.text(0.50, 0.97, r"$\mathrm{Cov}(x,x')$", fontsize=4.55, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
 
-    # BR Pane 3: Synthesized Non-Gaussian Law p(u) via sum u_alpha H_alpha(xi)
-    in_br3.set_facecolor(SOFT_PILL)
-    rng_law = np.random.default_rng(42)
-    xi_samp = rng_law.normal(0.0, 1.0, size=(3000, 3))
-    # Actual Hermite 2nd-order expansion evaluation at spatial probe
-    probe_m = u_t_snap[:, 12]
-    h1_vals = xi_samp
-    h2_diag = (xi_samp ** 2 - 1.0) / math.sqrt(2.0)
-    u_law = (
-        probe_m[0]
-        + probe_m[1] * h1_vals[:, 0] + probe_m[2] * h1_vals[:, 1] + probe_m[3] * h1_vals[:, 2]
-        + probe_m[4] * h2_diag[:, 0] + probe_m[7] * h2_diag[:, 1] + probe_m[9] * h2_diag[:, 2]
-        + probe_m[5] * (xi_samp[:, 0] * xi_samp[:, 1])
-    )
-    hist_c, bin_e = np.histogram(u_law, bins=14, density=True)
-    bin_c = 0.5 * (bin_e[:-1] + bin_e[1:])
-    bw_h = (bin_e[1] - bin_e[0]) * 0.84
-    in_br3.axhline(0.0, color=GRID, lw=0.45, zorder=1)
-    in_br3.bar(bin_c, hist_c, width=bw_h, color=HERO_HALO, edgecolor=NAVY, lw=0.45, zorder=2)
-    # Smooth kernel-smoothed outline
-    u_line = np.linspace(bin_c[0], bin_c[-1], 100)
-    bw_kde = 0.22 * np.std(u_law)
-    kde_y = np.mean(np.exp(-0.5 * ((u_line[:, None] - u_law[None, :]) / bw_kde) ** 2), axis=1) / (bw_kde * math.sqrt(2.0 * math.pi))
-    in_br3.plot(u_line, kde_y, color=NAVY, lw=1.10, zorder=4)
-    in_br3.set_xlim(bin_e[0] - 0.05, bin_e[-1] + 0.05)
-    in_br3.set_ylim(-0.26 * np.max(hist_c), 1.38 * np.max(hist_c))
-    in_br3.text(0.50, 0.96, r"Law $p(u)$", transform=in_br3.transAxes, fontsize=4.8, fontweight="bold", ha="center", va="top", color=INK, zorder=5)
-    in_br3.text(0.50, 0.03, r"$\sum \hat{u}_{\mathbf{\alpha}}H_{\mathbf{\alpha}}$", transform=in_br3.transAxes, fontsize=4.5, ha="center", va="bottom", color=INK, zorder=5)
+    # ==================== COMPACT DUAL-PORT BIFURCATION (y in [2.32, 2.84]) ====================
+    y_split = 2.58
+    x_port_tr = 7.98
+    x_port_inf = 9.08
+    x_5a_in = x5a + 0.50 * w5a  # 6.22
 
-    # ==================== DUAL-PORT BIFURCATION: STAGE III-B -> TRAINING & INFERENCE ====================
-    y_split = 2.24
-    x_port_tr = 7.08
-    x_port_inf = 8.62
-    x_train_in = xl_b + 0.50 * wl_b  # 2.50
-
-    _port(ax, x_port_tr, y3b, ORANGE)
+    _port(ax, x_port_tr, y_top_r, ORANGE)
     _polyline(
         ax,
-        [(x_port_tr, y3b - 0.03), (x_port_tr, y_split), (x_train_in, y_split)],
-        color=ORANGE, lw=1.20, ls="--", zorder=5, halo_color=ORANGE_HALO,
+        [(x_port_tr, y_top_r - 0.025), (x_port_tr, y_split), (x_5a_in, y_split)],
+        color=ORANGE, lw=1.15, ls="--", zorder=5, halo_color=ORANGE_HALO,
     )
-    _arrow(ax, (x_train_in, y_split), (x_train_in, yb + hb + 0.02), color=ORANGE, lw=1.20, ls="--", scale=9.5, zorder=6)
+    _arrow(ax, (x_5a_in, y_split), (x_5a_in, yb_r + hb_r + 0.018), color=ORANGE, lw=1.15, ls="--", scale=8.5, zorder=6)
     ax.text(
-        4.78,
+        6.92,
         y_split,
-        r"Training ($\mathtt{jvp}$, 0 MC)",
+        r"Train ($\mathtt{jvp}$)",
         ha="center",
         va="center",
-        fontsize=6.1,
+        fontsize=5.55,
         fontweight="bold",
         color=INK,
-        bbox=dict(boxstyle="square,pad=0.18", facecolor=SOFT_ORANGE_PILL, edgecolor=ORANGE, linewidth=0.85),
+        bbox=dict(boxstyle="square,pad=0.14", facecolor=SOFT_ORANGE_PILL, edgecolor=ORANGE, linewidth=0.80),
         zorder=8,
     )
 
-    _port(ax, x_port_inf, y3b, NAVY)
-    _polyline(ax, [(x_port_inf, y3b - 0.03), (x_port_inf, yb + hb + 0.05)], color=NAVY, lw=1.35, zorder=5, halo_color=HERO_HALO)
-    _arrow(ax, (x_port_inf, y_split), (x_port_inf, yb + hb + 0.02), color=NAVY, lw=1.35, scale=9.5, zorder=6)
+    _port(ax, x_port_inf, y_top_r, NAVY)
+    _polyline(ax, [(x_port_inf, y_top_r - 0.025), (x_port_inf, yb_r + hb_r + 0.04)], color=NAVY, lw=1.30, zorder=5, halo_color=HERO_HALO)
+    _arrow(ax, (x_port_inf, y_split), (x_port_inf, yb_r + hb_r + 0.018), color=NAVY, lw=1.30, scale=8.8, zorder=6)
     ax.text(
         x_port_inf,
         y_split,
-        r"Inference (1-Pass, No $\mathtt{jvp}$)",
+        r"1-Pass (No $\mathtt{jvp}$)",
         ha="center",
         va="center",
-        fontsize=6.1,
+        fontsize=5.55,
         fontweight="bold",
         color=INK,
-        bbox=dict(boxstyle="square,pad=0.18", facecolor=SOFT_NAVY, edgecolor=NAVY, linewidth=0.85),
+        bbox=dict(boxstyle="square,pad=0.14", facecolor=SOFT_NAVY, edgecolor=NAVY, linewidth=0.80),
         zorder=8,
     )
 
