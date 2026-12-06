@@ -340,12 +340,12 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     ax = axes[1, 1]
     mid_idx = 32
     ce, cp = cov_e[:, mid_idx].numpy(), cov_p[:, mid_idx].numpy()
-    ax.plot(x_np, ce, color=C_BLACK, lw=2.0, label=r"Exact $\mathrm{Cov}(x, x'=0.5)$")
-    ax.plot(x_np, cp, color=C_BLUE, ls="--", lw=2.0, marker="s", ms=3.4, markevery=6, markerfacecolor="white", label=r"Pred. $\mathrm{Cov}(x, x'=0.5)$")
+    ax.plot(x_np, ce, color=C_BLACK, lw=2.0, label=r"Exact $\mathrm{Cov}(x, x'\!=\!0.5)$")
+    ax.plot(x_np, cp, color=C_BLUE, ls="--", lw=2.0, marker="s", ms=3.4, markevery=6, markerfacecolor="white", label=r"Pred. $\mathrm{Cov}(x, x'\!=\!0.5)$")
     ax.fill_between(x_np, ce, cp, color=C_BLUE, alpha=0.10)
     ax.set_title(r"(d) Two-Point Spatial Covariance ($t=1$)")
     ax.set_xlabel(r"Spatial coordinate $x$")
-    ax.set_ylabel(r"$\mathrm{Cov}(x, x'=0.5)$")
+    ax.set_ylabel(r"$\mathrm{Cov}(x, x'\!=\!0.5)$")
     style_ax(ax, boxed=True)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.23), ncol=2, frameon=False, fontsize=9.2)
 
@@ -425,10 +425,10 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     pr_m = mean_p[:, -1].numpy()
     pr_s = np.sqrt(np.maximum(var_p[:, -1].numpy(), 0.0))
 
-    ax_a.fill_between(x_np, mc_m - 2 * mc_s, mc_m + 2 * mc_s, color=C_GRAY, alpha=0.14, label=r"MC $\pm 2\,\mathrm{SD}$ ($3{,}000$)")
+    ax_a.fill_between(x_np, mc_m - 2 * mc_s, mc_m + 2 * mc_s, color=C_GRAY, alpha=0.14, label=r"MC $\pm 2\,\mathrm{SD}$")
     ax_a.fill_between(x_np, mc_m - mc_s, mc_m + mc_s, color=C_GRAY, alpha=0.26, label=r"MC $\pm 1\,\mathrm{SD}$")
-    ax_a.plot(x_np, mc_m, color=C_BLACK, lw=2.0, label="MC Mean")
-    ax_a.plot(x_np, wce_m, color="#64748B", ls=(0, (5, 2)), lw=1.8, label="Classical WCE (same trunc.)", zorder=4)
+    ax_a.plot(x_np, mc_m, color=C_BLACK, lw=2.0, label=r"MC Mean ($3{,}000$)")
+    ax_a.plot(x_np, wce_m, color="#64748B", ls=(0, (5, 2)), lw=1.8, label="Classical WCE", zorder=4)
     ax_a.plot(
         x_np, pr_m, color=C_BLUE, ls="--", lw=2.0, marker="o", ms=3.5,
         markevery=6, markerfacecolor="white", markeredgewidth=1.0, label="PI-WCE v3 (0 MC)", zorder=5,
@@ -439,13 +439,16 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     ax_a.set_xlabel(r"Spatial coordinate $x$")
     ax_a.set_ylabel(r"$u(x, T)$")
     style_ax(ax_a, boxed=True)
-    ax_a.legend(loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=3, frameon=False, fontsize=8.1)
+    ax_a.legend(
+        loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=3, frameon=False,
+        fontsize=8.2, columnspacing=0.90, handlelength=1.50, handletextpad=0.45,
+    )
 
     # Panel (b): OOD Spatial Variance Profile (frameless legend above)
     mc_v = mc_ref["var"][:, -1].numpy()
     pr_v = var_p[:, -1].numpy()
-    ax_b.plot(x_np, mc_v, color=C_BLACK, lw=2.0, label=r"MC Reference ($3{,}000$)")
-    ax_b.plot(x_np, wce_v, color="#64748B", ls=(0, (5, 2)), lw=1.8, label="Classical WCE (same trunc.)", zorder=4)
+    ax_b.plot(x_np, mc_v, color=C_BLACK, lw=2.0, label=r"MC Variance ($3{,}000$)")
+    ax_b.plot(x_np, wce_v, color="#64748B", ls=(0, (5, 2)), lw=1.8, label="Classical WCE", zorder=4)
     ax_b.plot(
         x_np, pr_v, color=C_BLUE, ls="--", lw=2.0, marker="o", ms=3.5,
         markevery=6, markerfacecolor="white", markeredgewidth=1.0, label="PI-WCE v3 (0 MC)", zorder=5,
@@ -457,7 +460,10 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     ax_b.set_xlabel(r"Spatial coordinate $x$")
     ax_b.set_ylabel(r"Variance $\mathrm{Var}[u(x, T)]$")
     style_ax(ax_b, boxed=True)
-    ax_b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=2, frameon=False, fontsize=8.3)
+    ax_b.legend(
+        loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=2, frameon=False,
+        fontsize=8.3, columnspacing=1.00, handlelength=1.55, handletextpad=0.45,
+    )
 
     # Panel (c): Full-width Multi-Seed OOD Error Strip Plot
     b_ood = summary["burgers"][1]

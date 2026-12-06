@@ -7,7 +7,7 @@ from pathlib import Path
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
-from matplotlib.patches import Arc, FancyArrowPatch, FancyBboxPatch, Patch, Rectangle
+from matplotlib.patches import Arc, FancyArrowPatch, Patch, Rectangle
 import numpy as np
 import torch
 import torch.nn as nn
@@ -41,7 +41,6 @@ mpl.rcParams.update(
 
 # Okabe-Ito colorblind-safe focal palette (color strictly on geometry, never on text)
 NAVY = "#0072B2"
-HERO_HALO = "#DCEBFA"
 TEAL = "#009E73"
 ORANGE = "#D55E00"
 AMBER = "#E69F00"
@@ -51,12 +50,7 @@ LIGHT_SLATE = "#94A3B8"
 GRID = "#CBD5E1"
 CELL_EDGE = "#E2E8F0"
 INK = "#000000"
-SOFT_NAVY = "#EBF3FA"
-SOFT_SLATE = "#F1F5F9"
-SOFT_PILL = "#F8FAFC"
-SOFT_ORANGE_PILL = "#FFF8F3"
 SOFT_ORANGE = "#FED7AA"
-SHADOW = "#E2E8F0"
 
 
 def _assert_clean_layout(fig: plt.Figure, name: str) -> None:
@@ -137,105 +131,6 @@ def _arrow(
         container.add_patch(arr)
     else:
         container.add_artist(arr)
-
-
-def _draw_space_frame(
-    ax: plt.Axes,
-    x0: float,
-    y0: float,
-    w: float,
-    h: float,
-    left_title: str,
-    right_formula: str,
-    header_bg: str,
-    edgecolor: str,
-    accent_color: str,
-    lw: float = 1.1,
-) -> plt.Axes:
-    """Draw an architectural space card with depth shadow, semantic ribbon, twin header, and host inset."""
-    shadow = FancyBboxPatch(
-        (x0 + 0.045, y0 - 0.045),
-        w,
-        h,
-        boxstyle="square,pad=0.0",
-        facecolor=SHADOW,
-        edgecolor="none",
-        alpha=0.88,
-        zorder=1,
-    )
-    ax.add_patch(shadow)
-
-    outer = FancyBboxPatch(
-        (x0, y0),
-        w,
-        h,
-        boxstyle="square,pad=0.0",
-        facecolor="white",
-        edgecolor=edgecolor,
-        linewidth=lw,
-        zorder=2,
-    )
-    ax.add_patch(outer)
-
-    hdr_h = 0.42
-    hdr = FancyBboxPatch(
-        (x0, y0 + h - hdr_h),
-        w,
-        hdr_h,
-        boxstyle="square,pad=0.0",
-        facecolor=header_bg,
-        edgecolor=edgecolor,
-        linewidth=lw,
-        zorder=3,
-    )
-    ax.add_patch(hdr)
-
-    accent = Rectangle(
-        (x0, y0 + h - hdr_h),
-        0.075,
-        hdr_h,
-        facecolor=accent_color,
-        edgecolor="none",
-        zorder=3.5,
-    )
-    ax.add_patch(accent)
-
-    ax.text(
-        x0 + 0.145,
-        y0 + h - 0.5 * hdr_h,
-        left_title,
-        ha="left",
-        va="center",
-        fontsize=6.9,
-        fontweight="bold",
-        color=INK,
-        zorder=4,
-    )
-    ax.text(
-        x0 + w - 0.095,
-        y0 + h - 0.5 * hdr_h,
-        right_formula,
-        ha="right",
-        va="center",
-        fontsize=6.1,
-        color=INK,
-        zorder=4,
-    )
-
-    pad_x = 0.13
-    pad_b = 0.11
-    pad_t = 0.09
-    host = ax.inset_axes(
-        [x0 + pad_x, y0 + pad_b, w - 2 * pad_x, h - hdr_h - pad_b - pad_t],
-        transform=ax.transData,
-        zorder=5,
-    )
-    host.set_xticks([])
-    host.set_yticks([])
-    for sp in host.spines.values():
-        sp.set_visible(False)
-    host.set_facecolor("white")
-    return host
 
 
 def _clean_sub_box(ax: plt.Axes) -> None:

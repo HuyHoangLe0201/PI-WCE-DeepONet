@@ -231,7 +231,7 @@ def main() -> None:
         ax_a,
         adv,
         "mean_ref_T",
-        r"(a) Adv.–Diff. ($v\!=\!0.6,\,\nu\!=\!0.05,\,\sigma\!=\!0.20$): $\mathbb{E}[u(x, T)]$",
+        r"(a) Adv.–Diff. ($v=0.6,\, \nu=0.05,\, \sigma=0.20$): $\mathbb{E}[u(x, T)]$",
         r"$\mathbb{E}[u(x, T)]$",
         ylim=_compute_mean_ylim(adv),
         collect_handles=True,
@@ -248,7 +248,7 @@ def main() -> None:
         ax_c,
         bur,
         "mean_ref_T",
-        r"(c) Burgers OOD ($\nu\!=\!0.03,\,\sigma\!=\!0.30$): $\mathbb{E}[u(x, T)]$",
+        r"(c) Burgers OOD ($\nu=0.03,\, \sigma=0.30$): $\mathbb{E}[u(x, T)]$",
         r"$\mathbb{E}[u(x, T)]$",
         ylim=_compute_mean_ylim(bur),
     )
