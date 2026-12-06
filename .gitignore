@@ -1,0 +1,53 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# Model weights, large binary archives, and OS metadata
+**/*.pt
+**/*.pth
+**/*.ckpt
+**/*.npz
+**/*.zip
+.DS_Store
+Thumbs.db
+
+# Internal agent rules & Kaggle staging/download scratch directories
+GEMINI.md
+kaggle/
+kaggle_v2_bundle/
+results/_sweep*/
+results/*_download/
+results/*_err/
+results/*_smoke/
+results/kaggle_v2_complete/
+results/kaggle_jcp_upgrade/
+results/kaggle_v4_attempt1/
+results/v2_verification/
+results/fig7_v2_download/
+
+# Generated non-paper artifacts inside results/ (paper figures live in paper/figures/)
+results/**/*.png
+results/**/*.pdf
+results/**/*.csv
+
+# LaTeX build temporaries (keep main.tex, references.bib, cls/sty, main.pdf, and figures/)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.abs
+paper/*.spl
+paper/pdflatex_*.txt
+paper/highlights.docx
+paper/figures/*.aux
+paper/figures/*.log

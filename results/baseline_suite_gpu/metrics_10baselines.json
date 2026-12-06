@@ -1,0 +1,190 @@
+{
+  "advdiff_epochs": 3000,
+  "burgers_epochs": 3000,
+  "device": "cuda",
+  "mc_samples": 3000,
+  "advdiff": {
+    "pi_wce_ours": {
+      "label": "PI-WCE-DeepONet (Ours)",
+      "rel_l2_mean": 0.00837792456150055,
+      "rel_l2_var": 0.05361713469028473,
+      "w1_T": 0.015573733374476435,
+      "train_time_s": 1016.5,
+      "infer_time_ms": 33.41964998980984,
+      "epochs_used": 5000,
+      "note": "v3 seed 42; label-free val-selected checkpoint"
+    },
+    "wce_no": {
+      "label": "WCE-NO (Supervised)",
+      "rel_l2_mean": 0.16674742102622986,
+      "rel_l2_var": 1.0263135433197021,
+      "w1_T": 0.08506954798148944,
+      "train_time_s": 18.187807871000018,
+      "infer_time_ms": 2.402233999987402
+    },
+    "kl_pi_deeponet": {
+      "label": "KL-PI-DeepONet",
+      "rel_l2_mean": 0.08955676853656769,
+      "rel_l2_var": 0.21598680317401886,
+      "w1_T": 0.022904024885967374,
+      "train_time_s": 47.22740137899996,
+      "infer_time_ms": 1.8106530000068233
+    },
+    "pi_wce_meanpool": {
+      "label": "PI-WCE (Mean-Pool)",
+      "rel_l2_mean": 0.04134597256779671,
+      "rel_l2_var": 0.13738493621349335,
+      "w1_T": 0.02348540075309575,
+      "train_time_s": 117.953778263,
+      "infer_time_ms": 2.1581280000191327
+    },
+    "pi_wce_softic": {
+      "label": "PI-WCE (Soft-IC)",
+      "rel_l2_mean": 0.06023041903972626,
+      "rel_l2_var": 0.6574394106864929,
+      "w1_T": 0.043842698175460104,
+      "train_time_s": 112.71207986700006,
+      "infer_time_ms": 1.6538069999114668
+    },
+    "wce_p1": {
+      "label": "Truncated WCE (P=1)",
+      "rel_l2_mean": 0.046316687017679214,
+      "rel_l2_var": 0.1083211749792099,
+      "w1_T": 0.025956848688423635,
+      "train_time_s": 115.89753868499997,
+      "infer_time_ms": 2.3532120000027135
+    },
+    "fno_2d": {
+      "label": "FNO-2D (Supervised)",
+      "rel_l2_mean": 0.10439208149909973,
+      "rel_l2_var": 0.6756477355957031,
+      "w1_T": 0.061853865643963224,
+      "train_time_s": 27.970599679999964,
+      "infer_time_ms": 89.5786669999552
+    },
+    "vanilla_deeponet": {
+      "label": "Vanilla DeepONet",
+      "rel_l2_mean": 0.1989392340183258,
+      "rel_l2_var": 0.27935609221458435,
+      "w1_T": 0.08205044897738845,
+      "train_time_s": 11.83665867700006,
+      "infer_time_ms": 1.018689000034101
+    },
+    "sdeonet": {
+      "label": "SDEONet (Pathwise)",
+      "rel_l2_mean": 0.266238272190094,
+      "rel_l2_var": 0.7530182003974915,
+      "w1_T": 0.13921488925348968,
+      "train_time_s": 13.950469520999945,
+      "infer_time_ms": 0.8193810000420854
+    },
+    "gpc_deeponet": {
+      "label": "gPC-DeepONet",
+      "rel_l2_mean": 0.18891112506389618,
+      "rel_l2_var": 0.9271295666694641,
+      "w1_T": 0.0799273727312684,
+      "train_time_s": 10.164178645999982,
+      "infer_time_ms": 1.0388489999968442
+    },
+    "meanfield_pi": {
+      "label": "Mean-Field PI-DeepONet",
+      "rel_l2_mean": 0.11831951141357422,
+      "rel_l2_var": 0.564551830291748,
+      "w1_T": 0.11765375684108585,
+      "train_time_s": 37.657633461000046,
+      "infer_time_ms": 19.528584999989107
+    }
+  },
+  "burgers": {
+    "pi_wce_ours": {
+      "label": "PI-WCE-DeepONet (Ours)",
+      "rel_l2_mean": 0.015430916100740433,
+      "rel_l2_var": 0.20333701372146606,
+      "w1_T": 0.06571409974619746,
+      "train_time_s": 2906.3,
+      "infer_time_ms": 38.68480000528507,
+      "epochs_used": 8000,
+      "note": "v3 seed 42; physical-Parseval-residual-selected checkpoint (final epoch)"
+    },
+    "wce_no": {
+      "label": "WCE-NO (Supervised)",
+      "rel_l2_mean": 0.12471651285886765,
+      "rel_l2_var": 0.6695252060890198,
+      "w1_T": 0.12412765586469324,
+      "train_time_s": 18.466431296999872,
+      "infer_time_ms": 2.2656470000583795
+    },
+    "kl_pi_deeponet": {
+      "label": "KL-PI-DeepONet",
+      "rel_l2_mean": 0.3650015890598297,
+      "rel_l2_var": 0.931500256061554,
+      "w1_T": 0.32555517856404187,
+      "train_time_s": 49.58230600099978,
+      "infer_time_ms": 0.7528189998993184
+    },
+    "pi_wce_meanpool": {
+      "label": "PI-WCE (Mean-Pool)",
+      "rel_l2_mean": 0.11405527591705322,
+      "rel_l2_var": 0.6225376129150391,
+      "w1_T": 0.08560207941103727,
+      "train_time_s": 268.765850454,
+      "infer_time_ms": 2.168614999845886
+    },
+    "pi_wce_softic": {
+      "label": "PI-WCE (Soft-IC)",
+      "rel_l2_mean": 0.11872274428606033,
+      "rel_l2_var": 0.5641857385635376,
+      "w1_T": 0.0749826410189271,
+      "train_time_s": 261.305860444,
+      "infer_time_ms": 1.6743030000725412
+    },
+    "wce_p1": {
+      "label": "Truncated WCE (P=1)",
+      "rel_l2_mean": 0.10581564158201218,
+      "rel_l2_var": 0.40410110354423523,
+      "w1_T": 0.08248924815189093,
+      "train_time_s": 119.59064254299983,
+      "infer_time_ms": 2.8351139999358566
+    },
+    "fno_2d": {
+      "label": "FNO-2D (Supervised)",
+      "rel_l2_mean": 0.18139280378818512,
+      "rel_l2_var": 1.6879762411117554,
+      "w1_T": 0.16811437302315607,
+      "train_time_s": 22.88086619700016,
+      "infer_time_ms": 2.5696729999253876
+    },
+    "vanilla_deeponet": {
+      "label": "Vanilla DeepONet",
+      "rel_l2_mean": 0.24234870076179504,
+      "rel_l2_var": 0.9999984502792358,
+      "w1_T": 0.21904305330011994,
+      "train_time_s": 11.70739536300016,
+      "infer_time_ms": 0.9443399999327085
+    },
+    "sdeonet": {
+      "label": "SDEONet (Pathwise)",
+      "rel_l2_mean": 0.3008578419685364,
+      "rel_l2_var": 0.8395983576774597,
+      "w1_T": 0.2511898267483339,
+      "train_time_s": 14.091690569000093,
+      "infer_time_ms": 0.7543510000687093
+    },
+    "gpc_deeponet": {
+      "label": "gPC-DeepONet",
+      "rel_l2_mean": 0.2205379754304886,
+      "rel_l2_var": 0.61744624376297,
+      "w1_T": 0.1472605864526704,
+      "train_time_s": 10.39841922000005,
+      "infer_time_ms": 0.9900730001390912
+    },
+    "meanfield_pi": {
+      "label": "Mean-Field PI-DeepONet",
+      "rel_l2_mean": 0.1589956134557724,
+      "rel_l2_var": 0.8661584854125977,
+      "w1_T": 0.1588625319642015,
+      "train_time_s": 38.61007164300008,
+      "infer_time_ms": 1.2688249998973333
+    }
+  }
+}

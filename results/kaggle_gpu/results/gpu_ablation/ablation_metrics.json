@@ -1,0 +1,35 @@
+[
+  {
+    "rel_l2_modes_vs_exact": 0.039294470101594925,
+    "rel_l2_mean_vs_exact": 0.03852038457989693,
+    "rel_l2_var_vs_exact": 0.11884017288684845,
+    "rel_l2_cov_vs_exact": 0.0969407930970192,
+    "rel_l2_mean_vs_mc": 0.03926055133342743,
+    "rel_l2_var_vs_mc": 0.13796041905879974,
+    "wasserstein_1_final": 0.039069285207428035,
+    "variant": "Full PI-WCE-DeepONet",
+    "train_sec": 102.819099188
+  },
+  {
+    "rel_l2_modes_vs_exact": 0.03509818762540817,
+    "rel_l2_mean_vs_exact": 0.034530412405729294,
+    "rel_l2_var_vs_exact": 0.09600383788347244,
+    "rel_l2_cov_vs_exact": 0.0712936669588089,
+    "rel_l2_mean_vs_mc": 0.0352843701839447,
+    "rel_l2_var_vs_mc": 0.11199105530977249,
+    "wasserstein_1_final": 0.03650652849860489,
+    "variant": "No Curriculum",
+    "train_sec": 105.96823796699994
+  },
+  {
+    "rel_l2_modes_vs_exact": 0.21864712238311768,
+    "rel_l2_mean_vs_exact": 0.035735223442316055,
+    "rel_l2_var_vs_exact": 2.7780368328094482,
+    "rel_l2_cov_vs_exact": 2.8142223358154297,
+    "rel_l2_mean_vs_mc": 0.03619937226176262,
+    "rel_l2_var_vs_mc": 2.6935484409332275,
+    "wasserstein_1_final": 0.10678973901388236,
+    "variant": "Soft IC Only",
+    "train_sec": 101.10094844599996
+  }
+]

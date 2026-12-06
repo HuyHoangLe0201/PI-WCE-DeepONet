@@ -1,0 +1,54 @@
+seed: 42
+device: "cuda"
+
+problem:
+  name: "stochastic_allen_cahn_1d"
+  domain_x: [0.0, 1.0]
+  domain_t: [0.0, 1.0]
+  eps_range: [0.04, 0.12]
+  noise_amplitude_range: [0.05, 0.20]
+  noise_type: "multiplicative"
+
+wce:
+  num_spatial_modes_Kx: 3
+  num_temporal_modes_Kt: 5
+  chaos_order_P: 2
+  curriculum_epochs_per_order: 0
+
+model:
+  branch_sensors: 64
+  branch_hidden_dims: [256, 256, 256]
+  trunk_hidden_dims: [256, 256, 256]
+  chaos_embed_dims: [128, 128]
+  latent_dim_r: 256
+  activation: "tanh"
+  separable_trunk: true
+  use_modified_mlp: true
+  num_fourier_x: 6
+  num_fourier_t: 5
+  decoupled_mean_net: true
+  mean_latent_dim_r: 128
+  decoupled_order1_net: true
+  order1_latent_dim_r: 128
+  order_matched_t_lift: false
+
+training:
+  epochs: 6000
+  batch_size_functions: 32
+  collocation_x: 64
+  collocation_t: 32
+  early_t_points: 4
+  early_t_window: 0.1
+  val_every: 500
+  ema_decay: 0.999
+  learning_rate: 1.0e-3
+  lambda_ic: 10.0
+  parseval_loss: true
+  causal_eps: 1.0
+  order0_weight: 10.0
+  order1_weight: 2.0
+  order2_weight: 0.5
+
+evaluation:
+  mc_samples_reference: 3000
+  dt_reference: 0.001

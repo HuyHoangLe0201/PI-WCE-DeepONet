@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pi_wce_deeponet"
+version = "0.1.0"
+description = "Label-free Physics-Informed Wiener-Chaos DeepONet for white-noise and multiplicative SPDEs"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Le Huy Hoang"}]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "matplotlib>=3.7.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/HuyHoangLe0201/PI-WCE-DeepONet"
+Repository = "https://github.com/HuyHoangLe0201/PI-WCE-DeepONet"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pi_wce_deeponet*", "src*"]

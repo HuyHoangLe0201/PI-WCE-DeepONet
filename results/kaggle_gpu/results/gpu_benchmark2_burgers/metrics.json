@@ -1,0 +1,51 @@
+{
+  "device": "cuda",
+  "num_spacetime_modes_M": 9,
+  "num_wce_modes_J": 55,
+  "pi_train_sec": 109.80361487000005,
+  "wceno_total_sec": 16.97366238899997,
+  "comparison": [
+    {
+      "regime": "In-Distribution",
+      "params": {
+        "name": "In-Distribution",
+        "nu": 0.04,
+        "sigma": 0.15
+      },
+      "mc_sec": 0.5790485750000016,
+      "pi_wce_deeponet": {
+        "rel_l2_mean": 0.07966495305299759,
+        "rel_l2_var": 0.6195496916770935,
+        "wasserstein_1": 0.048971378723314654,
+        "speedup": 50.48966286930588
+      },
+      "wceno_baseline": {
+        "rel_l2_mean": 0.15662649273872375,
+        "rel_l2_var": 0.4729420840740204,
+        "wasserstein_1": 0.0444634188489678,
+        "speedup": 227.23025048739774
+      }
+    },
+    {
+      "regime": "OOD-HighNoise",
+      "params": {
+        "name": "OOD-HighNoise",
+        "nu": 0.03,
+        "sigma": 0.3
+      },
+      "mc_sec": 0.6237171420000323,
+      "pi_wce_deeponet": {
+        "rel_l2_mean": 0.19657790660858154,
+        "rel_l2_var": 0.8215939402580261,
+        "wasserstein_1": 0.17687760265699276,
+        "speedup": 224.83625903631014
+      },
+      "wceno_baseline": {
+        "rel_l2_mean": 0.0702906996011734,
+        "rel_l2_var": 0.9383834004402161,
+        "wasserstein_1": 0.2693597203928495,
+        "speedup": 235.3964046510089
+      }
+    }
+  ]
+}

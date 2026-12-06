@@ -1,0 +1,8 @@
+{
+  "benchmark": "1D Stochastic Burgers (M=15, J=136, Nx=64, dt=1e-3)",
+  "classical_wce_sec_per_query_cpu": 7.67892409999331,
+  "pi_wce_infer_sec_per_query_cpu": 0.004312870001012925,
+  "infer_speedup_vs_classical_wce_cpu": 1780.4673218042349,
+  "pi_wce_train_sec_tesla_t4": 931.0831604279999,
+  "breakeven_queries_gpu_train_vs_cpu_wce": 122
+}

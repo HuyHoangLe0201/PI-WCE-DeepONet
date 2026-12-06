@@ -1,0 +1,186 @@
+{
+  "advdiff_epochs": 1500,
+  "burgers_epochs": 1000,
+  "device": "cpu",
+  "mc_samples": 3000,
+  "advdiff": {
+    "pi_wce_ours": {
+      "label": "PI-WCE-DeepONet (Ours)",
+      "rel_l2_mean": 0.030001593753695488,
+      "rel_l2_var": 0.09940434247255325,
+      "w1_T": 0.020127109775319695,
+      "train_time_s": 0.0,
+      "infer_time_ms": 2.654000010807067
+    },
+    "wce_no": {
+      "label": "WCE-NO (Supervised)",
+      "rel_l2_mean": 0.27149498462677,
+      "rel_l2_var": 0.5821233987808228,
+      "w1_T": 0.14631798008689656,
+      "train_time_s": 22.28903800001717,
+      "infer_time_ms": 2.0340000046417117
+    },
+    "kl_pi_deeponet": {
+      "label": "KL-PI-DeepONet",
+      "rel_l2_mean": 0.16472119092941284,
+      "rel_l2_var": 0.43724721670150757,
+      "w1_T": 0.10015519042126834,
+      "train_time_s": 107.10713129999931,
+      "infer_time_ms": 692.6032000046689
+    },
+    "pi_wce_meanpool": {
+      "label": "PI-WCE (Mean-Pool)",
+      "rel_l2_mean": 0.051402345299720764,
+      "rel_l2_var": 0.23025555908679962,
+      "w1_T": 0.03284099588915706,
+      "train_time_s": 84.3167400000093,
+      "infer_time_ms": 3.221299994038418
+    },
+    "pi_wce_softic": {
+      "label": "PI-WCE (Soft-IC)",
+      "rel_l2_mean": 0.052410416305065155,
+      "rel_l2_var": 0.4440738260746002,
+      "w1_T": 0.03316351103782654,
+      "train_time_s": 73.57388589999755,
+      "infer_time_ms": 3.060699993511662
+    },
+    "wce_p1": {
+      "label": "Truncated WCE (P=1)",
+      "rel_l2_mean": 0.03424474596977234,
+      "rel_l2_var": 0.12469415366649628,
+      "w1_T": 0.028883574535138908,
+      "train_time_s": 76.2998840000073,
+      "infer_time_ms": 3.6085000028833747
+    },
+    "fno_2d": {
+      "label": "FNO-2D (Supervised)",
+      "rel_l2_mean": 0.39468520879745483,
+      "rel_l2_var": 0.5056537985801697,
+      "w1_T": 0.21979430393781513,
+      "train_time_s": 227.198903099983,
+      "infer_time_ms": 26.286200009053573
+    },
+    "vanilla_deeponet": {
+      "label": "Vanilla DeepONet",
+      "rel_l2_mean": 0.2440786361694336,
+      "rel_l2_var": 0.9999731183052063,
+      "w1_T": 0.163500382931903,
+      "train_time_s": 22.833277400000952,
+      "infer_time_ms": 2.8700000257231295
+    },
+    "sdeonet": {
+      "label": "SDEONet (Pathwise)",
+      "rel_l2_mean": 0.2853977382183075,
+      "rel_l2_var": 0.86336749792099,
+      "w1_T": 0.1575863809995353,
+      "train_time_s": 22.196368100005202,
+      "infer_time_ms": 6.641699990723282
+    },
+    "gpc_deeponet": {
+      "label": "gPC-DeepONet",
+      "rel_l2_mean": 0.23011642694473267,
+      "rel_l2_var": 0.8280942440032959,
+      "w1_T": 0.10839788232557476,
+      "train_time_s": 38.782525299990084,
+      "infer_time_ms": 3.753800003323704
+    },
+    "meanfield_pi": {
+      "label": "Mean-Field PI-DeepONet",
+      "rel_l2_mean": 0.1091102734208107,
+      "rel_l2_var": 0.45405828952789307,
+      "w1_T": 0.0679521584464237,
+      "train_time_s": 111.84461850000662,
+      "infer_time_ms": 7.4890999821946025
+    }
+  },
+  "burgers": {
+    "pi_wce_ours": {
+      "label": "PI-WCE-DeepONet (Ours)",
+      "rel_l2_mean": 0.1350822001695633,
+      "rel_l2_var": 0.47978222370147705,
+      "w1_T": 0.09161043016705664,
+      "train_time_s": 0.0,
+      "infer_time_ms": 5.508799978997558
+    },
+    "wce_no": {
+      "label": "WCE-NO (Supervised)",
+      "rel_l2_mean": 0.638870358467102,
+      "rel_l2_var": 6.3641557693481445,
+      "w1_T": 0.35608024474605915,
+      "train_time_s": 168.92859599998337,
+      "infer_time_ms": 5.603600002359599
+    },
+    "kl_pi_deeponet": {
+      "label": "KL-PI-DeepONet",
+      "rel_l2_mean": 0.5466578602790833,
+      "rel_l2_var": 0.9267670512199402,
+      "w1_T": 0.4520624042083509,
+      "train_time_s": 117.9871245000104,
+      "infer_time_ms": 630.9084999957122
+    },
+    "pi_wce_meanpool": {
+      "label": "PI-WCE (Mean-Pool)",
+      "rel_l2_mean": 0.24083322286605835,
+      "rel_l2_var": 0.8413475155830383,
+      "w1_T": 0.2111952853263356,
+      "train_time_s": 361.3003752999939,
+      "infer_time_ms": 6.973000010475516
+    },
+    "pi_wce_softic": {
+      "label": "PI-WCE (Soft-IC)",
+      "rel_l2_mean": 0.14080846309661865,
+      "rel_l2_var": 0.6487365961074829,
+      "w1_T": 0.07969079824071379,
+      "train_time_s": 357.61502099997597,
+      "infer_time_ms": 5.412200000137091
+    },
+    "wce_p1": {
+      "label": "Truncated WCE (P=1)",
+      "rel_l2_mean": 0.11092396080493927,
+      "rel_l2_var": 0.40092724561691284,
+      "w1_T": 0.09268095421604813,
+      "train_time_s": 69.32303829997545,
+      "infer_time_ms": 3.538600023603067
+    },
+    "fno_2d": {
+      "label": "FNO-2D (Supervised)",
+      "rel_l2_mean": 0.3619804382324219,
+      "rel_l2_var": 0.8209487795829773,
+      "w1_T": 0.21924598965607583,
+      "train_time_s": 140.84616049999022,
+      "infer_time_ms": 16.127499984577298
+    },
+    "vanilla_deeponet": {
+      "label": "Vanilla DeepONet",
+      "rel_l2_mean": 0.551731526851654,
+      "rel_l2_var": 0.57193922996521,
+      "w1_T": 0.22549195706285535,
+      "train_time_s": 12.223904500016943,
+      "infer_time_ms": 2.7500000142026693
+    },
+    "sdeonet": {
+      "label": "SDEONet (Pathwise)",
+      "rel_l2_mean": 0.6565197706222534,
+      "rel_l2_var": 0.9624789357185364,
+      "w1_T": 0.460318767731078,
+      "train_time_s": 14.305903700005729,
+      "infer_time_ms": 6.1750000168103725
+    },
+    "gpc_deeponet": {
+      "label": "gPC-DeepONet",
+      "rel_l2_mean": 0.5123898386955261,
+      "rel_l2_var": 0.5679388642311096,
+      "w1_T": 0.32344350883271544,
+      "train_time_s": 35.68675940000685,
+      "infer_time_ms": 3.4607000125106424
+    },
+    "meanfield_pi": {
+      "label": "Mean-Field PI-DeepONet",
+      "rel_l2_mean": 0.12533190846443176,
+      "rel_l2_var": 0.7914785742759705,
+      "w1_T": 0.1234335400722921,
+      "train_time_s": 72.52109540000674,
+      "infer_time_ms": 6.096199998864904
+    }
+  }
+}

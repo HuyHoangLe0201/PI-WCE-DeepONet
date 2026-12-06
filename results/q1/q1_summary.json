@@ -1,0 +1,113 @@
+{
+  "hardware": "Kaggle Tesla T4 GPU (CUDA)",
+  "seeds": [42, 43, 44],
+  "unit_tests": "8/8 passed in 6.81s",
+  "scaling": [
+    {"K": 4, "P": 2, "J_modes": 15, "separable_ms": 205.7, "separable_vram_mb": 36, "monolithic_ms": 53.7, "monolithic_vram_mb": 242, "speedup": 0.3},
+    {"K": 9, "P": 2, "J_modes": 55, "separable_ms": 32.4, "separable_vram_mb": 78, "monolithic_ms": 195.4, "monolithic_vram_mb": 990, "speedup": 6.0},
+    {"K": 15, "P": 2, "J_modes": 136, "separable_ms": 33.8, "separable_vram_mb": 164, "monolithic_ms": 488.3, "monolithic_vram_mb": 3233, "speedup": 14.4}
+  ],
+  "kl_baseline_burgers": [
+    {"regime": "In-Distribution", "rel_l2_mean": 0.1331, "rel_l2_var": 0.8763, "wasserstein_1": 0.0650},
+    {"regime": "OOD-HighNoise", "rel_l2_mean": 0.4410, "rel_l2_var": 0.9952, "wasserstein_1": 0.5817}
+  ],
+  "ablation_advdiff": [
+    {"variant": "Full PI-WCE-DeepONet", "rel_l2_mean": 0.0385, "rel_l2_var": 0.1188, "wasserstein_1": 0.0391},
+    {"variant": "No Curriculum", "rel_l2_mean": 0.0345, "rel_l2_var": 0.0960, "wasserstein_1": 0.0365},
+    {"variant": "Soft IC Only", "rel_l2_mean": 0.0357, "rel_l2_var": 2.7780, "wasserstein_1": 0.1068}
+  ],
+  "advdiff": [
+    {
+      "regime": "Test 0 (v=0.6, nu=0.05, sigma=0.20)",
+      "rel_l2_mean": {"mean": 0.0246, "std": 0.0094, "seeds": [0.0347, 0.0230, 0.0161]},
+      "rel_l2_var": {"mean": 0.0771, "std": 0.0247, "seeds": [0.1038, 0.0725, 0.0550]},
+      "wasserstein_1": {"mean": 0.0207, "std": 0.0047, "seeds": [0.0168, 0.0259, 0.0195]}
+    },
+    {
+      "regime": "Test 1 (v=0.9, nu=0.03, sigma=0.28)",
+      "rel_l2_mean": {"mean": 0.0617, "std": 0.0416, "seeds": [0.0365, 0.1097, 0.0389]},
+      "rel_l2_var": {"mean": 0.1751, "std": 0.1069, "seeds": [0.1209, 0.2983, 0.1062]},
+      "wasserstein_1": {"mean": 0.0627, "std": 0.0118, "seeds": [0.0590, 0.0759, 0.0533]}
+    }
+  ],
+  "burgers": [
+    {
+      "regime": "In-Distribution (nu=0.04, sigma=0.15)",
+      "pi_wce_deeponet": {
+        "rel_l2_mean": {"mean": 0.0780, "std": 0.0504, "seeds": [0.0316, 0.0708, 0.1317]},
+        "rel_l2_var": {"mean": 0.5136, "std": 0.1938, "seeds": [0.3214, 0.5105, 0.7089]},
+        "wasserstein_1": {"mean": 0.0789, "std": 0.0766, "seeds": [0.0173, 0.0546, 0.1647]}
+      },
+      "wceno_baseline": {
+        "rel_l2_mean": {"mean": 0.0682, "std": 0.0335, "seeds": [0.1051, 0.0396, 0.0599]},
+        "rel_l2_var": {"mean": 0.6853, "std": 0.2955, "seeds": [0.8646, 0.8469, 0.3443]},
+        "wasserstein_1": {"mean": 0.0650, "std": 0.0313, "seeds": [0.0365, 0.0984, 0.0600]}
+      }
+    },
+    {
+      "regime": "OOD-HighNoise (nu=0.03, sigma=0.30)",
+      "pi_wce_deeponet": {
+        "rel_l2_mean": {"mean": 0.0922, "std": 0.0538, "seeds": [0.1543, 0.0589, 0.0634]},
+        "rel_l2_var": {"mean": 0.5573, "std": 0.1057, "seeds": [0.6793, 0.5008, 0.4919]},
+        "wasserstein_1": {"mean": 0.0871, "std": 0.0573, "seeds": [0.1525, 0.0628, 0.0460]}
+      },
+      "wceno_baseline": {
+        "rel_l2_mean": {"mean": 0.1224, "std": 0.1105, "seeds": [0.0873, 0.0337, 0.2463]},
+        "rel_l2_var": {"mean": 1.0079, "std": 0.1763, "seeds": [1.0511, 0.8139, 1.1585]},
+        "wasserstein_1": {"mean": 0.1999, "std": 0.0366, "seeds": [0.2414, 0.1856, 0.1726]}
+      }
+    }
+  ],
+  "burgers_meanpool": [
+    {
+      "regime": "In-Distribution (nu=0.04, sigma=0.15)",
+      "pi_wce_deeponet": {
+        "rel_l2_mean": {"mean": 0.0928, "std": 0.0417, "seeds": [0.0523, 0.0905, 0.1357]},
+        "rel_l2_var": {"mean": 0.6571, "std": 0.1054, "seeds": [0.5464, 0.6687, 0.7563]},
+        "wasserstein_1": {"mean": 0.0948, "std": 0.0529, "seeds": [0.0361, 0.1095, 0.1388]}
+      }
+    },
+    {
+      "regime": "OOD-HighNoise (nu=0.03, sigma=0.30)",
+      "pi_wce_deeponet": {
+        "rel_l2_mean": {"mean": 0.1047, "std": 0.0426, "seeds": [0.1538, 0.0827, 0.0777]},
+        "rel_l2_var": {"mean": 0.7027, "std": 0.0721, "seeds": [0.7821, 0.6847, 0.6412]},
+        "wasserstein_1": {"mean": 0.1254, "std": 0.0538, "seeds": [0.1819, 0.1195, 0.0748]}
+      }
+    }
+  ],
+  "allen_cahn": [
+    {
+      "regime": "In-Distribution (eps=0.08, sigma=0.12)",
+      "parseval_orth": {
+        "rel_l2_mean": {"mean": 0.0866, "std": 0.0316, "seeds": [0.0557, 0.1188, 0.0854]},
+        "rel_l2_var": {"mean": 0.2413, "std": 0.0491, "seeds": [0.1895, 0.2871, 0.2474]},
+        "wasserstein_1": {"mean": 0.0805, "std": 0.0408, "seeds": [0.0372, 0.1182, 0.0861]}
+      },
+      "mean_pool": {
+        "rel_l2_mean": {"mean": 0.0367, "std": 0.0137, "seeds": [0.0322, 0.0520, 0.0258]},
+        "rel_l2_var": {"mean": 0.3788, "std": 0.0040, "seeds": [0.3811, 0.3812, 0.3742]},
+        "wasserstein_1": {"mean": 0.0249, "std": 0.0059, "seeds": [0.0216, 0.0317, 0.0215]}
+      }
+    },
+    {
+      "regime": "OOD-HighNoise (eps=0.06, sigma=0.28)",
+      "parseval_orth": {
+        "rel_l2_mean": {"mean": 0.0887, "std": 0.0701, "seeds": [0.0235, 0.0800, 0.1628]},
+        "rel_l2_var": {"mean": 0.2030, "std": 0.0605, "seeds": [0.1501, 0.1900, 0.2689]},
+        "wasserstein_1": {"mean": 0.0628, "std": 0.0553, "seeds": [0.0164, 0.0479, 0.1239]}
+      },
+      "mean_pool": {
+        "rel_l2_mean": {"mean": 0.0538, "std": 0.0501, "seeds": [0.0192, 0.0310, 0.1112]},
+        "rel_l2_var": {"mean": 0.3280, "std": 0.0452, "seeds": [0.3718, 0.2815, 0.3306]},
+        "wasserstein_1": {"mean": 0.0407, "std": 0.0218, "seeds": [0.0291, 0.0271, 0.0658]}
+      }
+    }
+  ],
+  "kt_convergence_allen_cahn": [
+    {"Kt": 2, "M": 6, "J_modes": 28, "variant": "Parseval + Orth", "rel_l2_mean": 0.0435, "rel_l2_var": 0.2628, "wasserstein_1": 0.0268, "train_sec": 146.7},
+    {"Kt": 3, "M": 9, "J_modes": 55, "variant": "Parseval + Orth", "rel_l2_mean": 0.0356, "rel_l2_var": 0.1930, "wasserstein_1": 0.0216, "train_sec": 237.4},
+    {"Kt": 5, "M": 15, "J_modes": 136, "variant": "Parseval + Orth", "rel_l2_mean": 0.1003, "rel_l2_var": 0.2025, "wasserstein_1": 0.0753, "train_sec": 875.1},
+    {"Kt": 5, "M": 15, "J_modes": 136, "variant": "Mean-Pool (No Orth)", "rel_l2_mean": 0.0306, "rel_l2_var": 0.3490, "wasserstein_1": 0.0187, "train_sec": 880.9}
+  ]
+}

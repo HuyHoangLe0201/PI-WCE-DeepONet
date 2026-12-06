@@ -1,0 +1,133 @@
+% Q1 Publication Tables (3-seed mean +/- std on Kaggle Tesla T4 GPU)
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{\textbf{Multi-seed benchmark comparison across three 1D SPDE families.} Relative $L^2$ errors of expectation $\mathbb{E}[u]$ and variance $\mathrm{Var}[u]$, plus spatially averaged terminal Wasserstein-1 distance $W_1(T)$, over three random seeds ($42, 43, 44$; mean $\pm$ std on Tesla T4 GPU across all methods, including Pathwise KL-PI-DeepONet). Results use PI-WCE-DeepONet v3 on Advection--Diffusion (validation-selected final epoch), Burgers (comparing physical-residual selection against $\sigma$-normalized validation selection), and Allen--Cahn (physical-residual selection; v2 final epoch shown for reference). PI-WCE-DeepONet uses zero simulated SPDE trajectories; WCE-NO uses $8{,}000$ Monte Carlo paths ($16$ parameter instances $\times 500$ paths) across all three benchmarks. Best and second-best values per column within each regime block are shown in \textbf{bold} and \underline{underlined}, respectively.}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Benchmark & Method / Regime & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
+\midrule
+Adv-Diff (Test 0) & PI-WCE-DeepONet v3 (0 MC) & $\mathbf{0.0054 \pm 0.0021}$ & $\mathbf{0.0405 \pm 0.0010}$ & $\mathbf{0.0064 \pm 0.0005}$ \\
+Adv-Diff (Test 0) & PI-WCE-DeepONet v1 (0 MC) & \underline{$0.0246 \pm 0.0094$} & \underline{$0.0771 \pm 0.0247$} & \underline{$0.0207 \pm 0.0047$} \\
+Adv-Diff (Test 0) & WCE-NO ($8{,}000$ MC) & $0.0749 \pm 0.0232$ & $0.2171 \pm 0.0547$ & $0.0607 \pm 0.0231$ \\
+Adv-Diff (Test 0) & Pathwise KL-PI-DeepONet (0 MC) & $0.1210 \pm 0.0213$ & $0.3499 \pm 0.1382$ & $0.0473 \pm 0.0239$ \\
+\midrule
+Adv-Diff (Test 1) & PI-WCE-DeepONet v3 (0 MC) & $\mathbf{0.0220 \pm 0.0029}$ & $\mathbf{0.0584 \pm 0.0071}$ & $\mathbf{0.0161 \pm 0.0050}$ \\
+Adv-Diff (Test 1) & PI-WCE-DeepONet v1 (0 MC) & \underline{$0.0617 \pm 0.0416$} & \underline{$0.1751 \pm 0.1069$} & \underline{$0.0627 \pm 0.0118$} \\
+Adv-Diff (Test 1) & WCE-NO ($8{,}000$ MC) & $0.1819 \pm 0.0639$ & $0.3560 \pm 0.1553$ & $0.1279 \pm 0.0289$ \\
+Adv-Diff (Test 1) & Pathwise KL-PI-DeepONet (0 MC) & $0.2189 \pm 0.0186$ & $0.4940 \pm 0.0805$ & $0.1193 \pm 0.0160$ \\
+\midrule
+Burgers (In-Dist) & PI-WCE-DeepONet v3 (physical-residual ckpt selection, 0 MC) & $\mathbf{0.0056 \pm 0.0008}$ & $\mathbf{0.2032 \pm 0.0081}$ & $\mathbf{0.0072 \pm 0.0003}$ \\
+Burgers (In-Dist) & PI-WCE-DeepONet v3 ($\sigma$-normalized val selection, 0 MC) & \underline{$0.0150 \pm 0.0011$} & \underline{$0.2398 \pm 0.0057$} & \underline{$0.0119 \pm 0.0015$} \\
+Burgers (In-Dist) & PI-WCE-DeepONet v2 (two-tier, fixed $t$-grid, 0 MC) & $0.0502 \pm 0.0058$ & $0.3830 \pm 0.0071$ & $0.0451 \pm 0.0061$ \\
+Burgers (In-Dist) & PI-WCE-DeepONet v1 (Shared Parseval, 0 MC) & $0.0780 \pm 0.0504$ & $0.5136 \pm 0.1938$ & $0.0789 \pm 0.0766$ \\
+Burgers (In-Dist) & PI-WCE-DeepONet (Mean-Pool, 0 MC) & $0.0928 \pm 0.0417$ & $0.6571 \pm 0.1054$ & $0.0948 \pm 0.0529$ \\
+Burgers (In-Dist) & WCE-NO ($8{,}000$ MC) & $0.0682 \pm 0.0335$ & $0.6853 \pm 0.2955$ & $0.0650 \pm 0.0313$ \\
+Burgers (In-Dist) & Pathwise KL-PI-DeepONet (0 MC) & $0.1433 \pm 0.0173$ & $0.8523 \pm 0.0066$ & $0.1503 \pm 0.0290$ \\
+\midrule
+Burgers (OOD $\sigma=0.30$) & PI-WCE-DeepONet v3 (physical-residual ckpt selection, 0 MC) & \underline{$0.0172 \pm 0.0033$} & $\mathbf{0.2307 \pm 0.0072}$ & \underline{$0.0237 \pm 0.0028$} \\
+Burgers (OOD $\sigma=0.30$) & PI-WCE-DeepONet v3 ($\sigma$-normalized val selection, 0 MC) & $\mathbf{0.0171 \pm 0.0027}$ & \underline{$0.2748 \pm 0.0012$} & $\mathbf{0.0199 \pm 0.0010}$ \\
+Burgers (OOD $\sigma=0.30$) & PI-WCE-DeepONet v2 (two-tier, fixed $t$-grid, 0 MC) & $0.0496 \pm 0.0071$ & $0.3628 \pm 0.0086$ & $0.0461 \pm 0.0045$ \\
+Burgers (OOD $\sigma=0.30$) & PI-WCE-DeepONet v1 (Shared Parseval, 0 MC) & $0.0922 \pm 0.0538$ & $0.5573 \pm 0.1057$ & $0.0871 \pm 0.0573$ \\
+Burgers (OOD $\sigma=0.30$) & PI-WCE-DeepONet (Mean-Pool, 0 MC) & $0.1047 \pm 0.0426$ & $0.7027 \pm 0.0721$ & $0.1254 \pm 0.0538$ \\
+Burgers (OOD $\sigma=0.30$) & WCE-NO ($8{,}000$ MC) & $0.1224 \pm 0.1105$ & $1.0079 \pm 0.1763$ & $0.1999 \pm 0.0366$ \\
+Burgers (OOD $\sigma=0.30$) & Pathwise KL-PI-DeepONet (0 MC) & $0.3343 \pm 0.0195$ & $0.9673 \pm 0.0036$ & $0.4187 \pm 0.0261$ \\
+\midrule
+Allen--Cahn (In-Dist) & PI-WCE-DeepONet v3 (physical-residual ckpt selection, 0 MC) & $\mathbf{0.0037 \pm 0.0003}$ & $\mathbf{0.1043 \pm 0.0005}$ & $\mathbf{0.0052 \pm 0.0010}$ \\
+Allen--Cahn (In-Dist) & PI-WCE-DeepONet v2 (Decoupled + Causal, 0 MC) & \underline{$0.0095 \pm 0.0026$} & \underline{$0.1274 \pm 0.0012$} & \underline{$0.0111 \pm 0.0032$} \\
+Allen--Cahn (In-Dist) & PI-WCE-DeepONet v1 (Shared Parseval, 0 MC) & $0.0866 \pm 0.0316$ & $0.2413 \pm 0.0491$ & $0.0805 \pm 0.0408$ \\
+Allen--Cahn (In-Dist) & PI-WCE-DeepONet (Mean-Pool, 0 MC) & $0.0367 \pm 0.0137$ & $0.3788 \pm 0.0040$ & $0.0249 \pm 0.0059$ \\
+Allen--Cahn (In-Dist) & WCE-NO ($8{,}000$ MC) & $0.1070 \pm 0.0064$ & $0.1591 \pm 0.0189$ & $0.0853 \pm 0.0217$ \\
+Allen--Cahn (In-Dist) & Pathwise KL-PI-DeepONet (0 MC) & $0.0720 \pm 0.0010$ & $0.7010 \pm 0.0090$ & $0.0469 \pm 0.0075$ \\
+\midrule
+Allen--Cahn (OOD $\sigma=0.28$) & PI-WCE-DeepONet v3 (physical-residual ckpt selection, 0 MC) & $\mathbf{0.0086 \pm 0.0019}$ & $\mathbf{0.0894 \pm 0.0016}$ & $\mathbf{0.0122 \pm 0.0018}$ \\
+Allen--Cahn (OOD $\sigma=0.28$) & PI-WCE-DeepONet v2 (Decoupled + Causal, 0 MC) & \underline{$0.0203 \pm 0.0022$} & \underline{$0.1034 \pm 0.0003$} & \underline{$0.0226 \pm 0.0038$} \\
+Allen--Cahn (OOD $\sigma=0.28$) & PI-WCE-DeepONet v1 (Shared Parseval, 0 MC) & $0.0887 \pm 0.0701$ & $0.2030 \pm 0.0605$ & $0.0628 \pm 0.0553$ \\
+Allen--Cahn (OOD $\sigma=0.28$) & PI-WCE-DeepONet (Mean-Pool, 0 MC) & $0.0538 \pm 0.0501$ & $0.3280 \pm 0.0452$ & $0.0407 \pm 0.0218$ \\
+Allen--Cahn (OOD $\sigma=0.28$) & WCE-NO ($8{,}000$ MC) & $0.1102 \pm 0.0326$ & $0.2872 \pm 0.1327$ & $0.1021 \pm 0.0464$ \\
+Allen--Cahn (OOD $\sigma=0.28$) & Pathwise KL-PI-DeepONet (0 MC) & $0.1133 \pm 0.0020$ & $0.9390 \pm 0.0023$ & $0.1461 \pm 0.0046$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{\textbf{Finite-$K_t$ temporal basis convergence and modal loss aggregation study on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_x = 3, P = 2$, shared trunk rank $r = 128$), alongside the intrinsic classical WCE variance truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$. Notice that at $K_t = 3$ ($J = 55 < r$), label-free PI-WCE-DeepONet approaches within $1.1\%$ of the exact classical WCE solver floor ($19.30\%$ vs.\ $18.22\%$) while achieving $3.56\%$ mean error in $237\,\mathrm{s}$; at $K_t = 5$ ($J = 136 > r$), Parseval summation cuts variance error from $34.9\%$ to $20.3\%$.}
+\label{tab:kt_convergence}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+$(K_x, K_t, P)$ & $(M, J)$ & Aggregation \& Head & Classical $\mathcal{E}_{\mathrm{trunc}} \downarrow$ & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
+\midrule
+$(3, 2, 2)$ & $(6, 28)$ & Parseval + Orth-Embed & $0.2846$ & $0.0435$ & $0.2628$ & $0.0268$ \\
+$(3, 3, 2)$ & $(9, 55)$ & Parseval + Orth-Embed & $0.1822$ & $0.0356$ & $\mathbf{0.1930}$ & $0.0216$ \\
+$(3, 5, 2)$ & $(15, 136)$ & Parseval + Orth-Embed & $0.1038$ & $0.1003$ & $0.2025$ & $0.0753$ \\
+$(3, 5, 2)$ & $(15, 136)$ & Mean-Pool (MLP Head) & $0.1038$ & $\mathbf{0.0306}$ & $0.3490$ & $\mathbf{0.0187}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Wall-clock training latency (ms/iteration) and peak allocated Tesla T4 GPU memory (MB) comparing our separable forward-mode \texttt{jvp} + \texttt{einsum} formulation against a monolithic reverse-mode AD trunk ($B=16$, $N_x \times N_t = 48 \times 24$). Notice that separable AD decouples differentiation cost from $J$, yielding a $14.4\times$ speedup and $19.7\times$ lower VRAM at $J=136$.}
+\label{tab:scaling}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{cccccc}
+\toprule
+$(M, P)$ & $J$ Modes & Sep.\ Time (ms) $\downarrow$ & Mono.\ Time (ms) $\downarrow$ & Sep.\ VRAM (MB) $\downarrow$ & Mono.\ VRAM (MB) $\downarrow$ \\
+\midrule
+$(4, 2)$ & 15 & $205.7^*$ & $53.7$ & $\mathbf{36}$ & $242$ \\
+$(9, 2)$ & 55 & $\mathbf{32.4}$ & $195.4$ & $\mathbf{78}$ & $990$ \\
+$(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3233$ \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^*$Includes one-time first-call PyTorch \texttt{jvp} graph compilation overhead.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{\textbf{Architectural ablation on 1D stochastic advection-diffusion.} Evaluation after $2{,}500$ epochs on Tesla T4 GPU (seed $42$) comparing our lifted $\sigma^{|\bm{\alpha}|}$-scaled ansatz (with and without curriculum staging) against standard soft initial-condition penalties. Removing spectral IC lifting and asymptotic scaling triggers a $28.9\times$ variance blow-up ($277.8\%$ error).}
+\label{tab:ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model Variant & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Cov}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
+\midrule
+Full PI-WCE-DeepONet (Hard IC + Curriculum) & $0.0385$ & $0.1188$ & $0.0969$ & $0.0391$ \\
+No Curriculum (Hard IC, simultaneous modes) & $\mathbf{0.0345}$ & $\mathbf{0.0960}$ & $\mathbf{0.0713}$ & $\mathbf{0.0365}$ \\
+Soft IC Only (No spectral IC lifting / scaling) & $0.0357$ & $2.7780$ & $2.8142$ & $0.1068$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{\textbf{Spatial noise-basis convergence ($K_x$) and latent rank sensitivity ($r$) on 1D stochastic Burgers (v2 configuration).} Evaluated after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_t = 5, P = 2$, decoupled mode-$\bm{0}$ rank $r_0 = 128$). Increasing $K_x$ refines spatial noise resolution (at $K_x=5$, $J=351 > r=256$ uses $B=8$ for VRAM), while raising latent rank $r$ across $J=136$ monotonically reduces variance error with only $+3.5\%$ wall-time overhead.}
+\label{tab:kx_rank_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Study & Config & $(M, J)$ & Time (s) $\downarrow$ & In-Dist ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ & OOD ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ \\
+\midrule
+Spatial Basis & $K_x = 1$ ($r=256$) & $(5, 21)$ & $269.8$ & $0.0663 / 0.4084 / 0.0540$ & $0.0784 / 0.4396 / 0.0701$ \\
+Spatial Basis & $K_x = 3$ ($r=256$) & $(15, 136)$ & $679.3$ & $0.0600 / \mathbf{0.4034} / 0.0450$ & $\mathbf{0.0603} / \mathbf{0.3897} / \mathbf{0.0479}$ \\
+Spatial Basis & $K_x = 5$ ($r=256, B=8$) & $(25, 351)$ & $733.5$ & $\mathbf{0.0565} / 0.4816 / \mathbf{0.0349}$ & $0.0659 / 0.4962 / 0.0520$ \\
+\midrule
+Latent Rank & $r = 64$ ($K_x = 3$) & $(15, 136)$ & $658.3$ & $\mathbf{0.0504} / 0.4962 / \mathbf{0.0455}$ & $\mathbf{0.0570} / 0.4963 / 0.0519$ \\
+Latent Rank & $r = 128$ ($K_x = 3$) & $(15, 136)$ & $667.5$ & $0.0588 / 0.4657 / 0.0508$ & $0.0696 / 0.4566 / 0.0525$ \\
+Latent Rank & $r = 256$ ($r > J$) & $(15, 136)$ & $681.4$ & $0.0620 / \mathbf{0.4079} / 0.0489$ & $0.0639 / \mathbf{0.3916} / \mathbf{0.0511}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,0 +1,51 @@
+{
+  "device": "cpu",
+  "num_spacetime_modes_M": 9,
+  "num_wce_modes_J": 55,
+  "pi_train_sec": 101.73803579999367,
+  "wceno_total_sec": 25.675040500005707,
+  "comparison": [
+    {
+      "regime": "In-Distribution",
+      "params": {
+        "name": "In-Distribution",
+        "nu": 0.04,
+        "sigma": 0.15
+      },
+      "mc_sec": 2.6322738000017125,
+      "pi_wce_deeponet": {
+        "rel_l2_mean": 0.27058133482933044,
+        "rel_l2_var": 0.8730735778808594,
+        "wasserstein_1": 0.24055652764610325,
+        "speedup": 823.7955122135714
+      },
+      "wceno_baseline": {
+        "rel_l2_mean": 0.08491359651088715,
+        "rel_l2_var": 0.5314726233482361,
+        "wasserstein_1": 0.09902210024787216,
+        "speedup": 1221.5294479739823
+      }
+    },
+    {
+      "regime": "OOD-HighNoise",
+      "params": {
+        "name": "OOD-HighNoise",
+        "nu": 0.03,
+        "sigma": 0.3
+      },
+      "mc_sec": 2.844220499973744,
+      "pi_wce_deeponet": {
+        "rel_l2_mean": 0.3135121762752533,
+        "rel_l2_var": 0.7904917001724243,
+        "wasserstein_1": 0.18288125260266827,
+        "speedup": 1250.7565970762168
+      },
+      "wceno_baseline": {
+        "rel_l2_mean": 0.40126562118530273,
+        "rel_l2_var": 1.2463393211364746,
+        "wasserstein_1": 0.19648195699769477,
+        "speedup": 846.3682471936022
+      }
+    }
+  ]
+}

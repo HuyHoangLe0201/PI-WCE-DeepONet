@@ -1,0 +1,9 @@
+{
+  "benchmark": "1D Stochastic Burgers (M=15, J=136, Nx=64, dt=1e-3)",
+  "classical_wce_sec_per_query_cpu": 7.67892409999331,
+  "pi_wce_v3_infer_sec_per_query_cpu": 0.03477228499905323,
+  "infer_speedup_vs_classical_wce_cpu": 220.83461297416576,
+  "pi_wce_v3_train_sec_tesla_t4": 2906.3,
+  "breakeven_queries": 381,
+  "note": "Classical WCE CPU timing carried over from classical_wce_breakeven.json; PI-WCE v3 (seed 42, 8000 epochs on Tesla T4, 2906.3 s) timed over 20 CPU passes after 5 warm-ups."
+}

@@ -1,0 +1,30 @@
+{
+  "device": "cuda",
+  "train_sec": 114.59128271999998,
+  "eval_results": [
+    {
+      "regime": "In-Distribution",
+      "params": {
+        "name": "In-Distribution",
+        "eps": 0.08,
+        "sigma": 0.12
+      },
+      "rel_l2_mean": 0.07058048248291016,
+      "rel_l2_var": 0.48921507596969604,
+      "wasserstein_1": 0.05391195360190856,
+      "speedup": 33.349846879810336
+    },
+    {
+      "regime": "OOD-HighNoise",
+      "params": {
+        "name": "OOD-HighNoise",
+        "eps": 0.06,
+        "sigma": 0.28
+      },
+      "rel_l2_mean": 0.09323692321777344,
+      "rel_l2_var": 0.5651234984397888,
+      "wasserstein_1": 0.06028659561124732,
+      "speedup": 142.86102889190124
+    }
+  ]
+}
