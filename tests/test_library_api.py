@@ -140,3 +140,36 @@ def test_predict_moments_shapes_and_hard_ic() -> None:
     assert uq["samples"].shape == (b, 64, n_x)
     assert torch.all(uq["var"] >= 0.0)
     assert torch.allclose(uq["var"][:, :, 0], torch.zeros_like(uq["var"][:, :, 0]), atol=1e-7)
+
+
+def test_v3_yaml_configs_match_table8_hyperparams() -> None:
+    from experiments.run_kaggle_v3_suite import build_v3_model
+    from src.utils import load_config
+
+    expected = [
+        ("configs/advdiff_v3.yaml", 3, 15, (5.0, 2.0, 0.5), (64, 64, 128), 5000),
+        ("configs/burgers_v3.yaml", 2, 136, (10.0, 2.0, 0.5), (128, 128, 256), 8000),
+        ("configs/allen_cahn_v3.yaml", 2, 136, (10.0, 2.0, 0.5), (128, 128, 256), 6000),
+    ]
+    device = torch.device("cpu")
+    for cfg_path, p_dim, num_modes, weights, ranks, epochs in expected:
+        cfg = load_config(cfg_path)
+        t_cfg = cfg["training"]
+        assert float(t_cfg["ema_decay"]) == 0.999
+        assert int(t_cfg["early_t_points"]) == 4
+        assert int(t_cfg["epochs"]) == epochs
+        assert (
+            float(t_cfg["order0_weight"]),
+            float(t_cfg["order1_weight"]),
+            float(t_cfg["order2_weight"]),
+        ) == weights
+
+        m_cfg = cfg["model"]
+        assert int(m_cfg["mean_latent_dim_r"]) == ranks[0]
+        assert int(m_cfg["order1_latent_dim_r"]) == ranks[1]
+        assert int(m_cfg["latent_dim_r"]) == ranks[2]
+
+        model = build_v3_model(cfg, p_dim, num_modes + 2, num_modes, device)
+        assert model.mean_branch_net.out_layer.out_features == ranks[0]
+        assert model.order1_branch_net.out_layer.out_features == ranks[1]
+        assert model.latent_dim_r == ranks[2]

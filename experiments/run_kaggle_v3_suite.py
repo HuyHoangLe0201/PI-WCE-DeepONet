@@ -705,6 +705,9 @@ def train_and_eval_advdiff_v3(
 
     gen_eval = torch.Generator(device="cpu").manual_seed(2026)
     u0_test = sample_periodic_initial_conditions(1, x_sensors.cpu(), generator=gen_eval).to(device)
+    eval_cfg = cfg.get("evaluation", {})
+    n_mc_ref = int(eval_cfg.get("mc_samples_reference", 3000))
+    dt_ref = float(eval_cfg.get("dt_reference", 0.001))
     regime_specs = []
     for name, v_v, nu_v, sig_v in [("Test0", 0.6, 0.05, 0.20), ("Test1", 0.9, 0.03, 0.28)]:
         th_t = _normalize_advdiff_theta(
@@ -715,12 +718,15 @@ def train_and_eval_advdiff_v3(
         )
         sig_t = torch.tensor([sig_v], device=device)
         mc = solve_mc_advection_diffusion(
-            u0_test.squeeze(0), t_eval, v=v_v, nu=nu_v, sigma=sig_v, num_samples=3000, dt=0.001, seed=999
+            u0_test.squeeze(0), t_eval, v=v_v, nu=nu_v, sigma=sig_v, num_samples=n_mc_ref, dt=dt_ref, seed=999
         )
         regime_specs.append((name, th_t, sig_t, mc))
     t0_th_chk, t0_sig_chk, mc_t0_chk = regime_specs[0][1], regime_specs[0][2], regime_specs[0][3]
 
-    model = build_v3_model(cfg, 3, chaos_feats.shape[-1], index_set.num_indices, device, advdiff_override=True)
+    use_legacy_override = not bool(cfg["model"].get("decoupled_order1_net", False))
+    model = build_v3_model(
+        cfg, 3, chaos_feats.shape[-1], index_set.num_indices, device, advdiff_override=use_legacy_override
+    )
     opt = torch.optim.Adam(model.parameters(), lr=t_cfg["learning_rate"])
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=t_cfg["learning_rate"] * 0.02)
     gen = torch.Generator(device=device).manual_seed(seed)
@@ -766,11 +772,11 @@ def train_and_eval_advdiff_v3(
         losses = compute_advection_diffusion_wce_loss(
             pred, u0_c, v, nu, sig, t_col, index_set, index_set.p,
             lambda_ic=t_cfg["lambda_ic"],
-            parseval_loss=True,
-            causal_eps=1.0,
-            order0_weight=5.0,
-            order1_weight=2.0,
-            order2_weight=0.5,
+            parseval_loss=bool(t_cfg.get("parseval_loss", True)),
+            causal_eps=float(t_cfg.get("causal_eps", 1.0)),
+            order0_weight=float(t_cfg.get("order0_weight", 5.0)),
+            order1_weight=float(t_cfg.get("order1_weight", 2.0)),
+            order2_weight=float(t_cfg.get("order2_weight", 0.5)),
         )
         losses["total"].backward()
         model.clip_grad_norm_by_hierarchy(1.0)
@@ -1224,7 +1230,7 @@ def main() -> None:
 
     device = resolve_device(args.device)
     cfg_bur = load_config("configs/burgers_v3.yaml")
-    cfg_adv = load_config("configs/default.yaml")
+    cfg_adv = load_config("configs/advdiff_v3.yaml")
     cfg_ac = load_config("configs/allen_cahn_v3.yaml")
 
     for s in args.burgers_seeds:
