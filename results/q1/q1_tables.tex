@@ -2,18 +2,22 @@
 
 \begin{table}[pos=!t]
 \centering
-\caption{\textbf{Multi-seed benchmark comparison across three 1D SPDE families.} Relative $L^2$ mean and variance errors and terminal Wasserstein-1 distance $W_1(T)$ over three seeds ($42, 43, 44$; mean $\pm$ std on Tesla T4 GPU). PI-WCE-DeepONet uses zero MC trajectories; WCE-NO uses $8{,}000$ MC trajectories. Best and second-best values per regime are \textbf{bold} and \underline{underlined}.}
+\caption{\textbf{Multi-seed benchmark comparison across three 1D SPDE families.} Relative $L^2$ mean and variance errors and terminal Wasserstein-1 distance $W_1(T)$ over three seeds ($42, 43, 44$; mean $\pm$ std against Tesla T4 $3{,}000$-path MC, plus deterministic Exact-WCE audit rows on Benchmark~1). Best and second-best values per regime are \textbf{bold} and \underline{underlined}.}
 \label{tab:main_results}
 {\scriptsize\setlength{\tabcolsep}{3.8pt}%
 \begin{tabular}{llccc}
 \toprule
 Benchmark & Method / Regime & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
 \midrule
+Adv.--Diff.\ (Test 0) & Exact WCE Floor (Eq.~\eqref{eq:exact_modal_sol}, vs.\ $3{,}000$-MC) & $0.0029$ & $0.0523$ & $0.0041$ \\
+Adv.--Diff.\ (Test 0) & PI-WCE-DeepONet v3 (vs.\ Exact WCE, 0 MC) & $0.0053 \pm 0.0021$ & $0.0072 \pm 0.0020$ & --- \\
 Adv.--Diff.\ (Test 0) & PI-WCE-DeepONet v3 (0 MC) & $\mathbf{0.0054 \pm 0.0021}$ & $\mathbf{0.0405 \pm 0.0010}$ & $\mathbf{0.0064 \pm 0.0005}$ \\
 Adv.--Diff.\ (Test 0) & PI-WCE-DeepONet v1 (0 MC) & \underline{$0.0246 \pm 0.0094$} & \underline{$0.0771 \pm 0.0247$} & \underline{$0.0207 \pm 0.0047$} \\
 Adv.--Diff.\ (Test 0) & WCE-NO ($8{,}000$ MC) & $0.0749 \pm 0.0232$ & $0.2171 \pm 0.0547$ & $0.0607 \pm 0.0231$ \\
 Adv.--Diff.\ (Test 0) & Pathwise KL-PI-DeepONet (0 MC) & $0.1210 \pm 0.0213$ & $0.3499 \pm 0.1382$ & $0.0473 \pm 0.0239$ \\
 \midrule
+Adv.--Diff.\ (Test 1) & Exact WCE Floor (Eq.~\eqref{eq:exact_modal_sol}, vs.\ $3{,}000$-MC) & $0.0041$ & $0.0523$ & $0.0072$ \\
+Adv.--Diff.\ (Test 1) & PI-WCE-DeepONet v3 (vs.\ Exact WCE, 0 MC) & $0.0220 \pm 0.0029$ & $0.0363 \pm 0.0078$ & --- \\
 Adv.--Diff.\ (Test 1) & PI-WCE-DeepONet v3 (0 MC) & $\mathbf{0.0220 \pm 0.0029}$ & $\mathbf{0.0584 \pm 0.0071}$ & $\mathbf{0.0161 \pm 0.0050}$ \\
 Adv.--Diff.\ (Test 1) & PI-WCE-DeepONet v1 (0 MC) & \underline{$0.0617 \pm 0.0416$} & \underline{$0.1751 \pm 0.1069$} & \underline{$0.0627 \pm 0.0118$} \\
 Adv.--Diff.\ (Test 1) & WCE-NO ($8{,}000$ MC) & $0.1819 \pm 0.0639$ & $0.3560 \pm 0.1553$ & $0.1279 \pm 0.0289$ \\
@@ -62,9 +66,9 @@ Allen--Cahn (OOD $\sigma=0.28$) & Pathwise KL-PI-DeepONet (0 MC) & $0.1133 \pm 0
 \toprule
 $(K_x, K_t, P)$ & $(M, J)$ & Aggregation \& Head & Classical $\mathcal{E}_{\mathrm{trunc}}$ & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ \\
 \midrule
-$(3, 2, 2)$ & $(6, 28)$ & Parseval + Orth-Embed & $0.2846$ & $0.0435$ & $0.2628$ & $0.0268$ \\
-$(3, 3, 2)$ & $(9, 55)$ & Parseval + Orth-Embed & $0.1822$ & $0.0356$ & $\mathbf{0.1930}$ & $0.0216$ \\
-$(3, 5, 2)$ & $(15, 136)$ & Parseval + Orth-Embed & $0.1038$ & $0.1003$ & $0.2025$ & $0.0753$ \\
+$(3, 2, 2)$ & $(6, 28)$ & Parseval + Orth-Init & $0.2846$ & $0.0435$ & $0.2628$ & $0.0268$ \\
+$(3, 3, 2)$ & $(9, 55)$ & Parseval + Orth-Init & $0.1822$ & $0.0356$ & $\mathbf{0.1930}$ & $0.0216$ \\
+$(3, 5, 2)$ & $(15, 136)$ & Parseval + Orth-Init & $0.1038$ & $0.1003$ & $0.2025$ & $0.0753$ \\
 $(3, 5, 2)$ & $(15, 136)$ & Mean-Pool (MLP Head) & $0.1038$ & $\mathbf{0.0306}$ & $0.3490$ & $\mathbf{0.0187}$ \\
 \bottomrule
 \end{tabular}%

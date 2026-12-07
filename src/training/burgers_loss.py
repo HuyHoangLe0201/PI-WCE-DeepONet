@@ -34,12 +34,13 @@ def compute_burgers_wce_loss(
     order0_weight: float = 1.0,
     order1_weight: float = 1.0,
     return_residual: bool = False,
+    use_triangular_stopgrad: bool | None = None,
 ) -> Dict[str, torch.Tensor]:
     """Compute label-free physics-informed loss for 1D Stochastic Burgers SPDE.
 
-    When parseval_loss=True, applies triangular stop-gradient on lower-order couplings
-    into higher modes and sums squared residuals across modes (exact Parseval L2 norm),
-    preventing 1/N_p combinatorial gradient dilution without perturbing the mean mode.
+    When use_triangular_stopgrad (defaults to parseval_loss) is True, applies triangular
+    stop-gradient on lower-order couplings into higher modes without perturbing mean-mode
+    closure gradients.
     """
     u = pred["u"]
     u_t = pred["u_t"]
@@ -48,9 +49,10 @@ def compute_burgers_wce_loss(
 
     device = u.device
     j_act = u.shape[1]
+    use_sg = parseval_loss if use_triangular_stopgrad is None else use_triangular_stopgrad
 
     # 1. Nonlinear convection: (u * u_x)_gamma = sum_{a,b} C_{a,b,gamma} u_a * u_{x,b}
-    if parseval_loss and j_act > 1:
+    if use_sg and j_act > 1:
         # Mode 0 by Parseval orthogonality: E[u * u_x] = u_0 * u_{x,0} + sum_{m>=1} u_m * u_{x,m}
         conv_0 = u[:, :1] * u_x[:, :1] + (
             u[:, 1:].detach() * u_x[:, 1:].detach()
@@ -82,7 +84,7 @@ def compute_burgers_wce_loss(
                 mode = index_set.coupling_mode[mask].to(device)
                 weight = index_set.coupling_weight[mask].to(device)
 
-                u_src = u[:, src, :, :].detach() if parseval_loss else u[:, src, :, :]
+                u_src = u[:, src, :, :].detach() if use_sg else u[:, src, :, :]
                 psi_sel = psi[mode].unsqueeze(0)  # (1, N_c, N_x, N_t)
                 terms = u_src * (weight.view(1, -1, 1, 1) * psi_sel)
                 forcing.index_add_(1, tgt, terms)

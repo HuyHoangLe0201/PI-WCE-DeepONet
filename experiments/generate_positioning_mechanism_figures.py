@@ -584,7 +584,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_a2.set_box_aspect(1.0)
     ax_a2.set_title("Feldheim Sparsity", fontsize=10.2, fontweight="bold", pad=6)
 
-    # ==================== (b) STIEFEL GRAM MATRIX & SEPARABLE JVP SCALING ====================
+    # ==================== (b) ORTH-INIT GRAM MATRIX & SEPARABLE JVP SCALING ====================
     sub_b = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 1], **SUB_KW)
     ax_b1 = fig.add_subplot(sub_b[0, 0])
     ax_b2 = fig.add_subplot(sub_b[0, 1])
@@ -616,7 +616,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
         ax_b1.axhline(b, color=INK, ls=":", lw=0.70, zorder=3)
     ax_b1.plot([-0.5, J - 0.5], [-0.5, J - 0.5], color=ORANGE, ls="--", lw=1.05, zorder=4)
     ax_b1.text(
-        10.2, 2.3, f"Stiefel: {mean_st_off:.2f}",
+        10.2, 2.3, f"Orth-Init: {mean_st_off:.2f}",
         ha="center", va="center", fontsize=8.5, fontweight="bold", color=INK,
         bbox=dict(boxstyle="square,pad=0.12", facecolor="white", edgecolor=GRID, lw=0.60), zorder=5,
     )
@@ -633,7 +633,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_b1.set_ylabel(r"Chaos shell $\alpha$", fontsize=10.2)
     ax_b1.tick_params(direction="out", length=2.8, width=0.70)
     ax_b1.set_box_aspect(1.0)
-    ax_b1.set_title(r"Gram $|\cos|$: Stiefel vs. MLP", fontsize=10.2, fontweight="bold", pad=6)
+    ax_b1.set_title(r"Gram $|\cos|$: Orth-Init vs. MLP", fontsize=10.2, fontweight="bold", pad=6)
 
     cax_b1 = ax_b1.inset_axes([1.03, 0.0, 0.048, 1.0])
     cb = fig.colorbar(im_b1, cax=cax_b1, ticks=[0.0, 0.5, 1.0])
@@ -865,7 +865,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
         handletextpad=0.35,
         borderpad=0.05,
     )
-    fig.text(c1_cx, r0_top, r"(b) Stiefel Gram Matrix & 1D $\mathtt{jvp}$ Cost", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
+    fig.text(c1_cx, r0_top, r"(b) Orth-Init Gram Matrix & 1D $\mathtt{jvp}$ Cost", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
     fig.text(c0_cx, r1_top, r"(c) Spectral IC Lifting & Conditioning", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
     fig.text(c1_cx, r1_top, r"(d) Parseval Summation & Causal Weighting", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
 

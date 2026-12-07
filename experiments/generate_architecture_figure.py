@@ -139,7 +139,7 @@ def _draw_tikz_mlp(
                 )
         return
 
-    # Stiefel Chaos Head: compact 2->3->2 neuron graph above + 3x4 E^orth matrix below -> (+)
+    # Orth-Init Chaos Head: compact 2->3->2 neuron graph above + 3x4 E^orth matrix below -> (+)
     top_yc = yc + 0.185
     layer_xs = [x_left + 0.015, x_left + 0.130, x_left + 0.245]
     counts = [2, 3, 2]
@@ -254,7 +254,7 @@ def generate_architecture_figure(out_stem: Path) -> None:
         ("Branch MLP", r"$\mathbf{b}(u_0,\tilde{\mathbf{\theta}})\in\mathbb{R}^r$", False),
         ("Spatial Trunk", r"$\mathbf{\tau}^{(x)},\partial_x\mathbf{\tau}^{(x)},\partial_{xx}\mathbf{\tau}^{(x)}$", False),
         ("Temporal Trunk", r"$\mathbf{\tau}^{(t)},\partial_t\mathbf{\tau}^{(t)}$", False),
-        ("Stiefel Head", r"$\mathbf{c}_{\mathrm{MLP}}+\mathbf{E}_{\mathbf{\alpha}}^{\mathrm{orth}}$", True),
+        ("Orth-Init Head", r"$\mathbf{c}_{\mathrm{MLP}}+\mathbf{E}_{\mathbf{\alpha}}^{\mathrm{orth}}$", True),
     ]
     for ri, (yc, (ntitle, nmath, is_stiefel)) in enumerate(zip(row_ycs, net_specs)):
         ax.add_patch(

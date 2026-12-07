@@ -34,6 +34,7 @@ def compute_allen_cahn_wce_loss(
     order0_weight: float = 1.0,
     order1_weight: float = 1.0,
     return_residual: bool = False,
+    use_triangular_stopgrad: bool | None = None,
 ) -> Dict[str, torch.Tensor]:
     """Compute label-free physics-informed loss for 1D Stochastic Allen-Cahn.
 
@@ -45,9 +46,10 @@ def compute_allen_cahn_wce_loss(
 
     device = u.device
     j_act = u.shape[1]
+    use_sg = parseval_loss if use_triangular_stopgrad is None else use_triangular_stopgrad
 
     # Cubic nonlinearity (u^3)_gamma via two chunked sparse Wick triple products
-    if parseval_loss and j_act > 1:
+    if use_sg and j_act > 1:
         u0 = u[:, :1]
         u0_d = u0.detach()
         u_det0 = torch.cat([u0_d, u[:, 1:]], dim=1)
@@ -80,7 +82,7 @@ def compute_allen_cahn_wce_loss(
                 mode = index_set.coupling_mode[mask].to(device)
                 weight = index_set.coupling_weight[mask].to(device)
 
-                u_src = u[:, src, :, :].detach() if parseval_loss else u[:, src, :, :]
+                u_src = u[:, src, :, :].detach() if use_sg else u[:, src, :, :]
                 terms = u_src * (weight.view(1, -1, 1, 1) * psi[mode].unsqueeze(0))
                 forcing.index_add_(1, tgt, terms)
             elif noise_type == "additive":
