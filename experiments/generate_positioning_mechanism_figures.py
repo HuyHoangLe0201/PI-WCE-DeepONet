@@ -461,7 +461,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     )
     ax.text(
         x_mid + 0.38, y_vert_mid - 0.56,
-        r"$\varepsilon_{\mathrm{trunc}} + \varepsilon_{\mathrm{opt}}$",
+        r"$\mathcal{E}_{\mathrm{trunc}} + \mathcal{E}_{\mathrm{approx}}$",
         ha="center", va="top", fontsize=9.8, color=INK,
     )
 
