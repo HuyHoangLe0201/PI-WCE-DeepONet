@@ -10,7 +10,6 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 import numpy as np
 
 mpl.rcParams.update(
@@ -262,10 +261,9 @@ def main() -> None:
         r"$\mathrm{Var}[u(x, T)]$",
         ylim=_compute_var_ylim(bur, pad_top=1.18),
     )
-    ax_ins = inset_axes(ax_d, width="37%", height="35%", loc="upper right", borderpad=0.8)
-    ax_ins.set_zorder(35)
-    ax_ins.patch.set_facecolor("white")
-    ax_ins.patch.set_alpha(0.97)
+    ax_ins = ax_d.inset_axes([0.585, 0.555, 0.385, 0.395], zorder=35)
+    ax_ins.patch.set_facecolor("#FFFFFF")
+    ax_ins.patch.set_alpha(1.0)
     x_b = bur["x_eval"]
     max_all_bur = float(bur["var_ref_T"].max())
     ax_ins.plot(x_b, bur["var_ref_T"], color="#000000", lw=1.35)
@@ -288,7 +286,7 @@ def main() -> None:
                 kw_ins.pop(mk, None)
             ax_ins.plot(x_b, bur[k], **kw_ins)
     ax_ins.set_xlim(0.0, 1.0)
-    ax_ins.set_ylim(0.0, max(0.25, max_all_bur * 1.25))
+    ax_ins.set_ylim(0.0, max(0.25, max_all_bur * 1.48))
     ax_ins.text(
         0.50,
         0.94,

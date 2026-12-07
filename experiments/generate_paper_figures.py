@@ -845,7 +845,7 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
 
     ax.axvspan(2.75, 3.25, color="#EFF6FF", alpha=0.88, zorder=0)
     ax.fill_between(kt_list, 0.0, [100 * e for e in trunc_errs], color=C_TEAL, alpha=0.12, zorder=1)
-    ax.text(5.25, 7.2, r"Irreducible Truncation Floor $\mathcal{E}_{\mathrm{trunc}}$", ha="center", va="center", fontsize=8.6, color=C_BLACK, style="italic")
+    ax.text(4.82, 6.9, r"Irreducible Truncation Floor $\mathcal{E}_{\mathrm{trunc}}$", ha="center", va="center", fontsize=8.6, color=C_BLACK, style="italic")
     ax.text(3.0, 29.8, r"Optimal $J=55 < r$", ha="center", va="bottom", fontsize=8.8, color=C_BLACK, fontweight="bold")
 
     l1 = ax.plot(kt_list, [100 * e for e in trunc_errs], "o-", color=C_TEAL, lw=2.0, ms=6.0, zorder=3, label=r"Classical WCE Floor $\mathcal{E}_{\mathrm{trunc}}$ (%)")
