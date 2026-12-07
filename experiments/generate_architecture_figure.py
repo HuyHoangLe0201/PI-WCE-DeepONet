@@ -278,15 +278,15 @@ def generate_architecture_figure(out_stem: Path) -> None:
     ax.add_patch(Circle((cx_hub, cy_hub), radius=0.165, facecolor="white", edgecolor=INK, lw=1.00, zorder=5))
     ax.text(cx_hub, cy_hub, r"$\otimes$", fontsize=FONT_PT, fontweight="bold", ha="center", va="center", color=INK, zorder=6)
     ax.text(cx_hub, cy_hub - 0.25, r"$\mathtt{einsum}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="top", color=INK, zorder=6)
-    ax.text(cx_hub, cy_hub - 0.52, "Eq. (14)", fontsize=FONT_PT, ha="center", va="top", color=INK, zorder=6)
+    ax.text(cx_hub, cy_hub - 0.52, "Eq. (13)", fontsize=FONT_PT, ha="center", va="top", color=INK, zorder=6)
 
-    # Central Hairline Frame: IC Lifting (Eq. 15) [4.16, 5.84] x [0.35, 4.61]
+    # Central Hairline Frame: IC Lifting (Eq. 14) [4.16, 5.84] x [0.35, 4.61]
     x_mid, w_mid = 4.16, 1.68
     y_mid, h_mid = 0.35, 4.26
     _tikz_arrow(ax, (cx_hub + 0.17, cy_hub), (x_mid - 0.005, cy_hub), color=EDGE_DARK, lw=1.00, scale=8.5, zorder=5)
     ax.text(0.5 * (cx_hub + 0.17 + x_mid), cy_hub + 0.10, r"$\tilde{u}_{\mathbf{\alpha}}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="bottom", color=INK, zorder=6)
 
-    y_rule_m = _draw_panel(ax, x_mid, y_mid, w_mid, h_mid, "IC Lifting (Eq. 15)", lw=0.95, hdr_h=0.38)
+    y_rule_m = _draw_panel(ax, x_mid, y_mid, w_mid, h_mid, "IC Lifting (Eq. 14)", lw=0.95, hdr_h=0.38)
 
     # Top pgfplots-style despined mode trajectories
     in_modes = ax.inset_axes([x_mid + 0.09, 1.92, w_mid - 0.18, y_rule_m - 1.98], transform=ax.transData, zorder=4)
@@ -360,8 +360,8 @@ def generate_architecture_figure(out_stem: Path) -> None:
     _tikz_arrow(ax, (x_fork, y_trn_c), (x_r - 0.005, y_trn_c), color=ORANGE_DEEP, lw=0.98, ls="--", scale=8.5, zorder=5)
     ax.text(0.5 * (x_mid + w_mid + x_fork), y_fork + 0.10, r"$\hat{u}_{\mathbf{\alpha}}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="bottom", color=INK, zorder=6)
 
-    # Top-Right Frame: 1-Pass UQ (Eqs. 10-12)
-    y_rule_i = _draw_panel(ax, x_r, y_inf, w_r, h_r, "1-Pass UQ (Eqs. 10–12)", lw=0.95, hdr_h=0.38)
+    # Top-Right Frame: 1-Pass UQ (Eqs. 9-11)
+    y_rule_i = _draw_panel(ax, x_r, y_inf, w_r, h_r, "1-Pass UQ (Eqs. 9–11)", lw=0.95, hdr_h=0.38)
     ax.text(x_r + 0.08, 3.92, r"$\mathbb{E}[\hat{u}] = \hat{u}_{\mathbf{0}}(x,t)$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
     ax.text(x_r + 0.08, 3.37, r"$\mathrm{Var}[\hat{u}] = \sum_{\mathbf{\alpha}\neq\mathbf{0}} \hat{u}_{\mathbf{\alpha}}^2$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
     ax.text(x_r + 0.08, 2.82, r"$\mathrm{Cov} = \hat{\mathbf{U}}_{\neq\mathbf{0}}\hat{\mathbf{U}}_{\neq\mathbf{0}}^\top$", fontsize=FONT_PT, ha="left", va="center", color=INK, zorder=6)
