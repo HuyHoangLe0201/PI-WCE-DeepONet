@@ -55,7 +55,7 @@ Allen--Cahn (OOD $\sigma=0.28$) & Pathwise KL-PI-DeepONet (0 MC) & $0.1133 \pm 0
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Finite-$K_t$ temporal basis convergence and modal loss aggregation study on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_x = 3, P = 2$, shared trunk rank $r = 128$), alongside the intrinsic classical WCE variance truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$. Notice that at $K_t = 3$ ($J = 55 < r$), label-free PI-WCE-DeepONet approaches within $1.1$ percentage points of the exact classical WCE solver floor ($19.30\%$ vs.\ $18.22\%$) while achieving $3.56\%$ mean error in $237\,\mathrm{s}$; at $K_t = 5$ ($J = 136 > r$), Parseval summation cuts variance error from $34.9\%$ to $20.3\%$. Best neural values per metric are shown in \textbf{bold}.}
+\caption{\textbf{Finite-$K_t$ temporal basis convergence and modal loss aggregation study on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs on Tesla T4 GPU (seed $42$, $K_x = 3, P = 2$, shared trunk rank $r = 128$), alongside the intrinsic classical WCE variance truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$. At $K_t = 3$ ($J = 55 < r$), label-free PI-WCE-DeepONet approaches within $1.1$ percentage points of the exact classical WCE solver floor ($19.30\%$ vs.\ $18.22\%$) while achieving $3.56\%$ mean error in $237\,\mathrm{s}$; at $K_t = 5$ ($J = 136 > r$), Parseval summation cuts variance error from $34.9\%$ to $20.3\%$. Best neural values per metric are shown in \textbf{bold}.}
 \label{tab:kt_convergence}
 {\footnotesize\setlength{\tabcolsep}{4.2pt}%
 \begin{tabular}{ccccccc}
@@ -73,7 +73,7 @@ $(3, 5, 2)$ & $(15, 136)$ & Mean-Pool (MLP Head) & $0.1038$ & $\mathbf{0.0306}$ 
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Wall-clock training latency (ms/iteration) and peak allocated Tesla T4 GPU memory (MB) comparing our separable forward-mode \texttt{jvp} + \texttt{einsum} formulation against a monolithic reverse-mode AD trunk ($B=16$, $N_x \times N_t = 48 \times 24$). Notice that separable AD decouples differentiation cost from $J$, yielding a $14.4\times$ speedup and $19.7\times$ lower VRAM at $J=136$. Best values per metric at each $J$ are shown in \textbf{bold}.}
+\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Wall-clock training latency (ms/iteration) and peak allocated Tesla T4 GPU memory (MB) comparing our separable forward-mode \texttt{jvp} + \texttt{einsum} formulation against a monolithic reverse-mode AD trunk ($B=16$, $N_x \times N_t = 48 \times 24$). Separable AD decouples differentiation cost from $J$ to achieve a $14.4\times$ speedup and $19.7\times$ lower VRAM at $J=136$. Best values per metric at each $J$ are shown in \textbf{bold}.}
 \label{tab:scaling}
 {\footnotesize\setlength{\tabcolsep}{4.5pt}%
 \begin{tabular}{cccccc}

@@ -668,7 +668,7 @@ def make_fig5_scaling(fig_dir: Path) -> None:
     l_s1 = ax.plot(j_vals, sep_ms, "o-", color=C_BLUE, lw=2.1, ms=6.6, label="Separable Latency (jvp + einsum)")[0]
 
     ax.annotate("53.7 ms", (15, 53.7), xytext=(8, -14), textcoords="offset points", ha="left", fontsize=9.0, color=C_BLACK, fontweight="bold")
-    ax.annotate("195.4 ms", (55, 195.4), xytext=(0, 10), textcoords="offset points", ha="center", fontsize=9.0, color=C_BLACK, fontweight="bold")
+    ax.annotate("195.4 ms", (55, 195.4), xytext=(-8, 9), textcoords="offset points", ha="right", fontsize=9.0, color=C_BLACK, fontweight="bold")
     ax.annotate("488.3 ms", (136, 488.3), xytext=(-6, 10), textcoords="offset points", ha="right", fontsize=9.0, color=C_BLACK, fontweight="bold")
 
     ax.annotate(

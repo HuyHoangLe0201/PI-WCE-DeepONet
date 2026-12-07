@@ -280,8 +280,8 @@ def generate_architecture_figure(out_stem: Path) -> None:
     ax.text(cx_hub, cy_hub - 0.25, r"$\mathtt{einsum}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="top", color=INK, zorder=6)
     ax.text(cx_hub, cy_hub - 0.52, "Eq. (14)", fontsize=FONT_PT, ha="center", va="top", color=INK, zorder=6)
 
-    # Central Hairline Frame: IC Lifting (Eq. 15) [4.16, 5.88] x [0.35, 4.61]
-    x_mid, w_mid = 4.16, 1.72
+    # Central Hairline Frame: IC Lifting (Eq. 15) [4.16, 5.84] x [0.35, 4.61]
+    x_mid, w_mid = 4.16, 1.68
     y_mid, h_mid = 0.35, 4.26
     _tikz_arrow(ax, (cx_hub + 0.17, cy_hub), (x_mid - 0.005, cy_hub), color=EDGE_DARK, lw=1.00, scale=8.5, zorder=5)
     ax.text(0.5 * (cx_hub + 0.17 + x_mid), cy_hub + 0.10, r"$\tilde{u}_{\mathbf{\alpha}}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="bottom", color=INK, zorder=6)
@@ -353,12 +353,12 @@ def generate_architecture_figure(out_stem: Path) -> None:
     y_inf_c = y_inf + 0.50 * h_r
     y_trn_c = y_trn + 0.50 * h_r
 
-    x_fork, y_fork = 6.03, 2.48
+    x_fork, y_fork = 6.05, 2.48
     _polyline(ax, [(x_mid + w_mid, y_fork), (x_fork, y_fork), (x_fork, y_inf_c)], color=EDGE_DARK, lw=0.98, zorder=4)
     _tikz_arrow(ax, (x_fork, y_inf_c), (x_r - 0.005, y_inf_c), color=EDGE_DARK, lw=0.98, scale=8.5, zorder=5)
     _polyline(ax, [(x_fork, y_fork), (x_fork, y_trn_c)], color=ORANGE_DEEP, lw=0.98, ls="--", zorder=4.2)
     _tikz_arrow(ax, (x_fork, y_trn_c), (x_r - 0.005, y_trn_c), color=ORANGE_DEEP, lw=0.98, ls="--", scale=8.5, zorder=5)
-    ax.text(0.5 * (x_mid + w_mid + x_fork) + 0.01, y_fork - 0.13, r"$\hat{u}_{\mathbf{\alpha}}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="top", color=INK, zorder=6)
+    ax.text(0.5 * (x_mid + w_mid + x_fork), y_fork + 0.10, r"$\hat{u}_{\mathbf{\alpha}}$", fontsize=FONT_PT, fontweight="bold", ha="center", va="bottom", color=INK, zorder=6)
 
     # Top-Right Frame: 1-Pass UQ (Eqs. 10-12)
     y_rule_i = _draw_panel(ax, x_r, y_inf, w_r, h_r, "1-Pass UQ (Eqs. 10–12)", lw=0.95, hdr_h=0.38)

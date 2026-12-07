@@ -118,7 +118,7 @@ python examples/quickstart_custom_spde.py --epochs 300
 
 ```bash
 # 1. Unit tests (WCE algebra, exact modal benchmark, library API)
-python -m pytest tests -q
+python -m pytest -q
 
 # 2. Train PI-WCE-DeepONet v3 (Advection-Diffusion, Burgers, Allen-Cahn; 3 seeds)
 python -m experiments.run_kaggle_v3_suite --bench advdiff --seeds 42 43 44
