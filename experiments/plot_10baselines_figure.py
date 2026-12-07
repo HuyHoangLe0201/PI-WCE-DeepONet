@@ -10,6 +10,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 import numpy as np
 
 mpl.rcParams.update(
@@ -261,7 +262,21 @@ def main() -> None:
         r"$\mathrm{Var}[u(x, T)]$",
         ylim=_compute_var_ylim(bur, pad_top=1.18),
     )
-    ax_ins = ax_d.inset_axes([0.585, 0.555, 0.385, 0.395], zorder=35)
+    ins_bg = Rectangle(
+        (0.520, 0.495),
+        0.477,
+        0.502,
+        transform=ax_d.transAxes,
+        facecolor="#FFFFFF",
+        edgecolor="#CBD5E1",
+        linewidth=0.55,
+        zorder=34,
+        clip_on=True,
+    )
+    ax_d.add_patch(ins_bg)
+    for sp in ax_d.spines.values():
+        sp.set_zorder(45)
+    ax_ins = ax_d.inset_axes([0.592, 0.562, 0.380, 0.402], zorder=35)
     ax_ins.patch.set_facecolor("#FFFFFF")
     ax_ins.patch.set_alpha(1.0)
     x_b = bur["x_eval"]

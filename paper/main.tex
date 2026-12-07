@@ -43,7 +43,7 @@ Learning solution operators and quantifying uncertainty for stochastic partial d
 \end{abstract}
 
 \begin{keywords}
-Stochastic partial differential equations \sep Wiener chaos expansion \sep Physics-informed DeepONet \sep Multiplicative white noise \sep Separable operator learning \sep Uncertainty quantification
+Stochastic partial differential equations \sep Wiener--Chaos expansion \sep Physics-informed DeepONet \sep Multiplicative white noise \sep Separable operator learning \sep Uncertainty quantification
 \end{keywords}
 
 \maketitle
@@ -263,7 +263,7 @@ followed by a linear output projection, where $\odot$ denotes the Hadamard produ
     \end{cases}
     \label{eq:three_tier}
 \end{equation}
-where $\bm{c}^{(1)}(\bm{\phi}(\bm{\alpha})) = \bm{c}_{\mathrm{MLP}}^{(1)}(\bm{\phi}(\bm{\alpha})) + \bm{E}^{\mathrm{orth},(1)}_{\bm{\alpha}}$ carries its own semi-orthogonal embedding table, and parameter gradients are clipped independently within each tier. Across our experiments in Section~\ref{sec:experiments}, model v1 uses the single shared tier~\eqref{eq:cp_deeponet}, while v2 separates mode $\bm{0}$ from all higher modes ($|\bm{\alpha}| \ge 1$). The full v3 architecture uses Eq.~\eqref{eq:three_tier} with ranks $(r_0, r_1, r) = (128, 128, 256)$ on Burgers and Allen--Cahn, and $(64, 64, 128)$ on advection--diffusion. It sets Fourier cutoffs $(F_x, F_t) = (6, 5)$ on Burgers and Allen--Cahn v3, and $(6, 3)$ on advection--diffusion and Allen--Cahn v2. Because tiers $|\bm{\alpha}| = 0$ and $|\bm{\alpha}| = 1$ add only two lightweight 1D trunk passes, the forward-mode AD scaling in Proposition~\ref{prop:complexity} remains $\mathcal{O}\big((N_x + N_t) W_{\mathrm{tr}}\big)$.
+where $\bm{c}^{(1)}(\bm{\phi}(\bm{\alpha})) = \bm{c}_{\mathrm{MLP}}^{(1)}(\bm{\phi}(\bm{\alpha})) + \bm{E}^{\mathrm{orth},(1)}_{\bm{\alpha}}$ carries its own semi-orthogonal embedding table, and parameter gradients are clipped independently within each tier. Across our experiments in Section~\ref{sec:experiments}, model v1 uses the single shared tier~\eqref{eq:cp_deeponet}, while v2 separates mode $\bm{0}$ from all higher modes ($|\bm{\alpha}| \ge 1$). Benchmark-specific tier ranks $(r_0, r_1, r)$ and Fourier cutoffs $(F_x, F_t)$ are summarized in Section~\ref{sec:experiments} and Table~\ref{tab:hyperparams}. Because tiers $|\bm{\alpha}| = 0$ and $|\bm{\alpha}| = 1$ add only two lightweight 1D trunk passes, the forward-mode AD scaling in Proposition~\ref{prop:complexity} remains $\mathcal{O}\big((N_x + N_t) W_{\mathrm{tr}}\big)$.
 
 \subsection{Spectral Initial-Condition Lifting and Noise-Amplitude Scaling}
 \label{sec:lifting}
@@ -449,7 +449,7 @@ Accuracy is evaluated on an $N_x \times N_t^{\mathrm{eval}} = 64 \times 21$ grid
 \end{equation*}
 where $F_{\hat{u}(x_i, T)}$ and $F_{u^{\mathrm{ref}}(x_i, T)}$ denote empirical cumulative distribution functions. We evaluate $\mathrm{RelL}_2$ across expectation $\mathbb{E}[u]$, variance $\mathrm{Var}[u]$, and covariance $\mathrm{Cov}(u(x, t), u(x', t))$, together with wall-clock inference speedup.
 
-\begin{table}[pos=!htbp]
+\begin{table}[pos=!t]
 \centering
 \caption{\textbf{Multi-seed benchmark comparison across three 1D SPDE families.} Relative $L^2$ mean and variance errors and terminal Wasserstein-1 distance $W_1(T)$ over three seeds ($42, 43, 44$; mean $\pm$ std on Tesla T4 GPU). PI-WCE-DeepONet uses zero MC trajectories; WCE-NO uses $8{,}000$ MC trajectories. Best and second-best values per regime are \textbf{bold} and \underline{underlined}.}
 \label{tab:main_results}
@@ -511,16 +511,15 @@ We first verify our propagator formulation on the 1D periodic stochastic advecti
 \end{equation}
 trained label-free across $(v, \nu, \sigma) \in [0.2, 1.0] \times [0.02, 0.10] \times [0.05, 0.30]$. Because Eq.~\eqref{eq:bench1} admits the closed-form modal solution $u_{\bm{\alpha}}^{\mathrm{exact}}(x, t)$ in Eq.~\eqref{eq:exact_modal_sol} (Appendix~\ref{app:exact}), we can audit learned chaos modes directly without MC sampling noise.
 
-As summarized in Table~\ref{tab:main_results} ($5{,}000$ epochs, $\approx 1{,}012\,\mathrm{s}$ average GPU time), PI-WCE-DeepONet v3 improves substantially over v1 across both the moderate-noise interior regime (Test~0: $v=0.6, \nu=0.05, \sigma=0.20$) and the high-advection, low-viscosity boundary regime (Test~1: $v=0.9, \nu=0.03, \sigma=0.28$), reaching $0.54\%$ Test~0 mean error. Without any trajectory labels, v3 lowers mean and variance errors by $5.4\times$ to $22.2\times$ across both regimes relative to supervised WCE-NO ($8{,}000$ MC trajectories) and pathwise KL-PI-DeepONet. Fig.~\ref{fig:bench1} confirms on an unseen test profile that individual order-$1$ and order-$2$ Wick--Hermite modes, terminal variance, and two-point spatial covariance align closely with Eq.~\eqref{eq:exact_modal_sol} ($0.54\%$ mean and $0.62\%$ variance full-grid errors). Against a GPU-vectorized FFT Milstein solver ($10{,}000$ paths), single-pass analytical inference on the lightweight v1 model delivers up to an $89\times$ GPU speedup ($798\times$ to $993\times$ on CPU).
+As summarized in Table~\ref{tab:main_results} ($5{,}000$ epochs, $\approx 1{,}012\,\mathrm{s}$ average GPU time), PI-WCE-DeepONet v3 improves substantially over v1 across both the moderate-noise interior regime (Test~0: $v=0.6, \nu=0.05, \sigma=0.20$) and the high-advection, low-viscosity boundary regime (Test~1: $v=0.9, \nu=0.03, \sigma=0.28$), reaching $0.54\%$ Test~0 mean error. Without any trajectory labels, v3 lowers mean and variance errors by $5.4\times$ to $22.2\times$ across both regimes relative to supervised WCE-NO ($8{,}000$ MC trajectories) and pathwise KL-PI-DeepONet. Figure~\ref{fig:bench1} confirms on an unseen test profile that individual order-$1$ and order-$2$ Wick--Hermite modes, terminal variance, and two-point spatial covariance align closely with Eq.~\eqref{eq:exact_modal_sol} ($0.54\%$ mean and $0.62\%$ variance full-grid errors). Against a GPU-vectorized FFT Milstein solver ($10{,}000$ paths), single-pass analytical inference on the lightweight v1 model delivers up to an $89\times$ GPU speedup ($798\times$ to $993\times$ on CPU).
 
-\begin{figure}[pos=!htbp]
+\begin{figure}[pos=!t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig2_benchmark1_modal.pdf}
     \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2$ standard deviation ($\mathrm{SD} = \sqrt{\mathrm{Var}[u]}$) envelopes on test IC seed $15$ against $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ against Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
     \label{fig:bench1}
 \end{figure}
 
-\FloatBarrier
 \subsection{Nonlinear Convection and Space-Time White Noise: 1D Stochastic Burgers}
 \label{sec:burgers}
 Next, we consider the 1D viscous Burgers equation driven by multiplicative space-time white noise~\cite{hou2006wiener}, governed by
@@ -537,16 +536,15 @@ Because the It\^o integral vanishes identically at $\bm{\gamma} = \bm{0}$ in Eq.
 
 Table~\ref{tab:main_results} and Fig.~\ref{fig:burgers} compare in-distribution interpolation at $(\nu, \sigma) = (0.04, 0.15)$ against OOD extrapolation at $(\nu, \sigma) = (0.03, 0.30)$, where $\sigma$ exceeds $\sigma_{\max} = 0.20$ by $50\%$.
 
-\begin{figure}[pos=!htbp]
+\begin{figure}[pos=!t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig3_burgers_comparison.pdf}
     \caption{\textbf{OOD generalization and multi-seed errors on 1D stochastic Burgers ($M=15, J=136, \sigma=0.30$).} (a) Terminal OOD expectation and $\pm 1, \pm 2\,\mathrm{SD}$ envelopes for PI-WCE v3 (seed $42$) against $3{,}000$-path MC and classical WCE; (b) terminal variance $\mathrm{Var}[u(x, T)]$; (c) per-seed scatter and mean $\pm$ std across $\mathrm{RelL}_2(\mathbb{E}[u])$, $\mathrm{RelL}_2(\mathrm{Var}[u])$, and $W_1(T)$ against supervised WCE-NO and pathwise KL-PI-DeepONet.}
     \label{fig:burgers}
 \end{figure}
 
-In distribution, PI-WCE-DeepONet v3 cuts mean error by $9.0\times$ and $W_1(T)$ by $6.3\times$ relative to fixed-grid v2 without a single trajectory label (Table~\ref{tab:main_results}). Under the $50\%$ OOD noise jump, supervised WCE-NO exhibits severe variance overshoot and pathwise KL-PI-DeepONet diverges across both mean and distribution because its surrogate noise path cannot enforce exact It\^o drift cancellation in nonlinear steepening regions. By contrast, physical-residual-selected v3 lowers OOD space-time variance error to $0.2307$ ($0.1034$ terminal) and reduces $W_1(T)$ by $8.4\times$ relative to WCE-NO and $17.7\times$ relative to KL-PI-DeepONet. Single-pass CPU inference runs $220.8\times$ faster than classical WCE, while lightweight v1 achieves over $210\times$ GPU speedup against MC. Table~\ref{tab:main_results} also highlights a checkpoint-selection trade-off: physical-residual selection improves variance in both regimes and lowers in-distribution mean error by $2.7\times$, whereas $\sigma$-normalized selection retains slightly lower OOD terminal mean error ($0.0117$ vs.\ $0.0297$) and OOD $W_1(T)$.
+In the in-distribution regime, PI-WCE-DeepONet v3 cuts mean error by $9.0\times$ and $W_1(T)$ by $6.3\times$ relative to fixed-grid v2 without a single trajectory label (Table~\ref{tab:main_results}). Under the $50\%$ OOD noise jump, supervised WCE-NO exhibits severe variance overshoot and pathwise KL-PI-DeepONet diverges across both mean and distribution because its surrogate noise path cannot enforce exact It\^o drift cancellation in nonlinear steepening regions. By contrast, physical-residual-selected v3 lowers OOD space-time variance error to $0.2307$ ($0.1034$ terminal) and reduces $W_1(T)$ by $8.4\times$ relative to WCE-NO and $17.7\times$ relative to KL-PI-DeepONet. Single-pass CPU inference runs $220.8\times$ faster than classical WCE, while lightweight v1 achieves over $210\times$ GPU speedup against MC. Table~\ref{tab:main_results} also highlights a checkpoint-selection trade-off: physical-residual selection improves variance in both regimes and lowers in-distribution mean error by $2.7\times$, whereas $\sigma$-normalized selection retains slightly lower OOD terminal mean error ($0.0117$ vs.\ $0.0297$) and OOD $W_1(T)$.
 
-\FloatBarrier
 \subsection{Cubic Phase-Field Dynamics: 1D Stochastic Allen--Cahn}
 \label{sec:allencahn}
 To evaluate higher-degree polynomial nonlinearities, we solve the 1D stochastic Allen--Cahn equation with double-well Ginzburg--Landau potential $V(u) = \frac{1}{4}(u^2 - 1)^2$ and multiplicative white noise ($M = 15, P = 2, J = 136$),
@@ -561,7 +559,7 @@ We train over $(\varepsilon, \sigma) \in [0.04, 0.12] \times [0.05, 0.20]$, wher
 \end{equation}
 Because multiplicative forcing $\sigma u\,dW$ vanishes at $u = 0$ and grows toward $\pm 1$, growing local variance $\mathrm{Var}[u_{M, P}]$ in Eq.~\eqref{eq:ac_mean_renorm} attenuates $1 - 3\,\mathrm{Var}[u_{M, P}]$ and shifts equilibrium plateaus inward from $\pm 1$. Concurrently, it generates skewed non-Gaussian densities ($\mathbb{E}[\eta^3] \neq 0$) across interfaces of width $\mathcal{O}(\varepsilon)$.
 
-Across three seeds at $J = 136$ modes (Table~\ref{tab:main_results} and Fig.~\ref{fig:allencahn}), progressive architectural refinements eliminate the mean-versus-variance trade-off seen in simpler designs. Mean pooling favors the zero-order mode ($3.67\%$ in-distribution mean error) at the expense of $37.88\%$ variance error, whereas shared-trunk v1 lowers variance error but loses mean fidelity. Two-tier decoupling in v2 sharpens both moments while lightweight v1 achieves a $26\times$ to $125\times$ GPU speedup over $3{,}000$-sample MC. Advancing to PI-WCE-DeepONet v3 cuts mean error by $2.5\times$ to $0.37\%$ in distribution ($0.86\%$ OOD) and matches the $10.38\%$ classical WCE truncation floor at $10.43\%$, confirming that residual variance error stems mainly from finite basis truncation rather than neural approximation.
+Across three seeds at $J = 136$ modes (Table~\ref{tab:main_results} and Fig.~\ref{fig:allencahn}), progressive architectural refinements eliminate the mean-versus-variance trade-off seen in simpler designs. Mean pooling favors the zero-order mode ($3.67\%$ in-distribution mean error) at the expense of $37.88\%$ variance error, whereas shared-trunk v1 lowers variance error but loses mean fidelity. Two-tier decoupling in v2 sharpens both moments while lightweight v1 achieves a $26\times$ to $125\times$ GPU speedup over $3{,}000$-sample MC. Advancing to PI-WCE-DeepONet v3 cuts in-distribution mean error by $2.5\times$ to $0.37\%$ ($0.86\%$ OOD) and matches the $10.38\%$ classical WCE truncation floor at $10.43\%$, confirming that residual variance error stems mainly from finite basis truncation rather than neural approximation.
 
 Without simulation labels, PI-WCE-DeepONet v3 also outperforms supervised WCE-NO and pathwise KL-PI-DeepONet across all six Allen--Cahn metrics (Table~\ref{tab:main_results}). In the accompanying $K_t$-convergence ablation under shared-trunk v1 (Table~\ref{tab:kt_convergence}), Parseval + Orth-Embed narrows the variance gap to $1.1$ percentage points of the classical WCE floor at $K_t = 3$ ($J = 55 < r = 128$) and cuts variance error from $34.9\%$ to $20.3\%$ at $K_t = 5$.
 
