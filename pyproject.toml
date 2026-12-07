@@ -31,3 +31,6 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["pi_wce_deeponet*", "src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
