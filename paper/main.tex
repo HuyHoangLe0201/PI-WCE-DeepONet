@@ -63,7 +63,7 @@ Stochastic partial differential equations \sep Wiener--Chaos expansion \sep Phys
 \end{keywords}
 
 \maketitle
-\hypersetup{pdfsubject={Physics-Informed Wiener--Chaos Deep Operator Networks for Multiplicative White-Noise SPDEs}}
+\hypersetup{pdfauthor={Author Name}, pdfsubject={Physics-Informed Wiener--Chaos Deep Operator Networks for Multiplicative White-Noise SPDEs}}
 
 %% ============================================================================
 \section{Introduction}
@@ -219,7 +219,9 @@ Because $c_{1\mathrm{D}}(\alpha_m, \beta_m, \gamma_m) = 0$ unless $\alpha_m + \b
 \begin{equation*}
     (u\partial_x u)_{\bm{\gamma}} = \sum_{k:\,\bm{\gamma}_k = \bm{\gamma}} C_k\, u_{\bm{\alpha}_k} \partial_x u_{\bm{\beta}_k}, \qquad (u^3)_{\bm{\gamma}} = \sum_{k:\,\bm{\gamma}_k = \bm{\gamma}} C_k\, u_{\bm{\alpha}_k} (u^2)_{\bm{\beta}_k}.
 \end{equation*}
-This yields exact quadratic Burgers convection and exact zero-order cubic expectation $(u^3)_{\bm{0}}$. For $1 \le |\bm{\gamma}| \le P$ in cubic Allen--Cahn, truncating intermediate $u^2$ modes at $|\bm{\beta}| \le P$ (omitting $P < |\bm{\beta}| \le 2P$) forms a closure approximation of order $\mathcal{O}(\sigma^{2P+2-|\bm{\gamma}|})$ since $C_{\bm{\alpha}\bm{\beta}\bm{\gamma}} \neq 0$ forces $|\bm{\alpha}| \ge |\bm{\beta}| - |\bm{\gamma}|$, leaving zero error on $(u^3)_{\bm{0}}$ and a discrepancy $\Delta(u^3)_{\bm{\gamma}} = (u^3)_{\bm{\gamma}}^{\mathrm{exact}} - (u \cdot \Pi_{M, P}(u^2))_{\bm{\gamma}}$ audited across initial profiles, $\varepsilon$, and space-time in Section~\ref{sec:allencahn}. Once $\{u_{\bm{\alpha}}(x, t)\}_{\bm{\alpha} \in \mathcal{J}_{M, P}}$ is predicted, Parseval's identity in $L^2(\mathcal{W}, \mathbb{P})$ yields closed-form single-pass moments for the mean~\eqref{eq:exact_mean}, variance~\eqref{eq:exact_var}, and spatial covariance~\eqref{eq:exact_cov},
+This yields exact quadratic Burgers convection and exact zero-order cubic expectation $(u^3)_{\bm{0}}$. For $1 \le |\bm{\gamma}| \le P$ in cubic Allen--Cahn, truncating intermediate $u^2$ modes at $|\bm{\beta}| \le P$ (omitting $P < |\bm{\beta}| \le 2P$) forms a closure approximation of order $\mathcal{O}(\sigma^{2P+2-|\bm{\gamma}|})$ since $C_{\bm{\alpha}\bm{\beta}\bm{\gamma}} \neq 0$ forces $|\bm{\alpha}| \ge |\bm{\beta}| - |\bm{\gamma}|$, leaving zero error on $(u^3)_{\bm{0}}$ and a discrepancy $\Delta(u^3)_{\bm{\gamma}} = (u^3)_{\bm{\gamma}}^{\mathrm{exact}} - (u \cdot \Pi_{M, P}(u^2))_{\bm{\gamma}}$ audited across initial profiles, $\varepsilon$, and space-time in Section~\ref{sec:allencahn}.
+
+Once $\{u_{\bm{\alpha}}(x, t)\}_{\bm{\alpha} \in \mathcal{J}_{M, P}}$ is predicted, Parseval's identity in $L^2(\mathcal{W}, \mathbb{P})$ yields closed-form single-pass moments for the mean~\eqref{eq:exact_mean}, variance~\eqref{eq:exact_var}, and spatial covariance~\eqref{eq:exact_cov},
 \begin{align}
     \mathbb{E}[u_{M, P}(x, t)] &= u_{\bm{0}}(x, t), \label{eq:exact_mean} \\
     \mathrm{Var}[u_{M, P}(x, t)] &= \sum_{\bm{\alpha} \in \mathcal{J}_{M, P} \setminus \{\bm{0}\}} u_{\bm{\alpha}}(x, t)^2, \label{eq:exact_var} \\
