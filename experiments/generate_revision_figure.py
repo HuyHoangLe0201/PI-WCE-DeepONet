@@ -201,7 +201,7 @@ def generate_revision_figure(fig_dir: Path) -> None:
     for lbl, dx_w, col, hat in specs_c:
         ax.bar(xc + dx_w, vals_c[lbl], width=w, color=col, edgecolor=C_BLACK, linewidth=0.55, hatch=hat, alpha=0.88, label=lbl, zorder=3)
 
-    ax.annotate(r"$p=2$ term. share:" + "\nBurgers OOD 16.1%\nvs. AC In-Dist 0.4%", xy=(2.0 - 0.5 * w, vals_c["Burgers OOD"][2]),
+    ax.annotate(r"$p=2$ term. share:" + "\nBurgers OOD 16.1%\nvs. Allen\u2013Cahn 0.4%", xy=(2.0 - 0.5 * w, vals_c["Burgers OOD"][2]),
                 xytext=(0.75, 22.8), arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.85),
                 fontsize=8.8, fontweight="bold", ha="center", color=C_BLACK)
 

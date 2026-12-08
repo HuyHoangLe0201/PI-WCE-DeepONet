@@ -252,8 +252,8 @@ Enforcing Eq.~\eqref{eq:propagator_ic} through a soft penalty $\lambda_{\mathrm{
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.92\textwidth]{figures/fig2_mechanism.pdf}
-    \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ vs.\ $J^3$; (b) Orth-Init Gram matrix (left) and $\mathcal{O}(1)$ separable \texttt{jvp} cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning vs.\ Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
+    \includegraphics[width=0.95\textwidth]{figures/fig2_mechanism.pdf}
+    \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ vs.\ $J^3$; (b) initial $J=15$ Gram matrix (left) and $\mathcal{O}(1)$ separable \texttt{jvp} cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning vs.\ Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
     \label{fig:mechanism}
 \end{figure}
 
@@ -662,7 +662,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 
 \subsection{Controlled Architectural and Optimization Ablations}
 \label{sec:ablations}
-Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$), whereas hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ gradient ratio). Under unconstrained Adam on Orth-Init (Fig.~\ref{fig:mechanism}(b)), second-order off-diagonal cosine coherence drops from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn. In a three-seed $2 \times 2$ Burgers factorial ablation ($M=6, J=28$, and $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradient relaxation (\texttt{StopGrad-NoCausal} vs.\ \texttt{NoStopGrad-NoCausal}) reduces OOD mean error from $0.502 \pm 0.026$ to $0.291 \pm 0.064$ and lowers OOD variance error from $0.952 \pm 0.008$ to $0.865 \pm 0.066$ across seeds $42, 43, 44$, whereas causal weighting slows short-horizon mean convergence under tight epoch budgets.
+Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$), whereas hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ gradient ratio). At $J = 136$ (cf.\ $J = 15$ in Fig.~\ref{fig:mechanism}(b)), unconstrained Adam on Orth-Init cuts order-$2$ off-diagonal cosine coherence from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn. In a three-seed $2 \times 2$ Burgers factorial ablation ($M=6, J=28$, and $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradient relaxation (\texttt{StopGrad-NoCausal} vs.\ \texttt{NoStopGrad-NoCausal}) reduces OOD mean error from $0.502 \pm 0.026$ to $0.291 \pm 0.064$ and lowers OOD variance error from $0.952 \pm 0.008$ to $0.865 \pm 0.066$ across seeds $42, 43, 44$, whereas causal weighting slows short-horizon mean convergence under tight epoch budgets.
 
 \begin{table}[pos=!htbp]
 \centering

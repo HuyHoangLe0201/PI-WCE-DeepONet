@@ -404,7 +404,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     ax.plot([x_mid], [y_kl], marker="x", ms=5.8, mew=1.35, color=ORANGE_DEEP, zorder=7)
     ax.text(
         x_mid, y_kl + 0.07,
-        "Pathwise KL + PI-DeepONet\n" + r"(WZ drift; $\mathcal{O}(M)$ var.)",
+        "Pathwise KL + PI-DeepONet\n" + r"(Wong–Zakai drift; $\mathcal{O}(M)$ var.)",
         ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=INK,
     )
 
@@ -493,9 +493,9 @@ def generate_positioning_figure(out_stem: Path) -> None:
 
 def generate_mechanism_figure(out_stem: Path) -> None:
     """Figure 3: Clean 2x2 JCP/pgfplots Mechanism Analysis (8.50 x 6.45 in)."""
-    fig = plt.figure(figsize=(8.50, 6.45))
-    outer = GridSpec(2, 2, figure=fig, hspace=0.47, wspace=0.25, left=0.072, right=0.985, top=0.885, bottom=0.082)
-    SUB_KW = dict(width_ratios=[1.0, 1.0], wspace=0.58)
+    fig = plt.figure(figsize=(8.50, 6.05))
+    outer = GridSpec(2, 2, figure=fig, hspace=0.35, wspace=0.23, left=0.070, right=0.986, top=0.892, bottom=0.086)
+    SUB_KW = dict(width_ratios=[1.0, 1.0], wspace=0.55)
 
     # ==================== (a) TRIANGULAR PROPAGATOR & FELDHEIM SPARSITY ====================
     sub_a = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 0], **SUB_KW)
@@ -540,7 +540,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_a1.set_title(r"Propagator ($J=15$)", fontsize=10.6, fontweight="bold", pad=6)
 
     ax_a1.text(
-        9.6, 2.5, "Upper Itô = 0\n(Zero WZ drift)",
+        9.6, 2.5, "Upper Itô = 0\n(Zero drift bias)",
         ha="center", va="center", fontsize=9.1, color=INK,
         bbox=dict(boxstyle="square,pad=0.14", facecolor="white", edgecolor=GRID, lw=0.65), zorder=5,
     )

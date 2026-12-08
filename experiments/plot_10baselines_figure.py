@@ -13,6 +13,8 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 import numpy as np
 
+from experiments.generate_positioning_mechanism_figures import _assert_clean_layout
+
 mpl.rcParams.update(
     {
         "pdf.fonttype": 42,
@@ -169,6 +171,7 @@ def _plot_panel(
     ax.set_xlim(0.0, 1.0)
     if ylim is not None:
         ax.set_ylim(*ylim)
+        ax.set_yticks([yt for yt in ax.get_yticks() if ylim[0] <= yt <= ylim[1]])
     _style_ax(ax)
     return handles, labels
 
@@ -260,12 +263,12 @@ def main() -> None:
         "var_ref_T",
         r"(d) Burgers OOD: $\mathrm{Var}[u(x, T)]$ (Zoomed Core)",
         r"$\mathrm{Var}[u(x, T)]$",
-        ylim=_compute_var_ylim(bur, pad_top=1.18),
+        ylim=_compute_var_ylim(bur, pad_top=1.38),
     )
     ins_bg = Rectangle(
-        (0.520, 0.495),
-        0.477,
-        0.502,
+        (0.530, 0.548),
+        0.467,
+        0.449,
         transform=ax_d.transAxes,
         facecolor="#FFFFFF",
         edgecolor="#CBD5E1",
@@ -276,7 +279,7 @@ def main() -> None:
     ax_d.add_patch(ins_bg)
     for sp in ax_d.spines.values():
         sp.set_zorder(45)
-    ax_ins = ax_d.inset_axes([0.592, 0.562, 0.380, 0.402], zorder=35)
+    ax_ins = ax_d.inset_axes([0.598, 0.608, 0.374, 0.356], zorder=35)
     ax_ins.patch.set_facecolor("#FFFFFF")
     ax_ins.patch.set_alpha(1.0)
     x_b = bur["x_eval"]
@@ -343,7 +346,8 @@ def main() -> None:
 
     pdf_path = out_dir / "fig7_10baselines_comparison.pdf"
     png_path = out_dir / "fig7_10baselines_comparison.png"
-    fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.04)
+    _assert_clean_layout(fig, "fig7_10baselines_comparison")
+    fig.savefig(pdf_path, bbox_inches="tight", pad_inches=0.04)
     fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
     print(f"Saved {pdf_path} and {png_path}")
