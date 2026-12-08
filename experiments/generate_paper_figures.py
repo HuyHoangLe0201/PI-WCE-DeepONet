@@ -735,7 +735,7 @@ def make_fig5_scaling(fig_dir: Path) -> None:
     ax.annotate("488.3 ms", (136, 488.3), xytext=(-6, 10), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
 
     ax.annotate(
-        "205.7* ms\n(1st-call JIT)",
+        "205.7* ms\n(1st-call compile)",
         (15, 205.7),
         xytext=(20, 335),
         arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.9),
