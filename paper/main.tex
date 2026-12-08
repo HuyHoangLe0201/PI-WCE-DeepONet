@@ -51,7 +51,7 @@
             country={Vietnam}}
 
 \begin{abstract}
-Learning solution operators and quantifying uncertainty for stochastic partial differential equations driven by spectrally projected white and multiplicative noise without Monte Carlo training data remains computationally challenging. Pathwise physics-informed operators break down along non-differentiable Brownian trajectories and suffer from spurious drift under smooth noise truncations, whereas supervised Wiener--Chaos neural operators require large simulated trajectory datasets and degrade under out-of-distribution noise intensities. Here we project the stochastic governing equation onto orthonormal Wick--Hermite polynomials and train a separable, chaos-conditioned operator network directly on the resulting deterministic propagator system. Spectral initial-condition lifting onto the sensor interpolant, noise-amplitude scaling, and causal Parseval weighting keep physical residuals balanced across the entire chaos hierarchy without simulated trajectories. Coordinate-separable trunks differentiated via forward-mode automatic differentiation decouple trunk derivative cost from the chaos mode count, substantially accelerating training while lowering device memory consumption relative to reverse-mode differentiation. Once trained, a single forward pass yields closed-form mean, variance, and covariance predictions, together with lightweight chaos reconstructions for terminal density estimation, that generalize reliably across tested one-dimensional periodic linear advection--diffusion, nonlinear Burgers, and cubic Allen--Cahn dynamics under out-of-distribution noise intensities.
+Learning solution operators and quantifying uncertainty for stochastic partial differential equations driven by spectrally projected white and multiplicative noise without Monte Carlo training data remains computationally challenging. Pathwise physics-informed operators break down along non-differentiable Brownian trajectories and suffer from spurious drift under smooth noise truncations, whereas supervised Wiener--Chaos neural operators require large simulated trajectory datasets and degrade under out-of-distribution noise intensities. Here we project the stochastic governing equation onto orthonormal Wick--Hermite polynomials and train a separable, chaos-conditioned operator network directly on the resulting deterministic propagator system. Spectral initial-condition lifting onto the sensor interpolant, noise-amplitude scaling, and causal Parseval weighting keep physical residuals balanced across the entire chaos hierarchy without simulated trajectories. Coordinate-separable trunks differentiated via forward-mode automatic differentiation decouple trunk derivative cost from the chaos mode count, substantially accelerating training while lowering device memory consumption relative to reverse-mode differentiation. Once trained, a single forward pass yields closed-form mean, variance, and covariance predictions, together with lightweight Gaussian-sample chaos reconstructions for terminal density estimation, that generalize reliably across tested one-dimensional periodic linear advection--diffusion, nonlinear Burgers, and cubic Allen--Cahn dynamics under out-of-distribution noise intensities.
 \end{abstract}
 
 \begin{keywords}
@@ -78,7 +78,7 @@ These challenges span four research streams (Table~\ref{tab:positioning} and Fig
 \begin{tabular}{lccccc}
 \toprule
 Framework & Parametric & Label-Free & Finite-Proj.\ & Single-Pass & OOD Noise \\
- & Operator? & (Zero MC)? & It\^o Noise? & Moments? & Robustness \\
+ & Operator? & Training? & It\^o Noise? & Moments? & Robustness \\
 \midrule
 Classical WCE \& Galerkin~\cite{babuska2004galerkin,hou2006wiener} & No (1 instance) & Yes (Solver) & Yes (WCE) & Yes & N/A \\
 Modal PINNs \& WCE Networks~\cite{zhang2020learning,neufeld2024solving} & No (1 instance) & Partial / Linear & Yes / KL & Yes & N/A \\
@@ -101,7 +101,7 @@ WCE-NO (ICML 2026)~\cite{shi2026expanding} & Yes & No (MC / Law) & Yes & Yes & D
 Design Axis & WCE-NO (ICML 2026, PMLR 306)~\cite{shi2026expanding} & PI-WCE-DeepONet (Ours) \\
 \midrule
 Training Objective & Supervised path loss or noise-prior law-matching~\cite{shi2026expanding} & Label-free WCE propagator PDE residual \\
-Training Data & Paired MC paths or auxiliary noise-prior samples~\cite{shi2026expanding} & Zero simulated trajectories ($0$ MC) \\
+Training Data & Paired MC paths or auxiliary noise-prior samples~\cite{shi2026expanding} & Zero simulated SPDE trajectories \\
 It\^o--Wick Propagator & Coupled WCE ODE/PDEs derived; trained on path/law data~\cite{shi2026expanding} & Enforced directly via Feldheim triples \& Wick forcing \\
 IC \& Scale Conditioning & Unscaled modal targets ($\mathcal{O}(\sigma^{|\bm{\alpha}|})$ stiffness) & Spectral IC lifting + $t\sigma^{|\bm{\alpha}|}$ preconditioning \\
 Differentiation \& Loss & Neural operator channels; no PDE AD loss~\cite{shi2026expanding} & Separable \texttt{jvp} ($\mathcal{O}(1)$ trunk) + causal Parseval \\
@@ -220,7 +220,7 @@ This yields exact quadratic Burgers convection and exact zero-order cubic expect
     \mathrm{Var}[u_{M, P}(x, t)] &= \sum_{\bm{\alpha} \in \mathcal{J}_{M, P} \setminus \{\bm{0}\}} u_{\bm{\alpha}}(x, t)^2, \label{eq:exact_var} \\
     \mathrm{Cov}\big(u_{M, P}(x, t), u_{M, P}(x', t)\big) &= \sum_{\bm{\alpha} \in \mathcal{J}_{M, P} \setminus \{\bm{0}\}} u_{\bm{\alpha}}(x, t)\, u_{\bm{\alpha}}(x', t). \label{eq:exact_cov}
 \end{align}
-Marginal densities and Wasserstein-1 distances are evaluated without SPDE time-stepping by substituting $N_{\mathrm{MC}}$ lightweight i.i.d.\ Gaussian draws $\bm{\xi}^{(n)} \sim \mathcal{N}(\bm{0}, \bm{I}_M)$ into Eq.~\eqref{eq:wce_trunc}. Thus, Eqs.~\eqref{eq:propagator}--\eqref{eq:exact_cov} reduce parametric SPDE UQ to learning the deterministic map $(u_0, \bm{\theta}) \mapsto \{u_{\bm{\alpha}}\}_{\bm{\alpha} \in \mathcal{J}_{M, P}}$.
+Marginal densities and Wasserstein-1 distances are evaluated without SPDE time-stepping by substituting $N_{\mathrm{MC}}$ lightweight i.i.d.\ Gaussian draws $\bm{\xi}^{(n)} \sim \mathcal{N}(\bm{0}, \bm{I}_M)$ into Eq.~\eqref{eq:wce_trunc}. Thus, Eqs.~\eqref{eq:propagator}--\eqref{eq:exact_cov} reduce parametric SPDE training and moment UQ to learning the deterministic map $(u_0, \bm{\theta}) \mapsto \{u_{\bm{\alpha}}\}_{\bm{\alpha} \in \mathcal{J}_{M, P}}$, leaving only cheap Gaussian-draw polynomial evaluation for terminal densities.
 
 %% ============================================================================
 \section{Physics-Informed Wiener--Chaos Deep Operator Network}
@@ -351,12 +351,12 @@ with $\epsilon_c = 1.0$, stop-gradient $\mathrm{sg}[\cdot]$, and non-increasing 
 
 \begin{remark}[Value-Preserving Triangular Stop-Gradient Relaxation]
 \label{rem:triangular_sg}
-In nonlinear Burgers and Allen--Cahn SPDEs, unweighted summing across $J - 1$ higher modes backpropagates unconverged variance gradients into $\hat{u}_{\bm{0}}$. Exploiting causal chaos propagation ($|\bm{\gamma} - \bm{\epsilon}_m| = |\bm{\gamma}| - 1$), we detach lower-order inputs entering higher-order equations ($|\bm{\gamma}| \ge 1$) via $\mathrm{sg}[\hat{u}_{\bm{\gamma} - \bm{\epsilon}_m}]$ in Eq.~\eqref{eq:propagator} and $\hat{\bm{u}}_{\mathrm{det0}} = (\mathrm{sg}[\hat{u}_{\bm{0}}], \hat{u}_{|\bm{\alpha}|\ge 1})$ in higher-mode nonlinear contractions. Exact gradients remain intact inside the mode-$\bm{0}$ closures
+In nonlinear Burgers and Allen--Cahn SPDEs, unweighted summing across $J - 1$ higher modes backpropagates unconverged variance gradients into $\hat{u}_{\bm{0}}$. Exploiting causal chaos propagation ($|\bm{\gamma} - \bm{\epsilon}_m| = |\bm{\gamma}| - 1$), we detach lower-order inputs entering higher-order equations ($|\bm{\gamma}| \ge 1$) via $\mathrm{sg}[\hat{u}_{\bm{\gamma} - \bm{\epsilon}_m}]$ in Eq.~\eqref{eq:propagator} and $\hat{\bm{u}}_{\mathrm{det0}} = (\mathrm{sg}[\hat{u}_{\bm{0}}], \hat{u}_{|\bm{\alpha}|\ge 1})$ in higher-mode nonlinear contractions. Direct self-gradients with respect to $\hat{u}_{\bm{0}}$ remain intact inside the mode-$\bm{0}$ closures, while higher-order contractions entering $\mathcal{R}_{\bm{0}}$ are detached. Specifically, we evaluate
 \begin{align*}
     (u\partial_x u)_{\bm{0}}^{\mathrm{sg}} &= \hat{u}_{\bm{0}}\partial_x \hat{u}_{\bm{0}} + \sum_{|\bm{\alpha}|\ge 1} \mathrm{sg}[\hat{u}_{\bm{\alpha}}\partial_x \hat{u}_{\bm{\alpha}}], \\
     (u^3)_{\bm{0}}^{\mathrm{sg}} &= \hat{u}_{\bm{0}}^3 + 3\hat{u}_{\bm{0}} \sum_{|\bm{\alpha}|\ge 1} \mathrm{sg}[\hat{u}_{\bm{\alpha}}^2] + \mathrm{sg}\big[\mathbb{E}[\eta^3]\big], \qquad \eta = \sum_{|\bm{\alpha}|\ge 1} \hat{u}_{\bm{\alpha}} H_{\bm{\alpha}}(\bm{\xi}).
 \end{align*}
-Because $\mathrm{sg}[z] \equiv z$ in value, forward residuals satisfy $\mathcal{R}_{\bm{\gamma}}^{\mathrm{sg}}(\Phi) \equiv \mathcal{R}_{\bm{\gamma}}(\Phi)$, so exact zero-residual solutions remain zero-gradient fixed points without forward residual-value bias. Away from zero residual, however, $\nabla_\Phi \mathcal{L}_{\mathrm{sg}}(\Phi) \neq \nabla_\Phi \mathcal{L}(\Phi)$ holds because detaching lower-order inputs omits cross-order adjoint couplings into $\hat{u}_{\bm{0}}$, producing a non-conservative block Gauss--Seidel semi-gradient update that stabilizes $\hat{u}_{\bm{0}}$ first (Section~\ref{sec:ablations}).
+Because $\mathrm{sg}[z] \equiv z$ in value, forward residuals satisfy $\mathcal{R}_{\bm{\gamma}}^{\mathrm{sg}}(\Phi) \equiv \mathcal{R}_{\bm{\gamma}}(\Phi)$, so exact zero-residual solutions remain zero-gradient fixed points without forward residual-value bias. Away from zero residual, however, $\nabla_\Phi \mathcal{L}_{\mathrm{sg}}(\Phi) \neq \nabla_\Phi \mathcal{L}(\Phi)$ holds because detaching lower-order inputs omits cross-order adjoint couplings into $\hat{u}_{\bm{0}}$, producing a non-conservative block-triangular semi-gradient relaxation (applied simultaneously per Adam step) that stabilizes $\hat{u}_{\bm{0}}$ first (Section~\ref{sec:ablations}).
 \end{remark}
 
 \begin{remark}[Temporal Aliasing Suppression and Physical-Residual Selection]
@@ -654,7 +654,7 @@ Beyond accuracy, single-pass inference accelerates CPU deployment over vectorize
 \end{figure}
 \FloatBarrier
 
-Consistent with Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling}), growing the hierarchy from $J = 15$ to $J = 136$ on a Tesla T4 GPU raises monolithic reverse-mode AD cost to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM), whereas separable forward-mode \texttt{jvp} + \texttt{einsum} holds near $33.8\,\mathrm{ms}$ and $164\,\mathrm{MB}$ VRAM ($14.4\times$ faster, $19.7\times$ less memory).
+Consistent with Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}), growing $J = 15$ to $136$ on a Tesla T4 GPU raises monolithic reverse-mode AD to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM). Separable forward-mode \texttt{jvp} + \texttt{einsum} pays a one-time $205.7\,\mathrm{ms}$ PyTorch compilation cost at $J = 15$, then holds near $32.4\text{--}33.8\,\mathrm{ms}$ and $164\,\mathrm{MB}$ VRAM at $J = 55\text{--}136$ ($14.4\times$ faster, $19.7\times$ less memory). Post-warmup CPU profiling (Appendix~\ref{app:wce_scaling}) confirms $3.8\times$ speedup at $J = 15$ ($81.2\,\mathrm{ms}$ total, $51.0\,\mathrm{ms}$ trunk \texttt{jvp} vs.\ $306.6\,\mathrm{ms}$ monolithic) and $29.8\times$ at $J = 560$.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -676,7 +676,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.55\textwidth]{figures/fig5_scaling.pdf}
+    \includegraphics[width=0.52\textwidth]{figures/fig5_scaling.pdf}
     \caption{\textbf{Training latency and GPU VRAM scaling across chaos hierarchy size $J$ on Tesla T4.} (a) Per-iteration latency and (b) peak GPU VRAM up to $J=136$, showing a $14.4\times$ speedup and $19.7\times$ memory saving over monolithic reverse-mode AD.}
     \label{fig:scaling}
 \end{figure}
@@ -768,7 +768,7 @@ restarting Eq.~\eqref{eq:markov_rollout} from order $0$ at fixed $(M, P)$ while 
 
 \section{Conclusion}
 \label{sec:conclusions}
-PI-WCE-DeepONet learns parametric SPDE operators over cylindrical noise without trajectories via the Cameron--Martin propagator and a separable DeepONet. Spectral IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling cures variance collapse, \texttt{jvp} decouples trunk AD up to $J = 560$, and causal Parseval loss with stop-gradients curbs dilution. Across 1D periodic advection--diffusion, Burgers, and Allen--Cahn SPDEs, v3 outperforms WCE-NO and KL-PI-DeepONet, saturates the classical WCE floor on diffusive flows, generalizes across unseen profiles and OOD noise, and delivers large CPU speedups.
+PI-WCE-DeepONet learns parametric SPDE operators without simulated training trajectories via the Cameron--Martin propagator and a separable DeepONet. Spectral IC lifting, $\sigma^{|\bm{\alpha}|}$ scaling, \texttt{jvp} trunk AD (up to $J = 560$), and causal Parseval loss with block-triangular stop-gradients resolve stiffness and dilution. Across 1D periodic benchmarks, v3 outperforms WCE-NO and KL-PI-DeepONet, yields closed-form Parseval moments with lightweight Gaussian-sample densities, saturates the diffusive WCE floor, and delivers large CPU speedups. Shock-zone Burgers variance ($20.32\text{--}23.07\%$) and low-viscosity OOD regimes remain active boundaries.
 
 \section*{CRediT authorship contribution statement}
 Author Name: Conceptualization, Methodology, Formal analysis, Software, Validation, Investigation, Visualization, Writing -- original draft, Writing -- review \& editing.
