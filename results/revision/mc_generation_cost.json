@@ -1,0 +1,16 @@
+{
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_threads": 6,
+    "cuda_available": false,
+    "cuda_name": null
+  },
+  "timings_sec": {
+    "cpu": {
+      "advdiff_4096_16x256_dt002": 3.663,
+      "advdiff_8000_16x500_dt002": 3.438,
+      "burgers_4096_16x256_dt002": 7.983,
+      "burgers_8000_16x500_dt002": 11.967
+    }
+  }
+}
