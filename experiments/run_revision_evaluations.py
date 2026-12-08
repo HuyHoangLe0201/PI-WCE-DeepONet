@@ -802,15 +802,18 @@ def run_part4_diagnostics_and_hardware(out_dir: Path) -> Dict:
         }
 
     # D. Exact Parameter Counts for All 11 Models in 10-Baseline Suite
+    from experiments.run_10baselines_suite import _build_pi_wce_model
+
     param_counts = {}
     for bench, pdim, m_tot, n_x in [("advdiff", 3, 4, 64), ("burgers", 2, 15, 64)]:
         b_cfg = load_config("configs/advdiff_v3.yaml" if bench == "advdiff" else "configs/burgers_v3.yaml")
+        base_cfg = load_config("configs/default.yaml" if bench == "advdiff" else "configs/burgers.yaml")
         idx_b = MultiIndexSet(m_tot, 2)
         idx_p1 = MultiIndexSet(m_tot, 1)
         f_dim = idx_b.features().shape[-1]
         v3_m = build_v3_model(b_cfg, pdim, f_dim, idx_b.num_indices, device, advdiff_override=(bench == "advdiff"))
-        v1_m = PIWCEDeepONet(n_x, pdim, f_dim, [128, 128, 128], [128, 128, 128], [64, 64], latent_dim_r=b_cfg["model"]["latent_dim_r"], max_wce_modes=idx_b.num_indices)
-        p1_m = PIWCEDeepONet(n_x, pdim, idx_p1.features().shape[-1], [128, 128, 128], [128, 128, 128], [64, 64], latent_dim_r=b_cfg["model"]["latent_dim_r"], max_wce_modes=idx_p1.num_indices)
+        v1_m = _build_pi_wce_model(base_cfg, pdim, f_dim, idx_b.num_indices, torch.device("cpu"), True, True)
+        p1_m = _build_pi_wce_model(base_cfg, pdim, idx_p1.features().shape[-1], idx_p1.num_indices, torch.device("cpu"), True, True)
         models_tmp = {
             "pi_wce_ours": v3_m,
             "wce_no": v1_m,
