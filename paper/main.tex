@@ -92,7 +92,7 @@ Supervised Neural SPDE / WCE-NO~\cite{salvi2022neural,eigel2024functional,shi202
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.84\textwidth]{figures/fig0_positioning.pdf}
+    \includegraphics[width=0.86\textwidth]{figures/fig0_positioning.pdf}
     \caption{\textbf{Operator-theoretic positioning of PI-WCE-DeepONet.} Instead of differentiating rough It\^o paths or regressing on MC trajectories, PI-WCE-DeepONet $\mathcal{G}_\Phi$ maps $(u_0, \bm{\theta}) \in \mathcal{K}$ to smooth chaos modes $\mathcal{H}_{M,P}$ via deterministic propagator residuals, yielding single-pass Parseval moments $\mathcal{S}$ and pathwise densities.}
     \label{fig:positioning}
 \end{figure}
@@ -100,7 +100,7 @@ Supervised Neural SPDE / WCE-NO~\cite{salvi2022neural,eigel2024functional,shi202
 To close this gap, we introduce PI-WCE-DeepONet (Section~\ref{sec:method}), embedding the Cameron--Martin propagator~\cite{lototsky1997nonlinear,hou2006wiener,lototsky2017stochastic} inside a separable operator network~\cite{wang2021learning,cho2023separable,mandl2024separable} trained without trajectories over cylindrical noise projections:
 \begin{enumerate}
     \item We couple a chaos-conditioned DeepONet to the deterministic WCE propagator with sparse Feldheim closures, proving Bochner--Wiener approximation (Theorem~\ref{thm:universal}), a priori $L^2$ stability (Proposition~\ref{prop:stability}), and variance error decomposition (Proposition~\ref{prop:error_decomp}).
-    \item We cure cross-order stiffness via spectral IC lifting, noise scaling, three-tier decoupling, triangular stop-gradients, and causal Parseval weighting (Proposition~\ref{prop:scaling}), while forward-mode \texttt{jvp} and an orthogonal chaos head decouple AD cost from mode count (Proposition~\ref{prop:complexity}).
+    \item We cure cross-order stiffness via spectral IC lifting, noise scaling, three-tier decoupling, triangular stop-gradients, and causal Parseval weighting (Proposition~\ref{prop:scaling}), while forward-mode AD and an orthogonal chaos head decouple cost from mode count (Proposition~\ref{prop:complexity}).
     \item Across advection--diffusion, Burgers, and Allen--Cahn SPDEs, PI-WCE-DeepONet outperforms baselines in moments and densities under OOD noise with large central processing unit (CPU) speedups (Section~\ref{sec:experiments}).
 \end{enumerate}
 
@@ -212,7 +212,7 @@ We build PI-WCE-DeepONet from five modules: separable factorization, spectral IC
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.88\textwidth]{figures/fig1_architecture.pdf}
-    \caption{\textbf{Overview of the label-free three-tier PI-WCE-DeepONet architecture.} Separable Modified-MLP branch, 1D trunks (forward-mode \texttt{jvp}), and Orth-Init chaos heads contract via \texttt{einsum} (Eq.~\eqref{eq:three_tier}) under spectral IC lifting and $t\sigma^{|\bm{\alpha}|}$ scaling (Eq.~\eqref{eq:lifted_ansatz}), yielding single-pass moments (Eqs.~\eqref{eq:exact_mean}--\eqref{eq:exact_cov}).}
+    \caption{\textbf{Overview of the label-free three-tier PI-WCE-DeepONet architecture.} Separable Modified-MLP branch, 1D trunks with forward-mode Jacobian-vector products (\texttt{jvp}), and Orth-Init chaos heads contract via \texttt{einsum} (Eq.~\eqref{eq:three_tier}) under spectral IC lifting and $t\sigma^{|\bm{\alpha}|}$ scaling (Eq.~\eqref{eq:lifted_ansatz}), yielding single-pass moments (Eqs.~\eqref{eq:exact_mean}--\eqref{eq:exact_cov}).}
     \label{fig:architecture}
 \end{figure}
 
@@ -251,7 +251,7 @@ Enforcing Eq.~\eqref{eq:propagator_ic} through a soft penalty $\lambda_{\mathrm{
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/fig2_mechanism.pdf}
+    \includegraphics[width=0.92\textwidth]{figures/fig2_mechanism.pdf}
     \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ vs.\ $J^3$; (b) Orth-Init Gram matrix (left) and $\mathcal{O}(1)$ separable \texttt{jvp} cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning vs.\ Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
     \label{fig:mechanism}
 \end{figure}
@@ -278,7 +278,7 @@ Spatial derivatives $\partial_x \mathcal{I}_{N_s}[u_0](x)$ and $\partial_{xx} \m
 
 \subsection{Separable Forward-Mode Automatic Differentiation}
 \label{sec:ad_complexity}
-Monolithic reverse-mode AD evaluating $(\partial_t \hat{u}_{\bm{\gamma}}, \partial_x \hat{u}_{\bm{\gamma}}, \partial_{xx} \hat{u}_{\bm{\gamma}})$ across $B$ functions, $J$ modes, and $N_x \times N_t$ grid points retains a $(B \times N_x N_t \times d_{\mathrm{hid}})$ activation graph and executes $2J$ vector-Jacobian sweeps. Coordinate separability~\cite{cho2023separable,mandl2024separable} with forward-mode Jacobian-vector products (\texttt{jvp}) avoids this scaling.
+Monolithic reverse-mode AD evaluating $(\partial_t \hat{u}_{\bm{\gamma}}, \partial_x \hat{u}_{\bm{\gamma}}, \partial_{xx} \hat{u}_{\bm{\gamma}})$ across $B$ functions, $J$ modes, and $N_x \times N_t$ grid points retains a $(B \times N_x N_t \times d_{\mathrm{hid}})$ activation graph and executes $2J$ vector-Jacobian sweeps. Coordinate separability~\cite{cho2023separable,mandl2024separable} with forward-mode \texttt{jvp} avoids this scaling.
 
 \begin{proposition}[Complexity Decoupling via Separable Forward-Mode AD]
 \label{prop:complexity}
@@ -366,7 +366,7 @@ When Eq.~\eqref{eq:propagator} admits smooth solutions, Taylor expansion at $t \
 
 \begin{theorem}[Universal Operator Approximation in Bochner--Wiener Space]
 \label{thm:universal}
-Let $\mathcal{K} = \mathcal{K}_u \times \Theta \subset C_{\mathrm{per}}^2(\Omega) \times \mathbb{R}^{d_\theta}$ be compact with $\sigma \in [\sigma_{\min}, \sigma_{\max}] \subset (0, \infty)$, and let $\mathcal{G}^\dagger : \mathcal{K} \to \mathcal{H} \equiv L^2(\mathcal{W}, \mathbb{P}; L^2(\Omega \times [0, T]))$ be a continuous SPDE solution operator satisfying $\mathcal{G}^\dagger(u_0, \bm{\theta})(x, 0, \omega) = u_0(x)$ whose modes $u_{\bm{\alpha}} = \mathbb{E}[\mathcal{G}^\dagger H_{\bm{\alpha}}]$ admit continuous temporal quotients $v_{\bm{\alpha}}^\dagger(x, t; u_0, \bm{\theta}) \equiv (u_{\bm{\alpha}}(x, t; u_0, \bm{\theta}) - \delta_{\bm{\alpha}, \bm{0}} u_0(x)) / (t\,\sigma^{|\bm{\alpha}|})$ on $\Omega \times [0, T] \times \mathcal{K}$. For every $\epsilon > 0$, there exist chaos parameters $(M, P) \in \mathbb{N}^2$, sensor count $N_s \in \mathbb{N}$, Fourier cutoffs $(F_x, F_t) \in \mathbb{N} \times \mathbb{N}_0$, rank $r \in \mathbb{N}$, and finite-width sub-networks $(\bm{b}, \bm{\tau}^{(x)}, \bm{\tau}^{(t)}, \bm{c})$ with non-polynomial $C^\infty$ activations (e.g., $\tanh$) such that the lifted expansion $\hat{u}_{M, P} = \sum_{\bm{\alpha} \in \mathcal{J}_{M, P}} \hat{u}_{\bm{\alpha}} H_{\bm{\alpha}}$ satisfies
+Let $\mathcal{K} = \mathcal{K}_u \times \Theta \subset C_{\mathrm{per}}^2(\Omega) \times \mathbb{R}^{d_\theta}$ be compact with $\sigma \in [\sigma_{\min}, \sigma_{\max}] \subset (0, \infty)$, and let $\mathcal{G}^\dagger : \mathcal{K} \to \mathcal{H} \equiv L^2(\mathcal{W}, \mathbb{P}; L^2(\Omega \times [0, T]))$ be a continuous SPDE solution operator satisfying $\mathcal{G}^\dagger(u_0, \bm{\theta})(x, 0, \omega) = u_0(x)$ whose modes $u_{\bm{\alpha}} = \mathbb{E}[\mathcal{G}^\dagger H_{\bm{\alpha}}]$ admit continuous temporal quotients $v_{\bm{\alpha}}^\dagger(x, t; u_0, \bm{\theta}) \equiv (u_{\bm{\alpha}}(x, t; u_0, \bm{\theta}) - \delta_{\bm{\alpha}, \bm{0}} u_0(x)) / (t\,\sigma^{|\bm{\alpha}|})$ on $\Omega \times [0, T] \times \mathcal{K}$. Fix any $\epsilon > 0$. Then there exist chaos parameters $(M, P) \in \mathbb{N}^2$, sensor count $N_s \in \mathbb{N}$, Fourier cutoffs $(F_x, F_t) \in \mathbb{N} \times \mathbb{N}_0$, rank $r \in \mathbb{N}$, and finite-width sub-networks $(\bm{b}, \bm{\tau}^{(x)}, \bm{\tau}^{(t)}, \bm{c})$ with non-polynomial $C^\infty$ activations (e.g., $\tanh$) such that $\hat{u}_{M, P} = \sum_{\bm{\alpha} \in \mathcal{J}_{M, P}} \hat{u}_{\bm{\alpha}} H_{\bm{\alpha}}$ satisfies
 \begin{equation}
     \sup_{(u_0, \bm{\theta}) \in \mathcal{K}} \mathbb{E}\left[\big\|\mathcal{G}^\dagger(u_0, \bm{\theta}) - \hat{u}_{M, P}(\cdot; u_0, \bm{\theta})\big\|_{L^2(\Omega \times [0, T])}^2\right]^{1/2} < \epsilon.
     \label{eq:universal_bochner}
@@ -496,8 +496,8 @@ trained label-free over $(v, \nu, \sigma) \in [0.2, 1.0] \times [0.02, 0.10] \ti
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig2_benchmark1_modal.pdf}
-    \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2\,\mathrm{SD}$ envelopes on test IC seed $15$ vs.\ $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ vs.\ Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
+    \includegraphics[width=0.88\textwidth]{figures/fig2_benchmark1_modal.pdf}
+    \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2$ standard deviation ($\mathrm{SD}$) envelopes on test IC seed $15$ vs.\ $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ vs.\ Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
     \label{fig:bench1}
 \end{figure}
 
@@ -517,7 +517,7 @@ Thus, in the Reynolds-averaged closure~\eqref{eq:reynolds_burgers}, multiplicati
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.82\textwidth]{figures/fig3_burgers_comparison.pdf}
+    \includegraphics[width=0.85\textwidth]{figures/fig3_burgers_comparison.pdf}
     \caption{\textbf{OOD generalization on 1D stochastic Burgers ($M=15, J=136, \sigma=0.30$).} (a) Terminal expectation and $\pm 1, \pm 2\,\mathrm{SD}$ bands for PI-WCE v3 (seed $42$) vs.\ $3{,}000$-path MC and classical WCE; (b) terminal variance; (c) three-seed error distributions across baselines.}
     \label{fig:burgers}
 \end{figure}
@@ -538,7 +538,7 @@ Growing local variance shifts equilibrium plateaus inward from $\pm 1$ in the re
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
+    \includegraphics[width=0.88\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
     \caption{\textbf{Spatiotemporal dynamics and terminal densities on 1D stochastic Allen--Cahn ($\varepsilon=0.08, \sigma=0.12$; v3, seed $42$).} (a) Predicted mean $\mathbb{E}[\hat{u}(x, t)]$; (b) absolute error vs.\ $4{,}000$-path MC; (c) terminal profile with MC $\pm 1, \pm 2\,\mathrm{SD}$ bands; (d) terminal densities at $x_* \in \{0.25, 0.69\}$.}
     \label{fig:allencahn}
 \end{figure}
@@ -579,7 +579,7 @@ Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ $10^4$-MC & $0.0087 \pm 0.0020$ & $0.0
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{figures/fig8_generalization_diagnostics.pdf}
+    \includegraphics[width=0.92\textwidth]{figures/fig8_generalization_diagnostics.pdf}
     \caption{\textbf{Generalization boundaries, modal error breakdown, and steady-state AD scaling.} (a) Noise sweep $\sigma \in [0.10, 0.35]$ vs.\ $5{,}000$-path MC and classical WCE; (b) $20$-IC, pulse, and parameter-OOD errors; (c) per-order modal errors; (d) CPU scaling to $J=560$.}
     \label{fig:broad_gen}
 \end{figure}
@@ -622,15 +622,17 @@ Param.\ OOD & AC ($\varepsilon{=}0.03, \sigma{=}0.25$) & $0.0152 \pm 0.0019$ & $
 \label{sec:scaling_baselines}
 Figure~\ref{fig:10baselines} expands this evaluation across ten baseline surrogates alongside v3 (seed $42$), $3{,}000$-path MC, and classical WCE ($M=15, J=136$; full $11$-model fairness metrics appear in Appendix~\ref{app:opt_baselines}). On advection--diffusion, v3 ranks first across all metrics ($0.0084$ mean, $0.0536$ variance, $W_1(T)=0.0156$); on unseen Burgers OOD, v3 likewise leads all $11$ neural models ($0.0154$ mean, $0.2033$ variance vs.\ classical WCE floor $0.0059 / 0.0655$), while parameter-matched single-tier v1 ($264{,}896$ parameters, identical to WCE-NO and Mean-Pool) still beats every external surrogate in OOD variance. Competing methods fail in three ways: supervised operators (WCE-NO, FNO-2D, Vanilla DeepONet, SDEONet) overshoot or collapse in OOD variance; pathwise/low-order chaos surrogates (KL-PI-DeepONet, gPC-DeepONet, Truncated WCE $P=1$) drift or miss nonlinear coupling; and unclosed Mean-Field PI-DeepONet and Soft-IC underestimate multiplicative amplification.
 
+Beyond accuracy, single-pass inference accelerates CPU deployment over vectorized classical WCE ($J = 136, N_x = 64, \Delta t = 10^{-3}$): v3 runs $220.8\times$ faster on the T4 host ($34.77\,\mathrm{ms}$ vs.\ $7.68\,\mathrm{s}$; $381$-query break-even; $122$ queries for v1 at $4.31\,\mathrm{ms}$), and reaches $348.8\times$ speedup ($24.24\,\mathrm{ms}$; v1 $1{,}670.2\times$ at $5.06\,\mathrm{ms}$) on a matched single-host CPU benchmark (Advanced Micro Devices Ryzen 5 5500U, $6$ threads, \texttt{float32}, classical WCE $8.46\,\mathrm{s}$). Steady-state CPU timings up to $J = 560$ (Fig.~\ref{fig:broad_gen}(d) and Appendix~\ref{app:wce_scaling}) likewise confirm nearly invariant trunk \texttt{jvp} cost ($48.0$--$81.4\,\mathrm{ms}$) and a $29.8\times$ iteration speedup.
+
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.82\textwidth]{figures/fig7_10baselines_comparison.pdf}
+    \includegraphics[width=0.90\textwidth]{figures/fig7_10baselines_comparison.pdf}
     \caption{\textbf{Terminal spatial responses against MC, classical WCE, and ten baselines.} Top (a--b): 1D advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$); bottom (c--d): 1D Burgers OOD ($\nu=0.03, \sigma=0.30$), comparing $\mathbb{E}[u(x, T)]$ and $\mathrm{Var}[u(x, T)]$ for v3 (seed $42$) against ten surrogates.}
     \label{fig:10baselines}
 \end{figure}
 \FloatBarrier
 
-Confirming Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling}), growing the hierarchy from $J = 15$ to $J = 136$ on Tesla T4 GPU raises monolithic reverse-mode AD cost to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM), whereas separable forward-mode \texttt{jvp} + \texttt{einsum} holds near $33.8\,\mathrm{ms}$ and $164\,\mathrm{MB}$ VRAM ($14.4\times$ faster, $19.7\times$ less memory). On CPU break-even ($J = 136, N_x = 64, \Delta t = 10^{-3}$), v3 runs $220.8\times$ faster than vectorized classical WCE on the T4 host ($34.77\,\mathrm{ms}$ vs.\ $7.68\,\mathrm{s}$; $381$-query break-even; $122$ queries for v1 at $4.31\,\mathrm{ms}$), and on a matched single-host CPU benchmark (Advanced Micro Devices Ryzen 5 5500U, $6$ threads, \texttt{float32}, classical WCE $8.46\,\mathrm{s}$), v3 reaches $348.8\times$ speedup ($24.24\,\mathrm{ms}$) and v1 reaches $1{,}670.2\times$ ($5.06\,\mathrm{ms}$). Steady-state CPU timings up to $J = 560$ (Fig.~\ref{fig:broad_gen}(d) and Appendix~\ref{app:wce_scaling}) confirm nearly invariant trunk \texttt{jvp} cost ($48.0$--$81.4\,\mathrm{ms}$) and a $29.8\times$ iteration speedup.
+Confirming Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling}), growing the hierarchy from $J = 15$ to $J = 136$ on Tesla T4 GPU raises monolithic reverse-mode AD cost to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM), whereas separable forward-mode \texttt{jvp} + \texttt{einsum} holds near $33.8\,\mathrm{ms}$ and $164\,\mathrm{MB}$ VRAM ($14.4\times$ faster, $19.7\times$ less memory).
 
 \begin{table}[pos=!htbp]
 \centering
@@ -652,7 +654,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.84\textwidth]{figures/fig5_scaling.pdf}
+    \includegraphics[width=0.90\textwidth]{figures/fig5_scaling.pdf}
     \caption{\textbf{Training latency and GPU VRAM scaling across chaos hierarchy size $J$ on Tesla T4.} Iteration latency (a) and peak GPU VRAM (b) up to $J=136$ ($14.4\times$ speedup and $19.7\times$ memory saving).}
     \label{fig:scaling}
 \end{figure}
@@ -680,7 +682,7 @@ Soft IC Only (No spectral IC lifting / scaling) & $0.0357$ & $2.7780$ & $2.8142$
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.84\textwidth]{figures/fig6_ablation_decomposition.pdf}
+    \includegraphics[width=0.92\textwidth]{figures/fig6_ablation_decomposition.pdf}
     \caption{\textbf{Scale-stiffness ablation and two-source variance decomposition.} Soft-IC collapse on Benchmark~1 (a) and Allen--Cahn truncation floors $\mathcal{E}_{\mathrm{trunc}}(K_t)$ across $K_t \in \{2, 3, 5\}$ (b).}
     \label{fig:ablation}
 \end{figure}
@@ -869,11 +871,11 @@ Allen--Cahn (In-Dist) & $(20{,}000, 5{\times}10^{-4})$ & $0.0015$ & $0.0122$ & $
 \FloatBarrier
 \subsection{Optimization Ablations, Checkpoint Selection, and Extended Baseline Fairness}
 \label{app:opt_baselines}
-Over $B_{\mathrm{val}} = 8$ profiles and $64 \times 101$ points, let $M_0 = \sum_{\bm{\gamma}} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$, weighted metric $M_1 = \sum_{p=0}^P \lambda_p \sum_{|\bm{\gamma}|=p} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$ with weights $(10.0, 2.0, 0.5)$, and physical residual $M_2 = \sum_{\bm{\gamma}} \langle \mathcal{R}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$. Tables~\ref{tab:stopgrad_factorial}, \ref{tab:val_metric_study}, and~\ref{tab:baselines_full} summarize the stop-gradient ablation, checkpoint correlations, and $11$-model suite matching Fig.~\ref{fig:10baselines}.
+Over $B_{\mathrm{val}} = 8$ profiles ($64 \times 101$ grid), let $M_0 = \sum_{\bm{\gamma}} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$, weighted metric $M_1 = \sum_{p=0}^P \lambda_p \sum_{|\bm{\gamma}|=p} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$ with weights $(10.0, 2.0, 0.5)$, and physical residual $M_2 = \sum_{\bm{\gamma}} \langle \mathcal{R}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$. Tables~\ref{tab:stopgrad_factorial}, \ref{tab:val_metric_study}, and~\ref{tab:baselines_full} report the stop-gradient ablation, checkpoint correlations, and $11$-model suite matching Fig.~\ref{fig:10baselines}.
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Three-seed $2\times 2$ Burgers stop-gradient and causal ablation.} Evaluated at $M=6, J=28$ over $300$ epochs (seeds $42, 43, 44$; \textbf{bold} = best).}
+\caption{\textbf{Three-seed $2\times 2$ Burgers stop-gradient and causal ablation} ($M=6, J=28$, $300$ epochs; seeds $42$--$44$; \textbf{bold} = best).}
 \label{tab:stopgrad_factorial}
 {\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.25ex}\renewcommand{\arraystretch}{0.88}%
 \begin{tabular}{lccccc}
@@ -913,7 +915,7 @@ Component $M_{2, p=2}$ (order-$2$) & $-0.64$ & $-0.50$ & $-0.74$ & --- & --- & -
 \centering
 \caption{\textbf{Complete $11$-model fairness suite (seed $42$, Tesla T4 GPU)} matching Fig.~\ref{fig:10baselines}.}
 \label{tab:baselines_full}
-{\scriptsize\setlength{\tabcolsep}{2.7pt}\setlength{\aboverulesep}{0.2ex}\setlength{\belowrulesep}{0.2ex}\renewcommand{\arraystretch}{0.77}%
+{\scriptsize\setlength{\tabcolsep}{2.7pt}\setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.25ex}\renewcommand{\arraystretch}{0.86}%
 \begin{tabular}{llccccc}
 \toprule
 Benchmark & Method & MC & Ep. & Params & Train / Infer & $\mathrm{RelL}_2(\mathbb{E})$ / $\mathrm{RelL}_2(\mathrm{Var})$ / $W_1(T)$ \\
@@ -970,7 +972,7 @@ $K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathb
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Post-warmup steady-state CPU iteration scaling up to $J = 560$.} Evaluates $r = \max(128, J)$ on 1D advection--diffusion, confirming invariant trunk \texttt{jvp} cost (\textbf{bold} = best speedup).}
+\caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$} ($r = \max(128, J)$ on Adv.--Diff.; \textbf{bold} = best speedup).}
 \label{tab:steady_ad_app}
 {\scriptsize\setlength{\tabcolsep}{4.0pt}\renewcommand{\arraystretch}{0.92}%
 \begin{tabular}{cccccc}

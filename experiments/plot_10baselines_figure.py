@@ -19,18 +19,18 @@ mpl.rcParams.update(
         "ps.fonttype": 42,
         "font.family": "Times New Roman",
         "mathtext.fontset": "stix",
-        "font.size": 10.0,
+        "font.size": 10.6,
         "text.color": "#000000",
         "axes.labelcolor": "#000000",
         "axes.titlecolor": "#000000",
         "axes.edgecolor": "#000000",
-        "axes.titlesize": 10.0,
+        "axes.titlesize": 10.6,
         "axes.titleweight": "bold",
-        "axes.labelsize": 9.8,
+        "axes.labelsize": 10.4,
         "xtick.color": "#000000",
         "ytick.color": "#000000",
-        "xtick.labelsize": 9.0,
-        "ytick.labelsize": 9.0,
+        "xtick.labelsize": 9.6,
+        "ytick.labelsize": 9.6,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.major.size": 3.6,
@@ -209,15 +209,15 @@ def main() -> None:
     adv = np.load(data_dir / "responses_advdiff.npz")
     bur = np.load(data_dir / "responses_burgers.npz")
 
-    fig = plt.figure(figsize=(8.50, 6.85))
+    fig = plt.figure(figsize=(8.50, 6.55))
     gs = GridSpec(
         2,
         2,
         figure=fig,
-        hspace=0.33,
+        hspace=0.35,
         wspace=0.22,
-        top=0.835,
-        bottom=0.075,
+        top=0.825,
+        bottom=0.078,
         left=0.082,
         right=0.985,
     )
@@ -309,7 +309,7 @@ def main() -> None:
         transform=ax_ins.transAxes,
         ha="center",
         va="top",
-        fontsize=7.2,
+        fontsize=8.0,
         fontweight="bold",
         color="#000000",
         bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none", alpha=0.92),
@@ -318,7 +318,7 @@ def main() -> None:
     ax_ins.set_xticks([0.0, 0.5, 1.0])
     ax_ins.set_xticklabels(["0", "0.5", "1"])
     ax_ins.set_yticks([0.1, 0.2, 0.3])
-    ax_ins.tick_params(labelsize=6.8, direction="in", top=True, right=True)
+    ax_ins.tick_params(labelsize=7.6, direction="in", top=True, right=True)
     for lbl in ax_ins.get_xticklabels() + ax_ins.get_yticklabels():
         lbl.set_bbox(dict(boxstyle="square,pad=0.06", facecolor="white", edgecolor="none", alpha=0.96))
     ax_ins.grid(True, alpha=0.3)
@@ -335,8 +335,8 @@ def main() -> None:
         bbox_to_anchor=(0.515, 0.992),
         ncol=4,
         frameon=False,
-        fontsize=8.6,
-        columnspacing=1.0,
+        fontsize=9.2,
+        columnspacing=0.95,
         handlelength=2.1,
         handletextpad=0.45,
     )
