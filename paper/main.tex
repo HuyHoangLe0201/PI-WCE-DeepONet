@@ -54,7 +54,7 @@
             country={Vietnam}}
 
 \begin{abstract}
-Learning solution operators and quantifying uncertainty for stochastic partial differential equations driven by spectrally projected white and multiplicative noise without Monte Carlo training data remains computationally challenging. Pathwise physics-informed operators break down along non-differentiable Brownian trajectories and suffer from spurious drift under smooth noise truncations, whereas supervised Wiener--Chaos neural operators require large simulated trajectory datasets and degrade under out-of-distribution noise intensities. Here we project the stochastic governing equation onto orthonormal Wick--Hermite polynomials and train a separable, chaos-conditioned operator network directly on the resulting deterministic propagator system. Spectral initial-condition lifting onto the sensor interpolant, noise-amplitude scaling, and causal Parseval weighting keep physical residuals balanced across the entire chaos hierarchy without simulated trajectories. Coordinate-separable trunks differentiated via forward-mode automatic differentiation decouple trunk derivative cost from the chaos mode count, substantially accelerating training while lowering device memory consumption relative to reverse-mode differentiation. Once trained, a single forward pass yields closed-form mean, variance, and covariance predictions, together with lightweight Gaussian-sample chaos reconstructions for terminal density estimation. These predictions generalize reliably across tested one- and two-dimensional periodic linear advection--diffusion, nonlinear Burgers, and cubic Allen--Cahn dynamics under out-of-distribution noise intensities.
+Learning solution operators and quantifying uncertainty for stochastic partial differential equations driven by spectrally projected white and multiplicative noise without Monte Carlo training data remains computationally challenging. Pathwise physics-informed operators break down along non-differentiable Brownian trajectories and suffer from spurious drift under smooth noise truncations, whereas supervised Wiener--Chaos neural operators require large simulated trajectory datasets and degrade under out-of-distribution noise intensities. Here we project the stochastic governing equation onto orthonormal Wick--Hermite polynomials and train a separable, chaos-conditioned operator network directly on the resulting deterministic propagator system. Spectral initial-condition lifting onto the sensor interpolant, noise-amplitude scaling, and causal Parseval weighting keep physical residuals balanced across the entire chaos hierarchy without simulated trajectories. Coordinate-separable trunks differentiated via forward-mode automatic differentiation decouple trunk derivative cost from the chaos mode count, substantially accelerating training while lowering device memory consumption relative to reverse-mode differentiation. Once trained, a single forward pass yields closed-form mean, variance, and covariance predictions, together with lightweight Gaussian-sample chaos reconstructions for terminal density estimation. These predictions generalize reliably across tested one- and two-dimensional periodic linear advection--diffusion, cubic Allen--Cahn, and one-dimensional Burgers dynamics under out-of-distribution noise intensities.
 \end{abstract}
 
 \begin{keywords}
@@ -126,7 +126,7 @@ Accordingly, our novelty does not lie in inventing a generic Wiener--Chaos neura
 \begin{enumerate}
     \item We couple a chaos-conditioned DeepONet to the deterministic It\^o--Wick WCE propagator with sparse Feldheim closures and establish Bochner--Wiener approximation (Theorem~\ref{thm:universal}), a priori $L^2$ stability (Proposition~\ref{prop:stability}), and variance error decomposition (Proposition~\ref{prop:error_decomp}).
     \item We resolve cross-order stiffness via trigonometric IC lifting, noise scaling, three-tier decoupling, triangular stop-gradients, and causal Parseval weighting (Proposition~\ref{prop:scaling}), while forward-mode AD and an orthogonal chaos head decouple trunk differentiation cost from mode count (Proposition~\ref{prop:complexity}).
-    \item Across one-dimensional advection--diffusion, Burgers, and Allen--Cahn SPDEs plus a two-dimensional periodic multiplicative extension, PI-WCE-DeepONet outperforms tested baselines under OOD noise while delivering large central processing unit (CPU) and memory speedups across high chaos dimensions (Section~\ref{sec:experiments}).
+    \item Across one-dimensional advection--diffusion, Burgers, and Allen--Cahn SPDEs plus two-dimensional periodic linear and cubic nonlinear multiplicative extensions, PI-WCE-DeepONet outperforms tested baselines under OOD noise while delivering large central processing unit (CPU) and memory speedups across high chaos dimensions (Section~\ref{sec:experiments}).
 \end{enumerate}
 
 Sections~\ref{sec:math}--\ref{sec:method} formulate the WCE propagator, network architecture, and theory; Section~\ref{sec:experiments} reports experiments, and Sections~\ref{sec:discussion}--\ref{sec:conclusions} conclude.
@@ -169,7 +169,7 @@ Assume $u(x, t, \cdot) \in L^2(\mathcal{W}, \mathbb{P})$ is adapted to the filtr
     \partial_t u_{\bm{\gamma}}(x, t) = \mathcal{A}(x; \bm{\theta}) u_{\bm{\gamma}}(x, t) + \mathcal{N}_{\bm{\gamma}}\big(\{u_{\bm{\alpha}}\}_{|\bm{\alpha}| \le P}\big) + \sigma \sum_{m:\,\gamma_m \ge 1} \sqrt{\gamma_m}\, \psi_m(x, t)\, g_{\bm{\gamma} - \bm{\epsilon}_m}(x, t),
     \label{eq:propagator}
 \end{equation}
-for all $\bm{\gamma} \in \mathcal{J}_{M, P}$, with deterministic initial conditions
+for every $\bm{\gamma} \in \mathcal{J}_{M, P}$, with initial conditions
 \begin{equation}
     u_{\bm{0}}(x, 0) = u_0(x), \qquad u_{\bm{\gamma}}(x, 0) = 0 \quad \text{for all } |\bm{\gamma}| \ge 1,
     \label{eq:propagator_ic}
@@ -302,7 +302,7 @@ where $\tilde{u}_{\bm{\alpha}}$ is Eq.~\eqref{eq:cp_deeponet} or Eq.~\eqref{eq:t
 Induction on $|\bm{\alpha}|$ in Eq.~\eqref{eq:propagator} shows each stochastic step adds one factor of $\sigma$ and smooth integration adds $t$, while $C_{\bm{\beta}\bm{\delta}\bm{\alpha}} \neq 0$ requires $|\bm{\beta}| + |\bm{\delta}| \ge |\bm{\alpha}|$. Evaluating Eq.~\eqref{eq:lifted_ansatz} at $t=0$ enforces Eq.~\eqref{eq:propagator_ic} identically, and substituting $\hat{u}_{\bm{\gamma}} = t\sigma^{|\bm{\gamma}|}\tilde{u}_{\bm{\gamma}}$ cancels $\sigma^{|\bm{\gamma}|}$ across linear, stochastic, and polynomial terms identically, restoring balanced cross-order gradients (Section~\ref{sec:ablations}; full proof in Appendix~\ref{app:proofs}).
 \end{proof}
 
-Thus Eq.~\eqref{eq:lifted_ansatz} satisfies the initial condition identically on the interpolant $\mathcal{I}_{N_s}[u_0]$ (exact for periodic harmonics up to $N_s / 2$, and bounded by $\|u_0 - \mathcal{I}_{N_s}[u_0]\|_{L^2}$ in Proposition~\ref{prop:stability} otherwise), while $\partial_x \mathcal{I}_{N_s}[u_0]$ and $\partial_{xx} \mathcal{I}_{N_s}[u_0]$ are evaluated analytically via the fast Fourier transform (FFT) without finite-difference error.
+Thus Eq.~\eqref{eq:lifted_ansatz} satisfies the initial condition identically on $\mathcal{I}_{N_s}[u_0]$, which is exact up to harmonic $N_s / 2$ and bounded by Proposition~\ref{prop:stability} otherwise. Spatial derivatives $\partial_x \mathcal{I}_{N_s}[u_0]$ and $\partial_{xx} \mathcal{I}_{N_s}[u_0]$ evaluate analytically via the fast Fourier transform (FFT) without finite-difference error.
 
 \subsection{Separable Forward-Mode Automatic Differentiation}
 \label{sec:ad_complexity}
@@ -413,7 +413,7 @@ Like universal approximation results for DeepONets and PINNs~\cite{lu2021learnin
 
 \begin{proposition}[A Priori Residual-to-Error Stability of the Truncated WCE Propagator]
 \label{prop:stability}
-Let $u_{M, P}$ satisfy the $(M, P)$-truncated system~\eqref{eq:propagator}--\eqref{eq:propagator_ic} on $\Omega \times [0, T]$ with periodic boundary conditions for additive ($g(u)=1$) or linear multiplicative ($g(u)=u$) forcing and linear advection--diffusion, quadratic Burgers, or truncated-cubic Allen--Cahn drift, and let $\hat{u}_{M, P}$ be a lifted prediction~\eqref{eq:lifted_ansatz} with residuals $\mathcal{R}_{\bm{\gamma}} = \sigma^{|\bm{\gamma}|}\widetilde{\mathcal{R}}_{\bm{\gamma}}$ in Eq.~\eqref{eq:rescaled_residual}. Assume coercivity $\langle \mathcal{A} w, w \rangle_{L^2(\Omega)} \le -\nu_0 \|\partial_x w\|_{L^2(\Omega)}^2 + C_{\mathcal{A}}\|w\|_{L^2(\Omega)}^2$ ($\nu_0 > 0$ and $C_{\mathcal{A}} \ge 0$), bounded noise bases $M_\psi \equiv \max_{1 \le m \le M} \|\psi_m\|_{L^\infty(\Omega \times [0, T])} < \infty$, and finite chaos energy $\max(\|u_{M, P}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))},\, \|\hat{u}_{M, P}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))}) \le R_2$. Then for all $t \in [0, T]$,
+Let $u_{M, P}$ satisfy the $(M, P)$-truncated system~\eqref{eq:propagator}--\eqref{eq:propagator_ic} on $\Omega \times [0, T]$ with periodic boundary conditions for additive ($g(u)=1$) or linear multiplicative ($g(u)=u$) forcing under linear advection--diffusion, quadratic Burgers, or truncated-cubic Allen--Cahn drift. Let $\hat{u}_{M, P}$ be a lifted prediction~\eqref{eq:lifted_ansatz} with residuals $\mathcal{R}_{\bm{\gamma}} = \sigma^{|\bm{\gamma}|}\widetilde{\mathcal{R}}_{\bm{\gamma}}$ in Eq.~\eqref{eq:rescaled_residual}. Assume coercivity $\langle \mathcal{A} w, w \rangle_{L^2(\Omega)} \le -\nu_0 \|\partial_x w\|_{L^2(\Omega)}^2 + C_{\mathcal{A}}\|w\|_{L^2(\Omega)}^2$ ($\nu_0 > 0$ and $C_{\mathcal{A}} \ge 0$), bounded noise bases $M_\psi \equiv \max_{1 \le m \le M} \|\psi_m\|_{L^\infty(\Omega \times [0, T])} < \infty$, and finite chaos energy $\max(\|u_{M, P}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))},\, \|\hat{u}_{M, P}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))}) \le R_2$. Then for all $t \in [0, T]$,
 \begin{equation}
     \mathbb{E}\left[\big\|u_{M, P}(\cdot, t) - \hat{u}_{M, P}(\cdot, t)\big\|_{L^2(\Omega)}^2\right] \le e^{\Lambda_{\mathrm{stab}} t} \left(\big\|u_0 - \mathcal{I}_{N_s}[u_0]\big\|_{L^2(\Omega)}^2 + \int_0^t \sum_{\bm{\gamma} \in \mathcal{J}_{M, P}} \sigma^{2|\bm{\gamma}|} \big\|\widetilde{\mathcal{R}}_{\bm{\gamma}}(\cdot, s)\big\|_{L^2(\Omega)}^2 \, ds\right),
     \label{eq:apriori_stability}
@@ -527,7 +527,7 @@ trained label-free over $(v, \nu, \sigma) \in [0.2, 1.0] \times [0.02, 0.10] \ti
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.56\textwidth]{figures/fig2_benchmark1_modal.pdf}
+    \includegraphics[width=0.50\textwidth]{figures/fig2_benchmark1_modal.pdf}
     \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2$ standard deviation ($\mathrm{SD}$) envelopes on test IC seed $15$ vs.\ $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ vs.\ Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
     \label{fig:bench1}
 \end{figure}
@@ -544,13 +544,13 @@ trained label-free over $(\nu, \sigma) \in [0.02, 0.08] \times [0.05, 0.20]$ at 
     \partial_t u_{\bm{0}} + u_{\bm{0}}\,\partial_x u_{\bm{0}} - \nu\,\partial_{xx} u_{\bm{0}} = -\frac{1}{2}\,\partial_x \left(\sum_{\bm{\alpha} \in \mathcal{J}_{M, P} \setminus \{\bm{0}\}} u_{\bm{\alpha}}(x, t)^2\right) = -\frac{1}{2}\,\partial_x \mathrm{Var}[u_{M, P}(x, t)].
     \label{eq:reynolds_burgers}
 \end{equation}
-In Eq.~\eqref{eq:reynolds_burgers}, multiplicative noise shifts the mean solely via $-\frac{1}{2}\partial_x \mathrm{Var}[u_{M, P}]$, while quadratic triads cascade energy into order-$2$ modes across steepening shocks. Comparing in-distribution $(\nu, \sigma) = (0.04, 0.15)$ against $50\%$ higher OOD noise $(0.03, 0.30)$ (Table~\ref{tab:main_results} and Fig.~\ref{fig:burgers}), v3 cuts in-distribution mean error by $9.0\times$ and $W_1(T)$ by $6.3\times$ over fixed-grid v2 without trajectory labels. Under the OOD noise jump, WCE-NO overshoots variance and pathwise KL-PI-DeepONet diverges across steepening fronts due to inexact drift cancellation. By contrast, physical-residual-selected v3 holds OOD variance error to $0.2307$ ($0.1034$ terminal), lowers $W_1(T)$ by $8.4\times$ vs.\ WCE-NO and $17.7\times$ vs.\ KL-PI-DeepONet, and accelerates CPU inference by $220.8\times$ vs.\ classical WCE (while v1 achieves $> 210\times$ GPU speedup vs.\ MC). Table~\ref{tab:main_results} also reveals a selection trade-off: physical-residual selection minimizes variance in both regimes and lowers in-distribution mean error $2.7\times$, whereas $\sigma$-normalized selection retains slightly lower OOD terminal mean error ($0.0117$ vs.\ $0.0297$) and OOD $W_1(T)$.
+In Eq.~\eqref{eq:reynolds_burgers}, multiplicative noise shifts the mean solely via $-\frac{1}{2}\partial_x \mathrm{Var}[u_{M, P}]$, while quadratic triads cascade energy into order-$2$ modes across steepening shocks. Comparing in-distribution $(\nu, \sigma) = (0.04, 0.15)$ against $50\%$ higher OOD noise $(0.03, 0.30)$ (Table~\ref{tab:main_results} and Fig.~\ref{fig:burgers}), v3 cuts in-distribution mean error by $9.0\times$ and $W_1(T)$ by $6.3\times$ over fixed-grid v2 without trajectory labels. Under the OOD noise jump, WCE-NO overshoots variance and pathwise KL-PI-DeepONet diverges across steepening fronts due to inexact drift cancellation. By contrast, physical-residual-selected v3 holds OOD variance error to $0.2307$ ($0.1034$ terminal), lowers $W_1(T)$ by $8.4\times$ vs.\ WCE-NO and $17.7\times$ vs.\ KL-PI-DeepONet, and accelerates CPU inference by $220.8\times$ vs.\ classical WCE. Lightweight v1 achieves $> 210\times$ GPU speedup over MC. Table~\ref{tab:main_results} also reveals a selection trade-off: physical-residual selection minimizes variance in both regimes and lowers in-distribution mean error $2.7\times$, whereas $\sigma$-normalized selection retains slightly lower OOD terminal mean error ($0.0117$ vs.\ $0.0297$) and OOD $W_1(T)$.
 
 Full-grid Burgers variance errors remain $0.2032$ in-distribution and $0.2307$ OOD because steep shocks concentrate energy in order-$2$ modes (Section~\ref{sec:error_attr}). Consequently, PI-WCE-DeepONet v3 on Burgers defines clear practical UQ usage boundaries. It is reliable for mean trajectories ($< 1.8\%$), terminal variance ($10.34\%$ OOD), and terminal quantiles ($W_1(T) = 0.0237$), whereas full space-time transient variance errors above $20\%$ indicate a shock-dominated regime requiring higher $(K_x, K_t, P)$ or shock-capturing regularization. Classical WCE sweeps in Appendix~\ref{app:wce_scaling} verify that refining $(K_t, P)$ to $(3, 7, 2)$ ($J=253$) lowers full-grid OOD variance error from $0.0806$ to $0.0642$, while raising chaos order to $P = 3$ ($J=455$) cuts terminal variance error from $0.0621$ to $0.0355$.
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.53\textwidth]{figures/fig3_burgers_comparison.pdf}
+    \includegraphics[width=0.47\textwidth]{figures/fig3_burgers_comparison.pdf}
     \caption{\textbf{OOD generalization on 1D stochastic Burgers ($M=15, J=136, \sigma=0.30$).} (a) Terminal expectation and $\pm 1, \pm 2\,\mathrm{SD}$ bands for PI-WCE v3 (seed $42$) vs.\ $3{,}000$-path MC and classical WCE; (b) terminal variance; (c) three-seed error distributions across baselines.}
     \label{fig:burgers}
 \end{figure}
@@ -573,7 +573,7 @@ To audit the omitted $P < |\bm{\beta}| \le 2P$ cubic closure error $\Delta(u^3)_
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.53\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
+    \includegraphics[width=0.47\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
     \caption{\textbf{Spatiotemporal dynamics and terminal densities on 1D stochastic Allen--Cahn ($\varepsilon=0.08, \sigma=0.12$; v3, seed $42$).} (a) Predicted mean $\mathbb{E}[\hat{u}(x, t)]$; (b) absolute error vs.\ $4{,}000$-path MC; (c) terminal profile with MC $\pm 1, \pm 2\,\mathrm{SD}$ bands; (d) kernel density estimates (KDEs) at $x_* \in \{0.25, 0.69\}$.}
     \label{fig:allencahn}
 \end{figure}
@@ -586,7 +586,7 @@ To separate $\mathcal{E}_{\mathrm{trunc}}$ from $\mathcal{E}_{\mathrm{approx}}$ 
 \centering
 \caption{\textbf{Classical-WCE truncation floor versus neural modal approximation across nonlinear SPDEs.} Three-seed v3 errors vs.\ deterministic classical WCE ($M=15, P=2$) and $10{,}000$-path MC ($\Delta t = 5\times 10^{-4}$) with order-$1, 2$ attribution.}
 \label{tab:classical_floor_broad}
-{\scriptsize\setlength{\tabcolsep}{2.4pt}%
+{\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.10ex}\setlength{\belowrulesep}{0.10ex}\renewcommand{\arraystretch}{0.78}%
 \begin{tabular}{llcccccc}
 \toprule
 Benchmark (Regime) & Comparison & $\mathrm{RelL}_2(\mathbb{E})$ & $\mathrm{RelL}_2(\mathrm{Var})$ & $\mathrm{RelL}_2(\mathrm{Var}_T)$ & $p=1$ & $p=2$ & $p=2$ Share \\
@@ -614,7 +614,7 @@ Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ $10^4$-MC & $0.0087 \pm 0.0020$ & $0.0
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.48\textwidth]{figures/fig8_generalization_diagnostics.pdf}
+    \includegraphics[width=0.39\textwidth]{figures/fig8_generalization_diagnostics.pdf}
     \caption{\textbf{Generalization boundaries, modal error breakdown, and steady-state AD scaling.} (a) Noise sweep $\sigma \in [0.10, 0.35]$ vs.\ $5{,}000$-path MC and classical WCE; (b) $20$-IC, pulse, and parameter-OOD errors; (c) per-order modal errors; (d) CPU scaling to $J=560$.}
     \label{fig:broad_gen}
 \end{figure}
@@ -625,7 +625,7 @@ Table~\ref{tab:broad_generalization} and Fig.~\ref{fig:broad_gen}(a, b) evaluate
 \centering
 \caption{\textbf{Broad operator generalization across unseen initial families, noise sweeps, and physical-parameter OOD shifts.} Three-seed v3 errors vs.\ classical WCE ($20$-IC, out-of-family ICs) and $5{,}000$-path MC ($\Delta t = 10^{-3}$, OOD parameters).}
 \label{tab:broad_generalization}
-{\scriptsize\setlength{\tabcolsep}{2.4pt}%
+{\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.10ex}\setlength{\belowrulesep}{0.10ex}\renewcommand{\arraystretch}{0.78}%
 \begin{tabular}{llcccc}
 \toprule
 Suite & Benchmark / Setting & $\mathrm{RelL}_2(\mathbb{E})$ & $\mathrm{RelL}_2(\mathrm{Var})$ & Median / Gap$^*$ & $W_1(T)$ / Ref. \\
@@ -663,7 +663,7 @@ Beyond accuracy, single-pass inference accelerates CPU deployment over vectorize
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.48\textwidth]{figures/fig7_10baselines_comparison.pdf}
+    \includegraphics[width=0.39\textwidth]{figures/fig7_10baselines_comparison.pdf}
     \caption{\textbf{Terminal spatial responses against MC, classical WCE, and ten baselines.} Top (a--b): 1D advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$); bottom (c--d): 1D Burgers OOD ($\nu=0.03, \sigma=0.30$), comparing $\mathbb{E}[u(x, T)]$ and $\mathrm{Var}[u(x, T)]$ for v3 (seed $42$) against ten surrogates.}
     \label{fig:10baselines}
 \end{figure}
@@ -690,14 +690,14 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.39\textwidth]{figures/fig5_scaling.pdf}
+    \includegraphics[width=0.32\textwidth]{figures/fig5_scaling.pdf}
     \caption{\textbf{Training latency and GPU VRAM scaling across chaos hierarchy size $J$ on Tesla T4.} (a) Per-iteration latency and (b) peak GPU VRAM up to $J=136$, showing a $14.4\times$ speedup and $19.7\times$ memory saving over monolithic reverse-mode AD.}
     \label{fig:scaling}
 \end{figure}
 
 \subsection{Controlled Architectural and Optimization Ablations}
 \label{sec:ablations}
-Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$), whereas hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ ratio). At $J = 136$ (cf.\ $J = 15$ in Fig.~\ref{fig:mechanism}(b)), unconstrained Adam on Orth-Init cuts order-$2$ off-diagonal cosine coherence from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn. Two module interactions also emerge. First, order-by-order curriculum (\texttt{Full}) trails simultaneous training (\texttt{No Curriculum}: $0.0960$ vs.\ $0.1188$ variance in Table~\ref{tab:ablation}) by allocating fewer epochs to order-$2$ modes. Second, in a three-seed $2 \times 2$ Burgers ablation ($M=6, J=28$ across $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradients (\texttt{StopGrad-NoCausal} vs.\ \texttt{NoStopGrad-NoCausal}) cut OOD mean ($0.502 \pm 0.026 \to 0.291 \pm 0.064$) and variance error ($0.952 \pm 0.008 \to 0.865 \pm 0.066$), whereas causal weighting ($\epsilon_c = 1.0$) slows short-horizon mean convergence.
+Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$). Hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ ratio). At $J = 136$ (cf.\ $J = 15$ in Fig.~\ref{fig:mechanism}(b)), unconstrained Adam on Orth-Init cuts order-$2$ off-diagonal cosine coherence from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn. Two module interactions also emerge. First, order-by-order curriculum (\texttt{Full}) trails simultaneous training (\texttt{No Curriculum}: $0.0960$ vs.\ $0.1188$ variance in Table~\ref{tab:ablation}) by allocating fewer epochs to order-$2$ modes. Second, in a three-seed $2 \times 2$ Burgers ablation ($M=6, J=28$ across $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradients (\texttt{StopGrad-NoCausal} vs.\ \texttt{NoStopGrad-NoCausal}) cut OOD mean ($0.502 \pm 0.026 \to 0.291 \pm 0.064$) and variance error ($0.952 \pm 0.008 \to 0.865 \pm 0.066$), whereas causal weighting ($\epsilon_c = 1.0$) slows short-horizon mean convergence.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -718,7 +718,7 @@ Soft IC Only (No spectral IC lifting / scaling) & $0.0357$ & $2.7780$ & $2.8142$
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.35\textwidth]{figures/fig6_ablation_decomposition.pdf}
+    \includegraphics[width=0.29\textwidth]{figures/fig6_ablation_decomposition.pdf}
     \caption{\textbf{Scale-stiffness ablation and two-source variance decomposition.} (a) Unlifted Soft-IC variance collapse vs.\ hard spectral IC lifting on Benchmark~1; (b) Allen--Cahn truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$ vs.\ neural variance error across $K_t \in \{2, 3, 5\}$.}
     \label{fig:ablation}
 \end{figure}
@@ -768,24 +768,33 @@ Latent Rank & $r = 256$ ($r > J$) & $(15, 136)$ & $681.4$ & $0.0620 / \mathbf{0.
 
 \subsection{Two-Dimensional Periodic Spatial Extension}
 \label{sec:2d_extension}
-We evaluate multi-dimensional scaling on 2D periodic multiplicative advection--diffusion, $du = (-v_x\partial_x u - v_y\partial_y u + \nu \Delta u)\,dt + \sigma u\,dW(t)$, over $\Omega = [0, 1)^2 \times (0, 0.5]$ at $(K_t, P) = (4, 2)$ with $J = 15$ modes. Factoring the trunk as $\tau_q^{(x)}(x)\tau_q^{(y)}(y)\tau_q^{(t)}(t)$ with 2D Fourier sensor lifting $\mathcal{I}_{N_s, N_s}[u_0](x, y)$ ($12 \times 12$ sensors) evaluates derivatives via 1D \texttt{jvp} in $\mathcal{O}((N_x + N_y + N_t) W_{\mathrm{tr}})$ trunk cost. Across three seeds ($42\text{--}44$ across $1{,}200$ epochs with $\sigma_{\mathrm{train}} \in [0.05, 0.25]$), our three-tier lifted operator (Table~\ref{tab:spde_2d}) generalizes on unseen $24 \times 24 \times 26$ fields and outperforms Soft-IC and $2{,}048$-path WCE-NO baselines under modal projection ($128$-path $1/\sqrt{128}$ projection noise) and Parseval moment matching. Under moment supervision, WCE-NO eliminates projection noise in-distribution ($22.12\%$ variance error), yet degrades at $\sigma = 0.35$ ($62.03\%$) and across $\sigma \in [0.10, 0.40]$ (Fig.~\ref{fig:spde_2d} in Appendix~\ref{app:wce_scaling}), while PI-WCE-DeepONet keeps $2.57\%$ mean, $11.61\%$ OOD variance ($8.78\%$ to $9.18\%$ vs.\ Exact WCE over $\sigma \in [0.10, 0.40]$), and $0.0346$ terminal $W_1$. CPU inference takes $35.3\,\mathrm{ms}$ vs.\ $46.8\text{--}55.9\,\mathrm{s}$ for $10{,}000$-path 2D Milstein-FFT MC ($\Delta t = 10^{-3}$). Separable \texttt{jvp} accelerates 2D steps over monolithic 3D AD ($14{\times}14{\times}10$ grid with $B = 6$) by $4.9\times$ at $J = 15$ ($145.6$ vs.\ $709.2\,\mathrm{ms}$), $12.2\times$ at $J = 55$ ($200.0$ vs.\ $2{,}444.3\,\mathrm{ms}$), and $28.1\times$ at $J = 136$ ($325.6$ vs.\ $9{,}160.6\,\mathrm{ms}$).
+We evaluate multi-dimensional scaling on two 2D periodic multiplicative SPDEs over $\Omega = [0, 1)^2 \times (0, 0.5]$ at $(K_t, P) = (4, 2)$ with $J = 15$ modes: linear advection--diffusion, $du = (-v_x\partial_x u - v_y\partial_y u + \nu \Delta u)\,dt + \sigma u\,dW(t)$, and cubic Allen--Cahn, $du = (\varepsilon^2 \Delta u + u - u^3)\,dt + \sigma u\,dW(t)$ with $N_{\mathrm{nnz}} = 155$ triples. Factoring the trunk as $\tau_q^{(x)}(x)\tau_q^{(y)}(y)\tau_q^{(t)}(t)$ with 2D Fourier sensor lifting $\mathcal{I}_{N_s, N_s}[u_0](x, y)$ over $12 \times 12$ sensors evaluates derivatives via 1D \texttt{jvp} in $\mathcal{O}((N_x + N_y + N_t) W_{\mathrm{tr}})$ trunk cost. On linear advection--diffusion ($1{,}200$ epochs, seeds $42\text{--}44$ over $\sigma_{\mathrm{train}} \in [0.05, 0.25]$), PI-WCE-DeepONet (Table~\ref{tab:spde_2d}) outperforms Soft-IC and $2{,}048$-path WCE-NO baselines on unseen $24 \times 24 \times 26$ fields. Moment-matched WCE-NO removes $128$-path projection noise in-distribution ($22.12\%$ variance error), yet degrades at $\sigma = 0.35$ (reaching $62.03\%$) and across $\sigma \in [0.10, 0.40]$ (Fig.~\ref{fig:spde_2d}, Appendix~\ref{app:wce_scaling}). By contrast, our model maintains $2.57\%$ mean, $11.61\%$ OOD variance ($8.78\%$ to $9.18\%$ vs.\ Exact WCE), and $0.0346$ terminal $W_1$, running in $35.3\,\mathrm{ms}$ on CPU vs.\ $46.8\text{--}55.9\,\mathrm{s}$ of $10^4$-MC. Separable \texttt{jvp} accelerates 2D steps over monolithic 3D AD ($14{\times}14{\times}10$ grid with $B = 6$) by $4.9\times$ at $J = 15$ (taking $145.6$ vs.\ $709.2\,\mathrm{ms}$), $12.2\times$ at $J = 55$ (taking $200.0$ vs.\ $2{,}444.3\,\mathrm{ms}$), and $28.1\times$ at $J = 136$ (taking $325.6$ vs.\ $9{,}160.6\,\mathrm{ms}$). On cubic 2D Allen--Cahn ($\varepsilon \in [0.04, 0.10]$ across $900$ epochs with triangular stop-gradients), our model attains $1.41\%$ in-distribution and $1.63\%$ OOD mean error with $11.83\%$ and $12.75\%$ variance error against $10^4$-MC ($7.48\%$ OOD variance gap vs.\ Classical 2D WCE), cutting OOD mean error $5.8\times$ vs.\ Soft-IC ($9.42\%$) and $6.8\times$ vs.\ WCE-NO ($11.06\%$ mean and $39.16\%$ variance) at $16.1\,\mathrm{ms}$ CPU inference vs.\ $49.4\text{--}50.2\,\mathrm{s}$ of MC.
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Two-dimensional periodic multiplicative SPDE benchmark ($\Omega = [0, 1)^2$, seeds $42$--$44$, $1{,}200$ epochs).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on $24 \times 24 \times 26$ fields against $10{,}000$-path 2D Milstein-FFT MC ($\Delta t = 10^{-3}$). Best neural values are \textbf{bold}.}
+\caption{\textbf{Two-dimensional periodic linear and nonlinear multiplicative SPDE benchmarks ($\Omega = [0, 1)^2$, seeds $42$--$44$).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on unseen $24 \times 24 \times 26$ fields against $10{,}000$-path 2D MC ($\Delta t = 10^{-3}$). Best neural values per block are \textbf{bold}.}
 \label{tab:spde_2d}
-{\fontsize{6.3pt}{7.4pt}\selectfont\setlength{\tabcolsep}{1.4pt}\setlength{\aboverulesep}{0.12ex}\setlength{\belowrulesep}{0.12ex}\renewcommand{\arraystretch}{0.74}%
+{\fontsize{6.2pt}{7.2pt}\selectfont\setlength{\tabcolsep}{1.3pt}\setlength{\aboverulesep}{0.10ex}\setlength{\belowrulesep}{0.10ex}\renewcommand{\arraystretch}{0.71}%
 \begin{tabular}{lcccc}
 \toprule
 Method (Config) & Params & Train (+MC) / Infer & In-Dist ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ & OOD $\sigma{=}0.35$ ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{(A) 2D Advection--Diffusion (Linear, $1{,}200$ epochs; $10^4$-MC runtime $46.8\text{--}55.9\,\mathrm{s}$)}} \\
 \midrule
 Classical WCE ($J{=}15$) & --- & --- / $46.8\text{--}55.9\,\mathrm{s}$ & $0.0010 / 0.0549 / 0.0082$ & $0.0008 / 0.0544 / 0.0111$ \\
 PI-WCE-DeepONet (Ours, 0 MC) & $349{,}872$ & $490.7\,\mathrm{s}$ / $35.3\,\mathrm{ms}$ & $\mathbf{0.0248{\pm}0.0031} / \mathbf{0.1111{\pm}0.0008} / \mathbf{0.0318{\pm}0.0041}$ & $\mathbf{0.0257{\pm}0.0033} / \mathbf{0.1161{\pm}0.0019} / \mathbf{0.0346{\pm}0.0047}$ \\
 PI-WCE (Soft-IC, 0 MC) & $124{,}544$ & $464.9\,\mathrm{s}$ / $15.3\,\mathrm{ms}$ & $0.0742{\pm}0.0007 / 0.2019{\pm}0.0207 / 0.0363{\pm}0.0017$ & $0.0802{\pm}0.0009 / 0.3124{\pm}0.0424 / 0.0455{\pm}0.0015$ \\
 WCE-NO (Moment, $2.0\text{k}$ MC) & $124{,}544$ & $99.6(+11.5)\,\mathrm{s}$ / $7.4\,\mathrm{ms}$ & $0.0670{\pm}0.0065 / 0.2212{\pm}0.0450 / 0.0448{\pm}0.0046$ & $0.0864{\pm}0.0064 / 0.6203{\pm}0.0380 / 0.1131{\pm}0.0066$ \\
 WCE-NO (Modal, $2.0\text{k}$ MC) & $124{,}544$ & $185.8(+11.5)\,\mathrm{s}$ / $21.4\,\mathrm{ms}$ & $0.0861{\pm}0.0096 / 9.7659{\pm}1.2257 / 0.1837{\pm}0.0159$ & $0.1115{\pm}0.0162 / 2.7820{\pm}0.1530 / 0.1357{\pm}0.0098$ \\
+\midrule
+\multicolumn{5}{l}{\textbf{(B) 2D Allen--Cahn (Cubic, $N_{\mathrm{nnz}}{=}155$, $900$ epochs; $10^4$-MC runtime $49.4\text{--}50.2\,\mathrm{s}$)}} \\
+\midrule
+Classical WCE ($J{=}15$) & --- & --- / $1.3\text{--}1.6\,\mathrm{s}$ & $0.0005 / 0.0974 / 0.0055$ & $0.0015 / 0.1160 / 0.0122$ \\
+PI-WCE-DeepONet (Ours, 0 MC) & $347{,}568$ & $421.5\,\mathrm{s}$ / $16.1\,\mathrm{ms}$ & $\mathbf{0.0141{\pm}0.0024} / \mathbf{0.1183{\pm}0.0026} / \mathbf{0.0165{\pm}0.0017}$ & $\mathbf{0.0163{\pm}0.0011} / \mathbf{0.1275{\pm}0.0007} / \mathbf{0.0273{\pm}0.0043}$ \\
+PI-WCE (Soft-IC, 0 MC) & $123{,}776$ & $135.6\,\mathrm{s}$ / $6.3\,\mathrm{ms}$ & $0.0928{\pm}0.0158 / 0.1247{\pm}0.0038 / 0.0366{\pm}0.0059$ & $0.0942{\pm}0.0148 / 0.2459{\pm}0.0351 / 0.0382{\pm}0.0057$ \\
+WCE-NO (Moment, $2.0\text{k}$ MC) & $123{,}776$ & $75.0(+6.5)\,\mathrm{s}$ / $7.2\,\mathrm{ms}$ & $0.0814{\pm}0.0048 / 0.3077{\pm}0.1659 / 0.0387{\pm}0.0003$ & $0.1106{\pm}0.0072 / 0.3916{\pm}0.1674 / 0.0606{\pm}0.0069$ \\
 \bottomrule
-\multicolumn{5}{l}{\scriptsize Ours vs.\ Exact 2D WCE ($\mathbb{E}/\mathrm{Var}$): $0.0249{\pm}0.0031 / 0.0893{\pm}0.0025$ (In-Dist) and $0.0257{\pm}0.0032 / 0.0920{\pm}0.0031$ (OOD).}
+\multicolumn{5}{l}{\scriptsize \makecell[l]{Ours vs.\ Exact/Classical 2D WCE ($\mathbb{E}/\mathrm{Var}$): $0.0249{\pm}0.0031 / 0.0893{\pm}0.0025$ (In-Dist) and $0.0257{\pm}0.0032 / 0.0920{\pm}0.0031$ (OOD) on (A); \\ $0.0141{\pm}0.0025 / 0.0713{\pm}0.0028$ (In-Dist) and $0.0156{\pm}0.0009 / 0.0748{\pm}0.0049$ (OOD) on (B).}}
 \end{tabular}%
 }
 \end{table}
@@ -797,16 +806,16 @@ WCE-NO (Modal, $2.0\text{k}$ MC) & $124{,}544$ & $185.8(+11.5)\,\mathrm{s}$ / $2
 
 Proposition~\ref{prop:error_decomp} explains the diverging variance behavior across benchmarks. Under exact Galerkin truncation ($\mathcal{E}_{\mathrm{approx}} \equiv 0$), $\mathcal{E}_{\mathrm{trunc}} \ge 0$ creates an under-dispersion floor against MC~\cite{hou2006wiener,wan2005adaptive} that shrinks under $(K_x, K_t, P)$ refinement (Appendix~\ref{app:wce_scaling}). In diffusive Allen--Cahn and advection--diffusion flows, v3 saturates this classical floor. In Burgers turbulence, steep shocks amplify second-order modal gradients and mark transient full-grid variance ($20.32\text{--}23.07\%$) as a regime boundary needing higher $(K_x, K_t, P)$ or shock capturing. Classical WCE refinement cuts OOD variance error to $0.0642$ at $K_t=7$ and terminal error to $0.0355$ at $P=3$ (Appendix~\ref{app:wce_scaling}). Terminal quantiles stay accurate because $u_{\bm{0}}$ and Eq.~\eqref{eq:time_basis} avoid $N_2$-fold dilution.
 
-Beyond our 1D benchmarks and linear 2D validation ($P = 2$), three extensions remain open. First, global WCE suffers secular growth as $T \to \infty$ ($K_t \propto T$)~\cite{wan2005adaptive,hou2006wiener}; unlike single-instance solvers~\cite{zhang2020learning}, an operator over $\mathcal{U}_0$ supports zero-retraining Markovian rollouts over $S$ windows $[t_s, t_{s+1}]$ ($\Delta T = T_{\mathrm{long}}/S$) with fresh increments $\bm{\xi}^{(s)} \sim \mathcal{N}(\bm{0}, \bm{I}_M)$ via
+Beyond single-window 1D benchmarks and our 2D validation ($P = 2$), three extensions highlight verified capabilities and open boundaries. First, global WCE suffers secular growth as $T \to \infty$ ($K_t \propto T$)~\cite{wan2005adaptive,hou2006wiener}; unlike single-instance solvers~\cite{zhang2020learning}, an operator over $\mathcal{U}_0$ supports zero-retraining Markovian rollouts over $S$ windows $[t_s, t_{s+1}]$ ($\Delta T = T_{\mathrm{long}}/S$) with fresh increments $\bm{\xi}^{(s)} \sim \mathcal{N}(\bm{0}, \bm{I}_M)$ via
 \begin{equation}
     \hat{u}^{(s+1)}(x, t_s + \tilde{t}, \omega) = \sum_{\bm{\alpha} \in \mathcal{J}_{M, P}} \hat{u}_{\bm{\alpha}}\left(x, \tilde{t};\; \hat{u}^{(s)}(\cdot, t_s, \omega),\, \bm{\theta}\right) H_{\bm{\alpha}}\big(\bm{\xi}^{(s)}(\omega)\big), \qquad \tilde{t} \in [0, \Delta T],
     \label{eq:markov_rollout}
 \end{equation}
-restarting Eq.~\eqref{eq:markov_rollout} from order $0$ at fixed $(M, P)$ while dissipation curbs drift. Second, while Section~\ref{sec:2d_extension} validates $\bm{\tau}^{(x)} \odot \bm{\tau}^{(y)} \odot \bm{\tau}^{(t)}$~\cite{mandl2024separable} on linear 2D SPDEs at $\mathcal{O}((\sum_{\ell=1}^d N_{x_\ell} + N_t) W_{\mathrm{tr}})$ trunk cost, nonlinear multi-dimensional turbulence and Da Prato--Debussche renormalization for singular $\Phi_2^4$ equations~\cite{daprato2003strong,holden2010stochastic,hairer2014theory,lototsky2017stochastic} remain untested. Third, non-polynomial drift requires local polynomial expansion or $\bm{\xi}$-quadrature.
+restarting Eq.~\eqref{eq:markov_rollout} from order $0$ at fixed $(M, P)$. Across three pre-trained seeds without retraining (Appendix~\ref{app:wce_scaling}), Eq.~\eqref{eq:markov_rollout} achieves $0.75\%$ mean and $6.23\%$ variance error on OOD advection--diffusion ($T_{\mathrm{long}} = 4.0, S = 4$) and cuts Allen--Cahn variance error by $2.7\times$ in-distribution ($8.97\%$ vs.\ $24.32\%$) and $3.1\times$ OOD ($7.24\%$ vs.\ $22.38\%$) at $T_{\mathrm{long}} = 3.0$ ($S = 3$). Unlike direct neural $t$-extrapolation ($> 480\%$ variance error), multi-window rollout avoids secular growth whenever trajectories stay inside $\mathcal{U}_0$. Second, while Section~\ref{sec:2d_extension} validates $\bm{\tau}^{(x)} \odot \bm{\tau}^{(y)} \odot \bm{\tau}^{(t)}$~\cite{mandl2024separable} on linear and cubic 2D multiplicative SPDEs, multi-dimensional turbulence under space-time white noise and Da Prato--Debussche renormalization for singular $\Phi_2^4$ equations~\cite{daprato2003strong,holden2010stochastic,hairer2014theory,lototsky2017stochastic} remain open. Third, non-polynomial drift requires local expansion or $\bm{\xi}$-quadrature.
 
 \section{Conclusion}
 \label{sec:conclusions}
-PI-WCE-DeepONet learns parametric SPDE operators without simulated training trajectories via the deterministic It\^o--Wick WCE propagator and a separable DeepONet. Spectral IC lifting, $\sigma^{|\bm{\alpha}|}$ scaling, \texttt{jvp} trunk AD ($J \le 560$), and causal Parseval loss with triangular stop-gradients resolve stiffness and dilution. Across 1D benchmarks and the 2D extension, PI-WCE-DeepONet outperforms WCE-NO and KL-PI-DeepONet, gives closed-form Parseval moments with lightweight Gaussian-sample densities, saturates the diffusive WCE floor, and accelerates CPU queries. Shock-zone Burgers variance ($20.32\text{--}23.07\%$) and low-viscosity OOD regimes remain active boundaries.
+PI-WCE-DeepONet learns parametric SPDE operators without simulated training trajectories via the deterministic It\^o--Wick WCE propagator and a separable DeepONet. Spectral IC lifting, $\sigma^{|\bm{\alpha}|}$ scaling, \texttt{jvp} trunk AD ($J \le 560$), and causal Parseval loss with triangular stop-gradients resolve stiffness and dilution. Across 1D benchmarks, 2D linear and cubic extensions, and zero-retraining multi-window rollouts, PI-WCE-DeepONet outperforms WCE-NO and KL-PI-DeepONet, delivers closed-form Parseval moments with lightweight Gaussian-sample densities, saturates the diffusive WCE floor, and accelerates CPU queries. Shock-zone Burgers variance ($20.32\text{--}23.07\%$) and low-viscosity OOD regimes remain active boundaries.
 
 \section*{CRediT authorship contribution statement}
 Author Name: Conceptualization, Methodology, Formal analysis, Software, Validation, Investigation, Visualization, Writing -- original draft, Writing -- review \& editing.
@@ -820,6 +829,11 @@ The open-source Python library \texttt{pi\_wce\_deeponet}, pseudo-spectral MC re
 %% ============================================================================
 \clearpage
 \appendix
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 \section{Proofs of Theoretical Results}
 \label{app:proofs}
 
@@ -890,7 +904,7 @@ MC reference ensembles on $\Omega = [0, 1)$ with $N_x = 64$ and $\Delta t = 10^{
 \centering
 \caption{\textbf{Summary of WCE truncation, network architecture, and training hyperparameters across benchmarks.}}
 \label{tab:hyperparams}
-{\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.78}%
+{\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.68}%
 \begin{tabular}{lccc}
 \toprule
 Hyperparameter / Setting & Bench.\ 1 (Adv.--Diff.\ v3) & Bench.\ 2 (Burgers v3) & Bench.\ 3 (Allen--Cahn v3 / v2) \\
@@ -918,7 +932,7 @@ Reference MC $N_{\mathrm{MC}}$ ($\Delta t$) & $3{,}000$ ($10^{-3}$) (v1: $10{,}0
 \centering
 \caption{\textbf{Monte Carlo convergence and $200$-resample audit.} Errors vs.\ Exact WCE / $20\text{k}$-MC ($\Delta t = 5{\times}10^{-4}$).}
 \label{tab:mc_convergence}
-{\scriptsize\setlength{\tabcolsep}{2.6pt}\setlength{\aboverulesep}{0.16ex}\setlength{\belowrulesep}{0.16ex}\renewcommand{\arraystretch}{0.76}%
+{\scriptsize\setlength{\tabcolsep}{2.6pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.68}%
 \begin{tabular}{lcccccc}
 \toprule
 Benchmark (Regime) & $(N_{\mathrm{MC}}, \Delta t)$ & $\mathrm{RelL}_2(\mathbb{E})$ & $\mathrm{RelL}_2(\mathrm{Var})$ & $\mathrm{RelL}_2(\mathrm{Var}_T)$ & Mean Std.\ Err. & Var Std.\ Err.\ ($95\%$ Band) \\
@@ -953,7 +967,7 @@ Over $B_{\mathrm{val}} = 8$ profiles ($64 \times 101$ grid), define the unweight
 \centering
 \caption{\textbf{Three-seed $2\times 2$ Burgers stop-gradient and causal ablation.} Trained $300$ epochs ($M=6, J=28$, seeds $42$--$44$; \textbf{bold} = best).}
 \label{tab:stopgrad_factorial}
-{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.76}%
+{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.68}%
 \begin{tabular}{lccccc}
 \toprule
 Variant & Stop-Grad & Causal $\epsilon_c$ & In-Dist $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & OOD $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & OOD $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ \\
@@ -971,7 +985,7 @@ Variant & Stop-Grad & Causal $\epsilon_c$ & In-Dist $\mathrm{RelL}_2(\mathbb{E})
 \centering
 \caption{\textbf{Label-free validation Spearman $\rho$ on 1D Burgers v3.} Rank correlation vs.\ classical-WCE errors (\textbf{bold} = best).}
 \label{tab:val_metric_study}
-{\scriptsize\setlength{\tabcolsep}{3.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.76}%
+{\scriptsize\setlength{\tabcolsep}{3.0pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.68}%
 \begin{tabular}{lcccccc}
 \toprule
 Candidate Validation Metric & \makecell{$\rho_{\mathrm{Var}}$ ($1$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Mean}}$ ($1$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Var}}$ ($1$-IC \\ Seed 42, $N=11$)} & \makecell{$\rho_{\mathrm{Var}}$ ($10$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Mean}}$ ($10$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Var}}$ ($10$-IC \\ Seed 42, $N=11$)} \\
@@ -991,7 +1005,7 @@ Component $M_{2, p=2}$ (order-$2$) & $-0.64$ & $-0.50$ & $-0.74$ & --- & --- & -
 \centering
 \caption{\textbf{Complete $11$-model fairness suite (seed $42$, Tesla T4 GPU).} Metrics matching Fig.~\ref{fig:10baselines} alongside offline CPU MC generation overhead (\textbf{bold} = best).}
 \label{tab:baselines_full}
-{\scriptsize\setlength{\tabcolsep}{2.2pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.73}%
+{\scriptsize\setlength{\tabcolsep}{2.2pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.67}%
 \begin{tabular}{llccccc}
 \toprule
 Benchmark & Method & MC & Ep. & Params & Train (+MC) / Infer & $\mathrm{RelL}_2(\mathbb{E})$ / $\mathrm{RelL}_2(\mathrm{Var})$ / $W_1(T)$ \\
@@ -1029,7 +1043,7 @@ Burgers (OOD $\sigma{=}0.30$) & Mean-Field PI-DeepONet & $0$ & $3\text{k}$ & $10
 \centering
 \caption{\textbf{Three-seed ($42$--$44$) and v3-matched-epoch fairness audit on $4{,}096$-path MC supervision.} Sample $\mathrm{mean} \pm \mathrm{std}$ on Test~0 and Burgers OOD $\sigma=0.30$ (\textbf{bold} = best).}
 \label{tab:multiseed_fairness}
-{\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.15ex}\setlength{\belowrulesep}{0.15ex}\renewcommand{\arraystretch}{0.73}%
+{\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.67}%
 \begin{tabular}{llccc}
 \toprule
 Benchmark & Method (Epochs) & $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ & $W_1(T) \downarrow$ \\
@@ -1051,15 +1065,40 @@ Burgers OOD & gPC-DeepONet ($3\text{k} / 8\text{k}$) & $0.2153{\pm}0.0620\,/\,0.
 \end{table}
 
 \FloatBarrier
-\subsection{Spatial-Noise Refinement, Steady-State AD Scaling, Classical WCE Convergence, and 2D Diagnostics}
+\subsection{Convergence, Scaling, Rollout, and 2D Diagnostics}
 \label{app:wce_scaling}
-Tables~\ref{tab:rank_kx5_app}, \ref{tab:steady_ad_app}, and~\ref{tab:multiaxis_wce} report rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence, steady-state CPU scaling up to $J = 560$, and multi-axis classical WCE convergence across $(K_x, K_t, P)$. Figure~\ref{fig:spde_2d} visualizes the two-dimensional OOD fields alongside continuous noise extrapolation across $\sigma \in [0.10, 0.40]$, and Fig.~\ref{fig:ac_closure} plots log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$.
+Tables~\ref{tab:markov_rollout}, \ref{tab:rank_kx5_app}, \ref{tab:steady_ad_app}, and~\ref{tab:multiaxis_wce} report three-seed zero-retraining Markovian multi-window rollouts (Eq.~\eqref{eq:markov_rollout}), rank-decoupled $K_x = 5$ ($J = 351$) convergence, steady-state CPU scaling up to $J = 560$, and multi-axis classical WCE convergence across $(K_x, K_t, P)$. Figure~\ref{fig:spde_2d} visualizes the two-dimensional OOD fields alongside continuous noise extrapolation across $\sigma \in [0.10, 0.40]$, and Fig.~\ref{fig:ac_closure} plots log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$.
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{\textbf{Zero-retraining multi-window Markovian operator rollout (Eq.~\eqref{eq:markov_rollout}, seeds $42$--$44$, $2{,}048$ draws/window).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on $T_{\mathrm{long}} \in \{3.0, 4.0\}$ vs.\ exact It\^o moments (Adv.--Diff.) and $10{,}000$-path MC (Allen--Cahn). Best neural values are \textbf{bold}.}
+\label{tab:markov_rollout}
+{\fontsize{6.2pt}{7.2pt}\selectfont\setlength{\tabcolsep}{1.8pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.68}%
+\begin{tabular}{llcccc}
+\toprule
+Benchmark (Horizon) & Method (Zero Retrain) & $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}_T) \downarrow$ & CPU Time \\
+\midrule
+Adv.--Diff.\ OOD ($\sigma{=}0.35, T{=}4, S{=}4$) & Single-Win WCE ($P{=}2$) & $0.0000$ & $0.0711$ & $0.0352$ & --- \\
+Adv.--Diff.\ OOD ($\sigma{=}0.35, T{=}4, S{=}4$) & Direct $t$-Extrap.\ (No Rollout) & $1.0656{\pm}0.2045$ & $4.8187{\pm}1.1739$ & $9.4515{\pm}3.1769$ & --- \\
+Adv.--Diff.\ OOD ($\sigma{=}0.35, T{=}4, S{=}4$) & \textbf{PI-WCE v3 Rollout} & $\mathbf{0.0075{\pm}0.0019}$ & $\mathbf{0.0623{\pm}0.0223}$ & $\mathbf{0.0586{\pm}0.0741}$ & $2.13\,\mathrm{s}$ \\
+\midrule
+Allen--Cahn In-Dist ($\sigma{=}0.20, T{=}3, S{=}3$) & Single-Win WCE ($P{=}2$) & $0.0100$ & $0.2432$ & $0.0164$ & --- \\
+Allen--Cahn In-Dist ($\sigma{=}0.20, T{=}3, S{=}3$) & Direct $t$-Extrap.\ (No Rollout) & $0.4530{\pm}0.0456$ & $23.1393{\pm}2.9419$ & $15.6331{\pm}1.4034$ & --- \\
+Allen--Cahn In-Dist ($\sigma{=}0.20, T{=}3, S{=}3$) & \textbf{PI-WCE v3 Rollout} & $\mathbf{0.0074{\pm}0.0003}$ & $\mathbf{0.0897{\pm}0.0061}$ & $\mathbf{0.0300{\pm}0.0049}$ & $18.49\,\mathrm{s}$ \\
+\midrule
+Allen--Cahn OOD ($\sigma{=}0.28, T{=}3, S{=}3$) & Single-Win WCE ($P{=}2$) & $0.0179$ & $0.2238$ & $0.0202$ & --- \\
+Allen--Cahn OOD ($\sigma{=}0.28, T{=}3, S{=}3$) & Direct $t$-Extrap.\ (No Rollout) & $0.4575{\pm}0.0462$ & $23.7669{\pm}3.0322$ & $15.5522{\pm}1.3696$ & --- \\
+Allen--Cahn OOD ($\sigma{=}0.28, T{=}3, S{=}3$) & \textbf{PI-WCE v3 Rollout} & $\mathbf{0.0156{\pm}0.0026}$ & $\mathbf{0.0724{\pm}0.0068}$ & $\mathbf{0.0561{\pm}0.0051}$ & $17.78\,\mathrm{s}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \begin{table}[pos=!htbp]
 \centering
 \caption{\textbf{Rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence on 1D advection--diffusion.} Trained $220$ epochs ($K_t = 5, P = 2$) vs.\ $K_x = 9$ classical reference (\textbf{bold} = best $K_x = 5$).}
 \label{tab:rank_kx5_app}
-{\scriptsize\setlength{\tabcolsep}{3.6pt}\setlength{\aboverulesep}{0.12ex}\setlength{\belowrulesep}{0.12ex}\renewcommand{\arraystretch}{0.72}%
+{\scriptsize\setlength{\tabcolsep}{3.6pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.67}%
 \begin{tabular}{lcccccc}
 \toprule
 Configuration & $(M, J)$ & Rank $r$ & $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ & WCE Floor vs.\ $K_x{=}9$ & Train Time \\
@@ -1076,7 +1115,7 @@ $K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathb
 \centering
 \caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$.} Timings at $r = \max(128, J)$ on Adv.--Diff.\ (\textbf{bold} = best speedup).}
 \label{tab:steady_ad_app}
-{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.12ex}\setlength{\belowrulesep}{0.12ex}\renewcommand{\arraystretch}{0.72}%
+{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.67}%
 \begin{tabular}{cccccc}
 \toprule
 $(M, P, J)$ & Rank $r$ & Sep.\ Total (ms) $\downarrow$ & Trunk \texttt{jvp} (ms) $\downarrow$ & Mono.\ Rev.\ AD (ms) $\downarrow$ & Speedup $\uparrow$ \\
@@ -1095,7 +1134,7 @@ $(13, 3, 560)$ & $560$ & $3{,}156.2$ & $81.4$ & $93{,}986.3$ & $\mathbf{29.8\tim
 \centering
 \caption{\textbf{Multi-axis Classical WCE convergence across $(K_x, K_t, P)$ on Burgers and Allen--Cahn.} Burgers OOD and Allen--Cahn In-Dist vs.\ $K_x=3$, $20\text{k}$-MC ($\Delta t=5\times 10^{-4}$); bottom vs.\ $K_x=9$, $10\text{k}$-MC.}
 \label{tab:multiaxis_wce}
-{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.12ex}\setlength{\belowrulesep}{0.12ex}\renewcommand{\arraystretch}{0.70}%
+{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.66}%
 \begin{tabular}{llccccc}
 \toprule
 Refinement Axis & Config $(K_x, K_t, P)$ & $(M, J)$ & Non-zero $N_{\mathrm{nnz}}$ & $\mathrm{RelL}_2(\mathbb{E})$ & $\mathrm{RelL}_2(\mathrm{Var})$ & $\mathrm{RelL}_2(\mathrm{Var}_T)$ \\
@@ -1119,22 +1158,22 @@ Spatial $K_x$ (vs.\ $K_x{=}9$) & $10^4$-MC $K_x=5 / 7$ & --- & --- & $0.0037 / 0
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.84\textwidth]{figures/fig10_spde_2d.pdf}
+    \includegraphics[width=0.72\textwidth]{figures/fig10_spde_2d.pdf}
     \caption{\textbf{Two-dimensional periodic multiplicative SPDE fields and continuous noise extrapolation ($\Omega = [0, 1)^2$, seed $42$).} (a--b) Predicted OOD ($\sigma = 0.35$) terminal mean $\mathbb{E}[\hat{u}]$ and variance $\mathrm{Var}[\hat{u}]$ with white dashed $10^4$-path MC iso-contours; (c) pointwise variance error $|\mathrm{Var}[\hat{u}] - \mathrm{Var}_{\mathrm{MC}}|$; (d) relative variance error across $\sigma \in [0.10, 0.40]$ vs.\ Exact 2D WCE.}
     \label{fig:spde_2d}
 \end{figure}
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.41\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
+    \includegraphics[width=0.34\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
     \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across noise intensity $\sigma$ and interface width $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ confirming $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative $L^2$ closure error confirming $\mathcal{O}(\sigma^4)$ ($p=1$) and $\mathcal{O}(\sigma^2)$ ($p=2$).}
     \label{fig:ac_closure}
 \end{figure}
 
 \FloatBarrier
 \begingroup
-\renewcommand{\bibfont}{\fontsize{7.4pt}{8.4pt}\selectfont}
-\setlength{\bibsep}{0.0pt plus 0.03pt}
+\renewcommand{\bibfont}{\fontsize{7.1pt}{7.9pt}\selectfont}
+\setlength{\bibsep}{0.0pt}
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
 \endgroup
