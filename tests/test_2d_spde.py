@@ -235,3 +235,39 @@ def test_2d_model_backward_and_grad_flow():
     for name, param in model.named_parameters():
         assert param.grad is not None, f"Missing grad for {name}"
         assert torch.isfinite(param.grad).all(), f"Non-finite grad for {name}"
+
+
+def test_2d_moment_matching_loss_and_grad():
+    """Verify moment-matching WCE-NO 2D training objective computes finite moments and gradients."""
+    torch.manual_seed(2)
+    idx_set = MultiIndexSet(num_modes_k=4, max_order_p=2)
+    cf = idx_set.features()
+    model = PIWCEDeepONet2D(
+        sensor_side=12,
+        param_dim=4,
+        chaos_feat_dim=cf.shape[-1],
+        num_modes=idx_set.num_indices,
+        order1_count=idx_set.k,
+        three_tier=False,
+        hard_ic=False,
+        r2=24,
+        branch_hidden_dims=(32, 32),
+        trunk_hidden_dims=(24, 24),
+        chaos_embed_dims=(16,),
+    )
+    xg = torch.linspace(0.0, 1.0, 9)[:-1]
+    tg = torch.linspace(0.0, 0.5, 5)
+    u0 = torch.randn(2, 12, 12)
+    theta = torch.zeros(2, 4)
+    target_mean = torch.randn(2, 8, 8, 5)
+    target_var = torch.rand(2, 8, 8, 5) * 0.1
+
+    pred = model(u0, theta, xg, xg, tg, cf, return_derivs=False)["u"]
+    mean_p = pred[:, 0]
+    var_p = (pred[:, 1:] ** 2).sum(dim=1)
+    loss = torch.nn.functional.mse_loss(mean_p, target_mean) + 5.0 * torch.nn.functional.mse_loss(var_p, target_var)
+    loss.backward()
+    assert torch.isfinite(loss)
+    for name, param in model.named_parameters():
+        assert param.grad is not None, f"Missing grad for {name}"
+        assert torch.isfinite(param.grad).all(), f"Non-finite grad for {name}"

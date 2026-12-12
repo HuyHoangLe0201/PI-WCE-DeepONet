@@ -356,7 +356,7 @@ def _generate_2d_mc_dataset(
     fx = 2.0 * math.pi * torch.fft.fftfreq(n_xy, d=1.0 / n_xy)
     wx, wy = torch.meshgrid(fx, fx, indexing="ij")
 
-    u0_sens_list, th_list, targets_list = [], [], []
+    u0_sens_list, th_list, targets_list, mean_list, var_list = [], [], [], [], []
     for inst in range(n_inst):
         u0_eval = sample_periodic_initial_conditions_2d(1, xg, xg, generator=gen).squeeze(0)  # (24, 24)
         u0_s = u0_eval[::2, ::2]  # (12, 12)
@@ -388,13 +388,56 @@ def _generate_2d_mc_dataset(
         u0_sens_list.append(u0_s)
         th_list.append(th)
         targets_list.append(u_modes_emp)
+        mean_list.append(paths.mean(dim=0))
+        var_list.append(paths.var(dim=0, unbiased=False))
 
     mc_gen_sec = time.perf_counter() - t0
     return {
         "u0_s": torch.stack(u0_sens_list),
         "theta": torch.stack(th_list),
         "u_modes": torch.stack(targets_list),
+        "mean": torch.stack(mean_list),
+        "var": torch.stack(var_list),
     }, mc_gen_sec
+
+
+def _train_wce_no_moment_2d(
+    idx_set: MultiIndexSet,
+    chaos_feats: torch.Tensor,
+    mc_data: Dict[str, torch.Tensor],
+    xg: torch.Tensor,
+    tg: torch.Tensor,
+    seed: int,
+) -> Tuple[PIWCEDeepONet2D, float, int]:
+    """Train unscaled WCE-NO 2D via empirical Parseval mean+variance matching on 2,048 MC paths."""
+    set_seed(seed)
+    model = PIWCEDeepONet2D(
+        sensor_side=SENSOR_SIDE,
+        param_dim=4,
+        chaos_feat_dim=chaos_feats.shape[-1],
+        num_modes=idx_set.num_indices,
+        order1_count=idx_set.k,
+        three_tier=False,
+        hard_ic=False,
+        r2=80,
+    )
+    opt = torch.optim.Adam(model.parameters(), lr=1.0e-3)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=EPOCHS, eta_min=5e-5)
+
+    t0 = time.perf_counter()
+    for ep in range(1, EPOCHS + 1):
+        model.train()
+        pred = model(mc_data["u0_s"], mc_data["theta"], xg, xg, tg, chaos_feats, return_derivs=False)["u"]
+        mean_p = pred[:, 0]
+        var_p = (pred[:, 1:] ** 2).sum(dim=1)
+        loss = F.mse_loss(mean_p, mc_data["mean"]) + 5.0 * F.mse_loss(var_p, mc_data["var"])
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sched.step()
+        if ep % 400 == 0 or ep == EPOCHS:
+            print(f"  [WCE-NO-Moment-2D s={seed}] ep={ep}/{EPOCHS} loss={loss.item():.6f} ({time.perf_counter()-t0:.1f}s)", flush=True)
+    return model, time.perf_counter() - t0, sum(p.numel() for p in model.parameters())
 
 
 def _train_wce_no_2d(
@@ -564,10 +607,104 @@ def _run_2d_ad_scaling_audit() -> List[Dict]:
     return rows
 
 
+def _evaluate_sigma_sweep_2d(
+    models_s42: Dict[str, PIWCEDeepONet2D],
+    u0_test_eval: torch.Tensor,
+    u0_test_sens: torch.Tensor,
+    chaos_feats: torch.Tensor,
+    idx_set: MultiIndexSet,
+    xg: torch.Tensor,
+    tg: torch.Tensor,
+) -> Dict[str, Dict[str, List[float]]]:
+    """Evaluate seed-42 2D operators across continuous in/OOD noise intensities vs. Exact 2D WCE."""
+    sigmas = [0.10, 0.18, 0.25, 0.30, 0.35, 0.40]
+    vx, vy, nu = 0.55, 0.40, 0.04
+    sweep: Dict[str, Dict[str, List[float]]] = {
+        "sigmas": sigmas,
+        "models": {k: {"rel_l2_mean_vs_wce": [], "rel_l2_var_vs_wce": []} for k in models_s42},
+    }
+    with torch.no_grad():
+        for sig_val in sigmas:
+            vx_t = torch.tensor([vx])
+            vy_t = torch.tensor([vy])
+            nu_t = torch.tensor([nu])
+            sig_t = torch.tensor([sig_val])
+            th_t = _norm_theta_2d(vx_t, vy_t, nu_t, sig_t)
+            wce_ex = solve_exact_wce_advection_diffusion_2d(
+                u0_test_eval, tg, vx_t, vy_t, nu_t, sig_t, idx_set, t_max=T_MAX
+            ).squeeze(0)
+            wce_mean, wce_var = wce_ex[0], (wce_ex[1:] ** 2).sum(dim=0)
+            for m_key, model in models_s42.items():
+                model.eval()
+                pred_u = model(
+                    u0_test_sens, th_t, xg, xg, tg, chaos_feats, sig_t, idx_set.orders, return_derivs=False
+                )["u"].squeeze(0)
+                mean_p = pred_u[0]
+                var_p = (pred_u[1:] ** 2).sum(dim=0)
+                sweep["models"][m_key]["rel_l2_mean_vs_wce"].append(relative_l2_error(mean_p, wce_mean))
+                sweep["models"][m_key]["rel_l2_var_vs_wce"].append(relative_l2_error(var_p, wce_var))
+    return sweep
+
+
+def _save_terminal_ood_fields(
+    models_s42: Dict[str, PIWCEDeepONet2D],
+    u0_test_sens: torch.Tensor,
+    chaos_feats: torch.Tensor,
+    idx_set: MultiIndexSet,
+    xg: torch.Tensor,
+    tg: torch.Tensor,
+    reg_ood: Dict,
+    out_npz: Path,
+) -> None:
+    """Save 2D OOD terminal (t=T=0.5, sigma=0.35) reference & predicted spatial fields."""
+    vx_t = torch.tensor([reg_ood["vx"]])
+    vy_t = torch.tensor([reg_ood["vy"]])
+    nu_t = torch.tensor([reg_ood["nu"]])
+    sig_t = torch.tensor([reg_ood["sigma"]])
+    th_t = _norm_theta_2d(vx_t, vy_t, nu_t, sig_t)
+
+    preds: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+    with torch.no_grad():
+        for m_key, model in models_s42.items():
+            model.eval()
+            pred_u = model(
+                u0_test_sens, th_t, xg, xg, tg, chaos_feats, sig_t, idx_set.orders, return_derivs=False
+            )["u"].squeeze(0)
+            preds[m_key] = (
+                pred_u[0, :, :, -1].detach().cpu().numpy(),
+                (pred_u[1:, :, :, -1] ** 2).sum(dim=0).detach().cpu().numpy(),
+            )
+
+    wce_ex = reg_ood["exact_wce"]
+    mc_ref = reg_ood["mc"]
+    np.savez(
+        out_npz,
+        xg=xg.detach().cpu().numpy(),
+        yg=xg.detach().cpu().numpy(),
+        mc_mean_T=mc_ref["mean"][:, :, -1].detach().cpu().numpy(),
+        mc_var_T=mc_ref["var"][:, :, -1].detach().cpu().numpy(),
+        wce_mean_T=wce_ex[0, :, :, -1].detach().cpu().numpy(),
+        wce_var_T=(wce_ex[1:, :, :, -1] ** 2).sum(dim=0).detach().cpu().numpy(),
+        ours_mean_T=preds["pi_wce_2d"][0],
+        ours_var_T=preds["pi_wce_2d"][1],
+        softic_var_T=preds["soft_ic_2d"][1],
+        wceno_mom_var_T=preds["wce_no_moment_2d"][1],
+        wceno_mod_var_T=preds["wce_no_2d"][1],
+    )
+    print(f"Saved 2D OOD terminal fields to {out_npz}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="2D Periodic Multiplicative SPDE Benchmark")
     parser.add_argument("--ad-only", action="store_true", help="Re-run only ad_scaling_2d and update existing JSON")
+    parser.add_argument(
+        "--augment-2d",
+        action="store_true",
+        help="Add 3-seed WCE-NO-Moment-2D, continuous sigma sweep, and terminal field snapshot to existing JSON",
+    )
+    parser.add_argument("--threads", type=int, default=6)
     args = parser.parse_args()
+    torch.set_num_threads(args.threads)
 
     out_path = Path("results/revision/spde_2d_benchmark.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -636,6 +773,69 @@ def main() -> None:
     val_set = _build_val_set()
     mc_train, mc_train_gen_sec = _generate_2d_mc_dataset(idx_set, xg, tg, n_inst=16, n_mc=128, dt=0.002, seed=42)
     print(f"[2D WCE-NO train MC (16x128=2048 paths)] generated in {mc_train_gen_sec:.2f}s", flush=True)
+
+    if args.augment_2d:
+        summary = json.loads(out_path.read_text(encoding="utf-8"))
+        per_seed = []
+        model_mom_s42: PIWCEDeepONet2D | None = None
+        for s in SEEDS:
+            model, train_sec, n_params = _train_wce_no_moment_2d(idx_set, chaos_feats, mc_train, xg, tg, s)
+            if s == 42:
+                model_mom_s42 = model
+            metrics = _eval_model_2d(model, u0_test_sens, chaos_feats, idx_set, eval_grids, regimes)
+            metrics["seed"] = s
+            metrics["train_sec"] = train_sec
+            metrics["params"] = n_params
+            per_seed.append(metrics)
+            print(
+                f"  -> [wce_no_moment_2d s={s}] InDist(E={metrics['in_dist']['rel_l2_mean_vs_mc']:.4f}, "
+                f"V={metrics['in_dist']['rel_l2_var_vs_mc']:.4f}, W1={metrics['in_dist']['w1_T']:.4f}) | "
+                f"OOD(E={metrics['ood_sigma']['rel_l2_mean_vs_mc']:.4f}, "
+                f"V={metrics['ood_sigma']['rel_l2_var_vs_mc']:.4f}, W1={metrics['ood_sigma']['w1_T']:.4f}) "
+                f"train={train_sec:.1f}s infer={metrics['infer_ms']:.2f}ms",
+                flush=True,
+            )
+
+        agg_entry: Dict = {
+            "params": per_seed[0]["params"],
+            "train_sec": _agg([x["train_sec"] for x in per_seed]),
+            "infer_ms": _agg([x["infer_ms"] for x in per_seed]),
+            "per_seed": per_seed,
+        }
+        for r_name in ("in_dist", "ood_sigma"):
+            agg_entry[r_name] = {
+                mk: _agg([x[r_name][mk] for x in per_seed])
+                for mk in ("rel_l2_mean_vs_mc", "rel_l2_var_vs_mc", "rel_l2_mean_vs_wce", "rel_l2_var_vs_wce", "w1_T")
+            }
+        summary["models"]["wce_no_moment_2d"] = agg_entry
+        out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+        assert model_mom_s42 is not None
+        model_pi_s42, _, _ = _train_pi_wce_2d(idx_set, chaos_feats, val_set, 42, hard_ic=True, three_tier=True)
+        model_soft_s42, _, _ = _train_pi_wce_2d(idx_set, chaos_feats, val_set, 42, hard_ic=False, three_tier=False)
+        model_mod_s42, _, _ = _train_wce_no_2d(idx_set, chaos_feats, mc_train, xg, tg, 42)
+        models_s42 = {
+            "pi_wce_2d": model_pi_s42,
+            "soft_ic_2d": model_soft_s42,
+            "wce_no_moment_2d": model_mom_s42,
+            "wce_no_2d": model_mod_s42,
+        }
+        summary["sigma_sweep_2d"] = _evaluate_sigma_sweep_2d(
+            models_s42, u0_test_eval, u0_test_sens, chaos_feats, idx_set, xg, tg
+        )
+        out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        _save_terminal_ood_fields(
+            models_s42,
+            u0_test_sens,
+            chaos_feats,
+            idx_set,
+            xg,
+            tg,
+            regimes["ood_sigma"],
+            Path("results/revision/spde_2d_fields.npz"),
+        )
+        print(f"Augmented 2D benchmark JSON in {out_path}", flush=True)
+        return
 
     ad_scaling = _run_2d_ad_scaling_audit()
 
