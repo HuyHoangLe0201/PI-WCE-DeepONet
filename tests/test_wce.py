@@ -161,3 +161,52 @@ def test_model_forward_backward_and_hard_ic():
     losses["total"].backward()
     for name, param in model.named_parameters():
         assert param.grad is not None, f"Missing grad for {name}"
+
+
+def test_advdiff_truncation_bound_tightness():
+    """Verify exact multinomial truncation identity and O(Kt^-1 + sigma^(2P+2)/(P+1)!) bound."""
+    x_grid = torch.linspace(0.0, 1.0, 33)[:-1]
+    t_grid = torch.linspace(0.0, 1.0, 21)
+    torch.manual_seed(11)
+    u0 = sample_periodic_initial_conditions(1, x_grid)
+    v_val, nu_val, sig_val, t_max = 0.6, 0.05, 0.20, 1.0
+    v = torch.tensor([v_val])
+    nu = torch.tensor([nu_val])
+    sigma = torch.tensor([sig_val])
+
+    # Exact deterministic PDE solution
+    n_x = x_grid.numel()
+    k_freq = torch.fft.rfftfreq(n_x, d=1.0 / n_x)
+    omega = 2.0 * math.pi * k_freq
+    u0_hat = torch.fft.rfft(u0, dim=-1)
+    exponent = (-1j * v_val * omega.view(-1, 1) - nu_val * (omega ** 2).view(-1, 1)) * t_grid.view(1, -1)
+    u_det = torch.fft.irfft(u0_hat.transpose(0, 1) * torch.exp(exponent), n=n_x, dim=0)
+    var_exact = (u_det ** 2) * (torch.exp((sig_val ** 2) * t_grid).view(1, -1) - 1.0)
+
+    for kt, p_ord in [(2, 1), (4, 2), (8, 2), (8, 3)]:
+        idx_set = MultiIndexSet(num_modes_k=kt, max_order_p=p_ord)
+        u_modes = solve_exact_wce_advection_diffusion(
+            u0=u0, t_grid=t_grid, v=v, nu=nu, sigma=sigma, index_set=idx_set, t_max=t_max
+        ).squeeze(0)
+        _, var_wce = compute_wce_statistics(u_modes)
+
+        # Projected Brownian energy sigma_Kt^2(t) = t^2 / T + sum_{k=1}^{Kt-1} 2T/(pi^2 k^2) sin^2(k*pi*t/T)
+        sig_kt_sq = (t_grid ** 2) / t_max
+        for k_idx in range(1, kt):
+            sig_kt_sq = sig_kt_sq + (2.0 * t_max / (math.pi ** 2)) * (
+                torch.sin(k_idx * math.pi * t_grid / t_max) ** 2
+            ) / (k_idx ** 2)
+
+        poly = torch.zeros_like(t_grid)
+        for p in range(1, p_ord + 1):
+            poly = poly + ((sig_val ** 2) * sig_kt_sq) ** p / math.factorial(p)
+        var_formula = (u_det ** 2) * poly.view(1, -1)
+        assert torch.allclose(var_wce, var_formula, atol=1e-5)
+
+        e_trunc = var_exact - var_wce
+        assert e_trunc.min().item() >= -1e-7
+        ub = (u_det ** 2) * torch.exp((sig_val ** 2) * t_grid).view(1, -1) * (
+            (((sig_val ** 2) * t_grid) ** (p_ord + 1)) / math.factorial(p_ord + 1)
+            + (2.0 * (sig_val ** 2) * t_max) / ((math.pi ** 2) * (kt - 1))
+        ).view(1, -1)
+        assert torch.all(e_trunc <= ub + 1e-7)
