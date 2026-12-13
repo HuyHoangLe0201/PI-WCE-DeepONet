@@ -23,9 +23,9 @@
 \setcounter{topnumber}{4}
 \setcounter{bottomnumber}{3}
 \setcounter{totalnumber}{5}
-\setlength{\textfloatsep}{4.2pt plus 1.0pt minus 1.0pt}
-\setlength{\floatsep}{3.5pt plus 0.8pt minus 0.8pt}
-\setlength{\intextsep}{3.5pt plus 0.8pt minus 0.8pt}
+\setlength{\textfloatsep}{3.2pt plus 0.8pt minus 0.8pt}
+\setlength{\floatsep}{2.8pt plus 0.6pt minus 0.6pt}
+\setlength{\intextsep}{2.8pt plus 0.6pt minus 0.6pt}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -527,7 +527,7 @@ trained label-free over $(v, \nu, \sigma) \in [0.2, 1.0] \times [0.02, 0.10] \ti
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.50\textwidth]{figures/fig2_benchmark1_modal.pdf}
+    \includegraphics[width=0.82\textwidth]{figures/fig2_benchmark1_modal.pdf}
     \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2$ standard deviation ($\mathrm{SD}$) envelopes on test IC seed $15$ vs.\ $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ vs.\ Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
     \label{fig:bench1}
 \end{figure}
@@ -550,7 +550,7 @@ Full-grid Burgers variance errors remain $0.2032$ in-distribution and $0.2307$ O
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.47\textwidth]{figures/fig3_burgers_comparison.pdf}
+    \includegraphics[width=0.90\textwidth]{figures/fig3_burgers_comparison.pdf}
     \caption{\textbf{OOD generalization on 1D stochastic Burgers ($M=15, J=136, \sigma=0.30$).} (a) Terminal expectation and $\pm 1, \pm 2\,\mathrm{SD}$ bands for PI-WCE v3 (seed $42$) vs.\ $3{,}000$-path MC and classical WCE; (b) terminal variance; (c) three-seed error distributions across baselines.}
     \label{fig:burgers}
 \end{figure}
@@ -573,7 +573,7 @@ To audit the omitted $P < |\bm{\beta}| \le 2P$ cubic closure error $\Delta(u^3)_
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.47\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
+    \includegraphics[width=0.90\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
     \caption{\textbf{Spatiotemporal dynamics and terminal densities on 1D stochastic Allen--Cahn ($\varepsilon=0.08, \sigma=0.12$; v3, seed $42$).} (a) Predicted mean $\mathbb{E}[\hat{u}(x, t)]$; (b) absolute error vs.\ $4{,}000$-path MC; (c) terminal profile with MC $\pm 1, \pm 2\,\mathrm{SD}$ bands; (d) kernel density estimates (KDEs) at $x_* \in \{0.25, 0.69\}$.}
     \label{fig:allencahn}
 \end{figure}
@@ -614,7 +614,7 @@ Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ $10^4$-MC & $0.0087 \pm 0.0020$ & $0.0
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.39\textwidth]{figures/fig8_generalization_diagnostics.pdf}
+    \includegraphics[width=0.86\textwidth]{figures/fig8_generalization_diagnostics.pdf}
     \caption{\textbf{Generalization boundaries, modal error breakdown, and steady-state AD scaling.} (a) Noise sweep $\sigma \in [0.10, 0.35]$ vs.\ $5{,}000$-path MC and classical WCE; (b) $20$-IC, pulse, and parameter-OOD errors; (c) per-order modal errors; (d) CPU scaling to $J=560$.}
     \label{fig:broad_gen}
 \end{figure}
@@ -663,7 +663,7 @@ Beyond accuracy, single-pass inference accelerates CPU deployment over vectorize
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.39\textwidth]{figures/fig7_10baselines_comparison.pdf}
+    \includegraphics[width=0.86\textwidth]{figures/fig7_10baselines_comparison.pdf}
     \caption{\textbf{Terminal spatial responses against MC, classical WCE, and ten baselines.} Top (a--b): 1D advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$); bottom (c--d): 1D Burgers OOD ($\nu=0.03, \sigma=0.30$), comparing $\mathbb{E}[u(x, T)]$ and $\mathrm{Var}[u(x, T)]$ for v3 (seed $42$) against ten surrogates.}
     \label{fig:10baselines}
 \end{figure}
@@ -690,7 +690,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.32\textwidth]{figures/fig5_scaling.pdf}
+    \includegraphics[width=0.88\textwidth]{figures/fig5_scaling.pdf}
     \caption{\textbf{Training latency and GPU VRAM scaling across chaos hierarchy size $J$ on Tesla T4.} (a) Per-iteration latency and (b) peak GPU VRAM up to $J=136$, showing a $14.4\times$ speedup and $19.7\times$ memory saving over monolithic reverse-mode AD.}
     \label{fig:scaling}
 \end{figure}
@@ -718,7 +718,7 @@ Soft IC Only (No spectral IC lifting / scaling) & $0.0357$ & $2.7780$ & $2.8142$
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.29\textwidth]{figures/fig6_ablation_decomposition.pdf}
+    \includegraphics[width=0.88\textwidth]{figures/fig6_ablation_decomposition.pdf}
     \caption{\textbf{Scale-stiffness ablation and two-source variance decomposition.} (a) Unlifted Soft-IC variance collapse vs.\ hard spectral IC lifting on Benchmark~1; (b) Allen--Cahn truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$ vs.\ neural variance error across $K_t \in \{2, 3, 5\}$.}
     \label{fig:ablation}
 \end{figure}
@@ -774,7 +774,7 @@ We evaluate multi-dimensional scaling on two 2D periodic multiplicative SPDEs ov
 \centering
 \caption{\textbf{Two-dimensional periodic linear and nonlinear multiplicative SPDE benchmarks ($\Omega = [0, 1)^2$, seeds $42$--$44$).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on unseen $24 \times 24 \times 26$ fields against $10{,}000$-path 2D MC ($\Delta t = 10^{-3}$). Best neural values per block are \textbf{bold}.}
 \label{tab:spde_2d}
-{\fontsize{6.2pt}{7.2pt}\selectfont\setlength{\tabcolsep}{1.3pt}\setlength{\aboverulesep}{0.10ex}\setlength{\belowrulesep}{0.10ex}\renewcommand{\arraystretch}{0.71}%
+{\fontsize{5.8pt}{6.6pt}\selectfont\setlength{\tabcolsep}{1.3pt}\setlength{\aboverulesep}{0.04ex}\setlength{\belowrulesep}{0.04ex}\renewcommand{\arraystretch}{0.61}%
 \begin{tabular}{lcccc}
 \toprule
 Method (Config) & Params & Train (+MC) / Infer & In-Dist ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ & OOD $\sigma{=}0.35$ ($\mathbb{E} / \mathrm{Var} / W_1$) $\downarrow$ \\
@@ -800,7 +800,6 @@ WCE-NO (Moment, $2.0\text{k}$ MC) & $123{,}776$ & $75.0(+6.5)\,\mathrm{s}$ / $7.
 \end{table}
 
 %% ============================================================================
-\FloatBarrier
 \section{Discussion, Limitations, and Future Extensions}
 \label{sec:discussion}
 
@@ -829,10 +828,17 @@ The open-source Python library \texttt{pi\_wce\_deeponet}, pseudo-spectral MC re
 %% ============================================================================
 \clearpage
 \appendix
+\setcounter{topnumber}{6}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{7}
 \makeatletter
 \setlength{\@fptop}{0pt}
-\setlength{\@fpsep}{4pt}
+\setlength{\@fpsep}{1pt}
 \setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\floatsep}{2.0pt plus 0.5pt minus 0.5pt}
+\setlength{\textfloatsep}{2.5pt plus 0.5pt minus 0.5pt}
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1.5pt}
 \makeatother
 \section{Proofs of Theoretical Results}
 \label{app:proofs}
@@ -1071,9 +1077,9 @@ Tables~\ref{tab:markov_rollout}, \ref{tab:rank_kx5_app}, \ref{tab:steady_ad_app}
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Zero-retraining multi-window Markovian operator rollout (Eq.~\eqref{eq:markov_rollout}, seeds $42$--$44$, $2{,}048$ draws/window).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on $T_{\mathrm{long}} \in \{3.0, 4.0\}$ vs.\ exact It\^o moments (Adv.--Diff.) and $10{,}000$-path MC (Allen--Cahn). Best neural values are \textbf{bold}.}
+\caption{\textbf{Zero-retraining multi-window Markovian operator rollout (Eq.~\eqref{eq:markov_rollout}, seeds $42$--$44$, $2{,}048$ draws/window).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on $T_{\mathrm{long}} \in \{3.0, 4.0\}$ vs.\ exact It\^o moments (Adv.--Diff.) and $10^4$-MC (Allen--Cahn; \textbf{bold} = best neural).}
 \label{tab:markov_rollout}
-{\fontsize{6.2pt}{7.2pt}\selectfont\setlength{\tabcolsep}{1.8pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.68}%
+{\fontsize{6.0pt}{6.8pt}\selectfont\setlength{\tabcolsep}{1.8pt}\setlength{\aboverulesep}{0.05ex}\setlength{\belowrulesep}{0.05ex}\renewcommand{\arraystretch}{0.62}%
 \begin{tabular}{llcccc}
 \toprule
 Benchmark (Horizon) & Method (Zero Retrain) & $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}_T) \downarrow$ & CPU Time \\
@@ -1098,7 +1104,7 @@ Allen--Cahn OOD ($\sigma{=}0.28, T{=}3, S{=}3$) & \textbf{PI-WCE v3 Rollout} & $
 \centering
 \caption{\textbf{Rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence on 1D advection--diffusion.} Trained $220$ epochs ($K_t = 5, P = 2$) vs.\ $K_x = 9$ classical reference (\textbf{bold} = best $K_x = 5$).}
 \label{tab:rank_kx5_app}
-{\scriptsize\setlength{\tabcolsep}{3.6pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.67}%
+{\fontsize{6.0pt}{6.8pt}\selectfont\setlength{\tabcolsep}{3.6pt}\setlength{\aboverulesep}{0.04ex}\setlength{\belowrulesep}{0.04ex}\renewcommand{\arraystretch}{0.60}%
 \begin{tabular}{lcccccc}
 \toprule
 Configuration & $(M, J)$ & Rank $r$ & $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ & WCE Floor vs.\ $K_x{=}9$ & Train Time \\
@@ -1115,7 +1121,7 @@ $K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathb
 \centering
 \caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$.} Timings at $r = \max(128, J)$ on Adv.--Diff.\ (\textbf{bold} = best speedup).}
 \label{tab:steady_ad_app}
-{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.67}%
+{\fontsize{6.0pt}{6.8pt}\selectfont\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.04ex}\setlength{\belowrulesep}{0.04ex}\renewcommand{\arraystretch}{0.60}%
 \begin{tabular}{cccccc}
 \toprule
 $(M, P, J)$ & Rank $r$ & Sep.\ Total (ms) $\downarrow$ & Trunk \texttt{jvp} (ms) $\downarrow$ & Mono.\ Rev.\ AD (ms) $\downarrow$ & Speedup $\uparrow$ \\
@@ -1134,7 +1140,7 @@ $(13, 3, 560)$ & $560$ & $3{,}156.2$ & $81.4$ & $93{,}986.3$ & $\mathbf{29.8\tim
 \centering
 \caption{\textbf{Multi-axis Classical WCE convergence across $(K_x, K_t, P)$ on Burgers and Allen--Cahn.} Burgers OOD and Allen--Cahn In-Dist vs.\ $K_x=3$, $20\text{k}$-MC ($\Delta t=5\times 10^{-4}$); bottom vs.\ $K_x=9$, $10\text{k}$-MC.}
 \label{tab:multiaxis_wce}
-{\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.08ex}\setlength{\belowrulesep}{0.08ex}\renewcommand{\arraystretch}{0.66}%
+{\fontsize{6.0pt}{6.8pt}\selectfont\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.04ex}\setlength{\belowrulesep}{0.04ex}\renewcommand{\arraystretch}{0.59}%
 \begin{tabular}{llccccc}
 \toprule
 Refinement Axis & Config $(K_x, K_t, P)$ & $(M, J)$ & Non-zero $N_{\mathrm{nnz}}$ & $\mathrm{RelL}_2(\mathbb{E})$ & $\mathrm{RelL}_2(\mathrm{Var})$ & $\mathrm{RelL}_2(\mathrm{Var}_T)$ \\
@@ -1158,15 +1164,15 @@ Spatial $K_x$ (vs.\ $K_x{=}9$) & $10^4$-MC $K_x=5 / 7$ & --- & --- & $0.0037 / 0
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.72\textwidth]{figures/fig10_spde_2d.pdf}
-    \caption{\textbf{Two-dimensional periodic multiplicative SPDE fields and continuous noise extrapolation ($\Omega = [0, 1)^2$, seed $42$).} (a--b) Predicted OOD ($\sigma = 0.35$) terminal mean $\mathbb{E}[\hat{u}]$ and variance $\mathrm{Var}[\hat{u}]$ with white dashed $10^4$-path MC iso-contours; (c) pointwise variance error $|\mathrm{Var}[\hat{u}] - \mathrm{Var}_{\mathrm{MC}}|$; (d) relative variance error across $\sigma \in [0.10, 0.40]$ vs.\ Exact 2D WCE.}
+    \includegraphics[width=0.80\textwidth]{figures/fig10_spde_2d.pdf}
+    \caption{\textbf{Two-dimensional periodic multiplicative SPDE fields and $\sigma$-extrapolation ($\Omega = [0, 1)^2$, seed $42$).} (a--b) Predicted OOD ($\sigma = 0.35$) terminal mean $\mathbb{E}[\hat{u}]$ and variance $\mathrm{Var}[\hat{u}]$ with white dashed $10^4$-path MC iso-contours; (c) pointwise variance error $|\mathrm{Var}[\hat{u}] - \mathrm{Var}_{\mathrm{MC}}|$; (d) relative variance error across $\sigma \in [0.10, 0.40]$ vs.\ Exact 2D WCE.}
     \label{fig:spde_2d}
 \end{figure}
 
 \begin{figure}[pos=!htbp]
     \centering
-    \includegraphics[width=0.34\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
-    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across noise intensity $\sigma$ and interface width $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ confirming $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative $L^2$ closure error confirming $\mathcal{O}(\sigma^4)$ ($p=1$) and $\mathcal{O}(\sigma^2)$ ($p=2$).}
+    \includegraphics[width=0.80\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
+    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ confirming $\mathcal{O}(\sigma^5)$ ($p=1$) and $\mathcal{O}(\sigma^4)$ ($p=2$); (b) per-order and total relative error confirming $\mathcal{O}(\sigma^4)$ ($p=1$) and $\mathcal{O}(\sigma^2)$ ($p=2$).}
     \label{fig:ac_closure}
 \end{figure}
 

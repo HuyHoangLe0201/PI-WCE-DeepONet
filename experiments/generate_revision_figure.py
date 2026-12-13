@@ -23,31 +23,31 @@ mpl.rcParams.update(
         "ps.fonttype": 42,
         "font.family": "Times New Roman",
         "mathtext.fontset": "stix",
-        "font.size": 10.8,
+        "font.size": 7.5,
         "text.color": "#000000",
         "axes.labelcolor": "#000000",
         "axes.titlecolor": "#000000",
         "axes.edgecolor": "#000000",
-        "axes.titlesize": 11.6,
+        "axes.titlesize": 7.8,
         "axes.titleweight": "bold",
-        "axes.labelsize": 10.8,
+        "axes.labelsize": 7.2,
         "xtick.color": "#000000",
         "ytick.color": "#000000",
-        "xtick.labelsize": 9.8,
-        "ytick.labelsize": 9.8,
+        "xtick.labelsize": 6.6,
+        "ytick.labelsize": 6.6,
         "xtick.direction": "in",
         "ytick.direction": "in",
-        "xtick.major.size": 3.6,
-        "ytick.major.size": 3.6,
-        "xtick.major.width": 0.85,
-        "ytick.major.width": 0.85,
-        "legend.fontsize": 9.0,
+        "xtick.major.size": 2.8,
+        "ytick.major.size": 2.8,
+        "xtick.major.width": 0.72,
+        "ytick.major.width": 0.72,
+        "legend.fontsize": 6.5,
         "legend.frameon": False,
-        "axes.linewidth": 0.88,
+        "axes.linewidth": 0.75,
         "grid.color": "#CBD5E1",
         "grid.alpha": 0.45,
         "grid.linestyle": "--",
-        "grid.linewidth": 0.50,
+        "grid.linewidth": 0.45,
     }
 )
 
@@ -77,7 +77,7 @@ def generate_revision_figure(fig_dir: Path) -> None:
     modal_data = json.loads(Path("results/revision/table3_classical_floor_and_modal.json").read_text(encoding="utf-8"))
     diag_data = json.loads(Path("results/revision/diagnostics_gram_val_baselines_hardware.json").read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(2, 2, figsize=(8.50, 6.25))
+    fig, axes = plt.subplots(2, 2, figsize=(6.80, 3.05))
 
     # ==================== (a) Continuous sigma-OOD Extrapolation ====================
     ax = axes[0, 0]
@@ -94,25 +94,26 @@ def generate_revision_figure(fig_dir: Path) -> None:
     a_wce = 100.0 * np.array([r["wce_vs_mc_var"] for r in a_sw])
 
     ax.axvspan(0.08, 0.20, color="#EFF6FF", alpha=0.85, zorder=0)
-    ax.axvline(0.20, color=C_BLACK, ls=":", lw=1.05, zorder=2)
-    ax.text(0.145, 29.2, r"Train $\sigma$", ha="center", va="top", fontsize=9.1, color=C_BLACK)
-    ax.text(0.275, 29.2, "OOD (+75%)", ha="center", va="top", fontsize=9.1, fontweight="bold", color=C_BLACK)
+    ax.axvline(0.20, color=C_BLACK, ls=":", lw=0.85, zorder=2)
+    ax.text(0.145, 29.5, r"Train $\sigma$", ha="center", va="top", fontsize=6.5, color=C_BLACK)
+    ax.text(0.275, 29.5, "OOD (+75%)", ha="center", va="top", fontsize=6.5, fontweight="bold", color=C_BLACK)
 
     ax.fill_between(sigs, b_v3_m - b_v3_s, b_v3_m + b_v3_s, color=C_ORANGE, alpha=0.18, zorder=2)
-    ax.plot(sigs, b_v3_m, "o-", color=C_ORANGE, lw=1.9, ms=5.2, label="Burgers v3 (term.)", zorder=4)
-    ax.plot(sigs, b_wce, "o--", color=C_GRAY, lw=1.35, ms=4.2, mfc="white", label="Burgers WCE floor", zorder=3)
+    ax.plot(sigs, b_v3_m, "o-", color=C_ORANGE, lw=1.35, ms=3.4, label="Burgers v3 (term.)", zorder=4)
+    ax.plot(sigs, b_wce, "o--", color=C_GRAY, lw=1.05, ms=2.8, mfc="white", label="Burgers WCE floor", zorder=3)
 
     ax.fill_between(sigs, a_v3_m - a_v3_s, a_v3_m + a_v3_s, color=C_BLUE, alpha=0.18, zorder=2)
-    ax.plot(sigs, a_v3_m, "s-", color=C_BLUE, lw=1.9, ms=5.0, label="Allen\u2013Cahn v3 (grid)", zorder=4)
-    ax.plot(sigs, a_wce, "s--", color=C_TEAL, lw=1.35, ms=4.2, mfc="white", label="Allen\u2013Cahn WCE floor", zorder=3)
+    ax.plot(sigs, a_v3_m, "s-", color=C_BLUE, lw=1.35, ms=3.2, label="Allen\u2013Cahn v3 (grid)", zorder=4)
+    ax.plot(sigs, a_wce, "s--", color=C_TEAL, lw=1.05, ms=2.8, mfc="white", label="Allen\u2013Cahn WCE floor", zorder=3)
 
     ax.set_xlim(0.085, 0.365)
-    ax.set_ylim(0.0, 31.5)
+    ax.set_ylim(0.0, 32.0)
+    ax.set_xticks([0.10, 0.15, 0.20, 0.25, 0.30, 0.35])
     ax.set_xlabel(r"Noise intensity $\sigma$")
     ax.set_ylabel(r"$\mathrm{RelL}_2(\mathrm{Var}[u])$ vs. MC (%)")
-    ax.set_title(r"(a) $\sigma$-Extrapolation ($\sigma \in [0.10, 0.35]$)", pad=40)
+    ax.set_title(r"(a) $\sigma$-Extrapolation ($\sigma \in [0.10, 0.35]$)", pad=28)
     _style_box(ax)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=8.9, columnspacing=0.8)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, fontsize=6.5, columnspacing=0.65, handletextpad=0.30, labelspacing=0.18)
 
     # ==================== (b) Broad IC & Physical Parameter Generalization ====================
     ax = axes[0, 1]
@@ -158,23 +159,23 @@ def generate_revision_figure(fig_dir: Path) -> None:
     ])
 
     xx_b = np.arange(len(labels_b))
-    ax.plot(xx_b, bur_var, "o-", color=C_ORANGE, lw=1.8, ms=5.5, label="Burgers Var")
-    ax.plot(xx_b, bur_mean, "o--", color=C_ORANGE, lw=1.2, ms=4.2, mfc="white", label="Burgers Mean")
-    ax.plot(xx_b, ac_var, "s-", color=C_BLUE, lw=1.8, ms=5.2, label="Allen\u2013Cahn Var")
-    ax.plot(xx_b, ac_mean, "s--", color=C_BLUE, lw=1.2, ms=4.2, mfc="white", label="Allen\u2013Cahn Mean")
+    ax.plot(xx_b, bur_var, "o-", color=C_ORANGE, lw=1.35, ms=3.6, label="Burgers Var")
+    ax.plot(xx_b, bur_mean, "o--", color=C_ORANGE, lw=1.00, ms=2.8, mfc="white", label="Burgers Mean")
+    ax.plot(xx_b, ac_var, "s-", color=C_BLUE, lw=1.35, ms=3.4, label="Allen\u2013Cahn Var")
+    ax.plot(xx_b, ac_mean, "s--", color=C_BLUE, lw=1.00, ms=2.8, mfc="white", label="Allen\u2013Cahn Mean")
 
-    ax.annotate("Steeper shock\nOOD (56.6%)", xy=(4.0, bur_var[4]), xytext=(2.75, 42.0),
-                arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.85),
-                fontsize=9.0, fontweight="bold", ha="center", color=C_BLACK)
+    ax.annotate("Steeper shock\nOOD (56.6%)", xy=(4.0, bur_var[4]), xytext=(2.35, 36.0),
+                arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
+                fontsize=6.5, fontweight="bold", ha="center", color=C_BLACK)
 
     ax.set_xticks(xx_b)
-    ax.set_xticklabels(labels_b, fontsize=8.8)
+    ax.set_xticklabels(labels_b, fontsize=6.5)
     ax.set_xlim(-0.35, 4.35)
-    ax.set_ylim(-2.0, 64.0)
-    ax.set_ylabel(r"$\mathrm{RelL}_2$ vs. Classical WCE (%)")
-    ax.set_title("(b) Broad IC & Physical-Parameter OOD", pad=40)
+    ax.set_ylim(-2.0, 68.0)
+    ax.set_ylabel(r"$\mathrm{RelL}_2$ vs. WCE (%)")
+    ax.set_title("(b) Broad IC & Physical-Parameter OOD", pad=28)
     _style_box(ax)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=8.9, columnspacing=0.8)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, fontsize=6.5, columnspacing=0.65, handletextpad=0.30, labelspacing=0.18)
 
     # ==================== (c) Per-Order Modal Error Attribution ====================
     ax = axes[1, 0]
@@ -202,16 +203,16 @@ def generate_revision_figure(fig_dir: Path) -> None:
         ax.bar(xc + dx_w, vals_c[lbl], width=w, color=col, edgecolor=C_BLACK, linewidth=0.55, hatch=hat, alpha=0.88, label=lbl, zorder=3)
 
     ax.annotate(r"$p=2$ term. share:" + "\nBurgers OOD 16.1%\nvs. Allen\u2013Cahn 0.4%", xy=(2.0 - 0.5 * w, vals_c["Burgers OOD"][2]),
-                xytext=(0.75, 22.8), arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.85),
-                fontsize=8.8, fontweight="bold", ha="center", color=C_BLACK)
+                xytext=(0.72, 19.8), arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
+                fontsize=6.5, fontweight="bold", ha="center", color=C_BLACK)
 
     ax.set_xticks(xc)
-    ax.set_xticklabels(cats, fontsize=9.4)
-    ax.set_ylim(0.0, 31.5)
-    ax.set_ylabel(r"$\mathrm{RelL}_2$ vs. Classical WCE (%)")
-    ax.set_title("(c) Per-Order Modal Approximation Breakdown", pad=40)
+    ax.set_xticklabels(cats, fontsize=6.6)
+    ax.set_ylim(0.0, 39.0)
+    ax.set_ylabel(r"$\mathrm{RelL}_2$ vs. WCE (%)")
+    ax.set_title("(c) Per-Order Modal Error Breakdown", pad=28)
     _style_box(ax, grid_axis="y")
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=8.8, columnspacing=0.7)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, fontsize=6.5, columnspacing=0.55, handletextpad=0.25, labelspacing=0.18)
 
     # ==================== (d) Post-Warmup AD Scaling up to J=560 (r >= J) ====================
     ax = axes[1, 1]
@@ -221,30 +222,30 @@ def generate_revision_figure(fig_dir: Path) -> None:
     jvp_ms = np.array([r["trunk_jvp_only_ms"] for r in sc_rows], dtype=float)
     mono_ms = np.array([r["mono_steady_ms"] for r in sc_rows], dtype=float)
 
-    ax.loglog(j_arr, mono_ms, "s-", color=C_ORANGE, lw=1.9, ms=5.6, label="Monolithic Rev. AD", zorder=4)
-    ax.loglog(j_arr, sep_ms, "o-", color=C_BLUE, lw=1.9, ms=5.6, label=r"Separable Total ($r \geq J$)", zorder=4)
-    ax.loglog(j_arr, jvp_ms, "^--", color=C_TEAL, lw=1.7, ms=5.4, label=r"1D Trunk $\mathtt{jvp}$ Only", zorder=4)
+    ax.loglog(j_arr, mono_ms, "s-", color=C_ORANGE, lw=1.35, ms=3.6, label="Monolithic Rev. AD", zorder=4)
+    ax.loglog(j_arr, sep_ms, "o-", color=C_BLUE, lw=1.35, ms=3.6, label=r"Separable Total ($r \geq J$)", zorder=4)
+    ax.loglog(j_arr, jvp_ms, "^--", color=C_TEAL, lw=1.20, ms=3.4, label=r"1D Trunk $\mathtt{jvp}$ Only", zorder=4)
     ax.fill_between(j_arr, sep_ms, mono_ms, color=C_BLUE, alpha=0.09, zorder=1)
 
-    ax.annotate(r"$29.8\times$ speedup" + "\n" + r"($J=560,\ r=560$)", xy=(560.0, sep_ms[-1]), xytext=(160.0, 2.2e4),
-                arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.9),
-                fontsize=9.1, fontweight="bold", ha="center", color=C_BLACK)
+    ax.annotate(r"$29.8\times$ speedup" + "\n" + r"($J=560, r=560$)", xy=(560.0, sep_ms[-1]), xytext=(85.0, 1.0e4),
+                arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
+                fontsize=6.5, fontweight="bold", ha="center", color=C_BLACK)
 
     ax.set_xlim(11.0, 780.0)
-    ax.set_ylim(25.0, 2.5e5)
+    ax.set_ylim(25.0, 4.5e5)
     ax.set_xticks(j_arr)
-    ax.set_xticklabels([str(int(v)) for v in j_arr], fontsize=9.4)
+    ax.set_xticklabels([str(int(v)) for v in j_arr], fontsize=6.6)
     ax.set_yticks([1e2, 1e3, 1e4, 1e5])
     ax.minorticks_off()
     ax.xaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax.set_xlabel(r"Chaos cardinality $J$ ($r = \max(128, J)$)")
-    ax.set_ylabel("Post-warmup CPU latency (ms)")
-    ax.set_title(r"(d) Steady-State AD Scaling to $J=560$", pad=40)
+    ax.set_ylabel("CPU latency (ms)")
+    ax.set_title(r"(d) Steady-State AD Scaling to $J=560$", pad=28)
     _style_box(ax)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=8.8, columnspacing=0.6)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, fontsize=6.5, columnspacing=0.50, handletextpad=0.25, labelspacing=0.18)
 
-    fig.tight_layout(w_pad=1.6, h_pad=2.2)
+    fig.tight_layout(w_pad=1.2, h_pad=1.6)
     out_stem = fig_dir / "fig8_generalization_diagnostics"
     _assert_clean_layout(fig, out_stem.name)
     fig.savefig(out_stem.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.04)

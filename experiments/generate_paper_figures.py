@@ -1,8 +1,8 @@
-"""Generate JCP best-paper vector PDF figures (Figs. 2-6) at true 8.50 in scale.
+"""Generate JCP best-paper vector PDF figures (Figs. 2-6) at exact 1-column JCP scale.
 
 Design principles modeled on Journal of Computational Physics & Nature Machine Intelligence:
-- True-scale 8.50 in canvas width (0.77x on 6.55 in textwidth -> ~8.5-9.2 pt crisp printed text).
-- Balanced 2x2, 2-over-1 GridSpec, and 1x2 layouts (avoiding cramped 1x3 strips).
+- Native 6.50-6.80 in canvas width (0.90-0.96x on 6.50 in textwidth -> >=5.6 pt crisp text).
+- Compact 2x2, 1x3, 1x4, and 1x2 layouts aligned with paper/figures proportions.
 - Times New Roman pure-black (#000000) typography, frameless external legends,
   and 4-sided scientific inward-tick frames on PDE/scaling plots.
 """
@@ -20,6 +20,8 @@ from matplotlib.gridspec import GridSpec
 import numpy as np
 import torch
 
+torch.set_num_threads(6)
+
 from experiments.benchmark_classical_wce_breakeven import solve_classical_wce_burgers
 from experiments.run_kaggle_v3_suite import build_v3_model
 from src.models import PIWCEDeepONet
@@ -35,41 +37,41 @@ from src.training import compute_spatial_covariance, reconstruct_wce_samples
 from src.utils import load_config, set_seed
 from src.wce import MultiIndexSet, WickTripleProduct, eval_spacetime_basis
 
-# Times New Roman + pure black (#000000) + true-scale readability + frameless legends
+# Times New Roman + pure black (#000000) + native 1-col JCP scale + frameless legends
 mpl.rcParams.update(
     {
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "font.family": "Times New Roman",
         "mathtext.fontset": "stix",
-        "font.size": 11.5,
+        "font.size": 7.6,
         "text.color": "#000000",
         "axes.labelcolor": "#000000",
         "axes.titlecolor": "#000000",
         "axes.edgecolor": "#000000",
-        "axes.titlesize": 12.0,
+        "axes.titlesize": 7.8,
         "axes.titleweight": "bold",
-        "axes.labelsize": 11.4,
+        "axes.labelsize": 7.4,
         "xtick.color": "#000000",
         "ytick.color": "#000000",
-        "xtick.labelsize": 10.2,
-        "ytick.labelsize": 10.2,
+        "xtick.labelsize": 6.8,
+        "ytick.labelsize": 6.8,
         "xtick.direction": "in",
         "ytick.direction": "in",
-        "xtick.major.size": 3.8,
-        "ytick.major.size": 3.8,
-        "xtick.major.width": 0.85,
-        "ytick.major.width": 0.85,
-        "legend.fontsize": 9.6,
+        "xtick.major.size": 2.8,
+        "ytick.major.size": 2.8,
+        "xtick.major.width": 0.72,
+        "ytick.major.width": 0.72,
+        "legend.fontsize": 6.6,
         "legend.frameon": False,
-        "legend.labelspacing": 0.25,
-        "legend.columnspacing": 0.9,
-        "legend.handletextpad": 0.4,
-        "axes.linewidth": 0.90,
+        "legend.labelspacing": 0.22,
+        "legend.columnspacing": 0.75,
+        "legend.handletextpad": 0.35,
+        "axes.linewidth": 0.75,
         "grid.color": "#CBD5E1",
         "grid.alpha": 0.45,
         "grid.linestyle": "--",
-        "grid.linewidth": 0.50,
+        "grid.linewidth": 0.45,
     }
 )
 
@@ -328,7 +330,10 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     cov_e = compute_spatial_covariance(u_exact)[-1]
 
     x_np = x_eval.numpy()
-    fig, axes = plt.subplots(2, 2, figsize=(8.50, 6.40))
+    fig = plt.figure(figsize=(6.80, 3.05))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.74, wspace=0.28, top=0.825, bottom=0.155, left=0.095, right=0.985)
+    axes = np.array([[fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])],
+                     [fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]])
 
     # (a) Terminal Mean & +/- 1,2 sigma Envelope
     ax = axes[0, 0]
@@ -340,20 +345,20 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
 
     ax.fill_between(x_np, mc_m - 2 * mc_s, mc_m + 2 * mc_s, color=C_GRAY, alpha=0.14, label=r"MC $\pm 2\,\mathrm{SD}$ ($10^4$)")
     ax.fill_between(x_np, mc_m - mc_s, mc_m + mc_s, color=C_GRAY, alpha=0.26, label=r"MC $\pm 1\,\mathrm{SD}$")
-    ax.plot(x_np, ex_m, color=C_BLACK, lw=2.0, label="Exact WCE Mean")
+    ax.plot(x_np, ex_m, color=C_BLACK, lw=1.45, label="Exact WCE Mean")
     ax.plot(
-        x_np, pr_m, color=C_ORANGE, ls="--", lw=2.0, marker="o", ms=3.8,
-        markevery=6, markerfacecolor="white", markeredgewidth=1.05, label="PI-WCE-DeepONet v3",
+        x_np, pr_m, color=C_ORANGE, ls="--", lw=1.45, marker="o", ms=2.6,
+        markevery=6, markerfacecolor="white", markeredgewidth=0.80, label="PI-WCE-DeepONet v3",
     )
-    ax.plot(x_np, pr_m + 2 * pr_s, color=C_ORANGE, ls=":", lw=1.35)
-    ax.plot(x_np, pr_m - 2 * pr_s, color=C_ORANGE, ls=":", lw=1.35, label=r"Pred. $\pm 2\,\mathrm{SD}$")
-    ax.set_title(f"(a) Terminal State ($t=1$; Grid Mean {100*rel_mean:.2f}%, Var {100*rel_var:.2f}%)", pad=54)
+    ax.plot(x_np, pr_m + 2 * pr_s, color=C_ORANGE, ls=":", lw=1.05)
+    ax.plot(x_np, pr_m - 2 * pr_s, color=C_ORANGE, ls=":", lw=1.05, label=r"Pred. $\pm 2\,\mathrm{SD}$")
+    ax.set_title(f"(a) Terminal State ($t=1$; Grid Mean {100*rel_mean:.2f}%, Var {100*rel_var:.2f}%)", pad=28)
     ax.set_xlabel(r"Spatial coordinate $x$")
     ax.set_ylabel(r"$u(x, T)$")
     style_ax(ax, boxed=True)
     ax.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=3, frameon=False,
-        fontsize=9.2, columnspacing=0.75, handletextpad=0.35,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=False,
+        fontsize=6.4, columnspacing=0.60, handletextpad=0.28, labelspacing=0.18,
     )
 
     # (b) Individual Wick-Hermite Modes at t = 0.75
@@ -363,48 +368,45 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     u01_e, u01_p = u_exact[2, :, t_idx].numpy(), u_pred[2, :, t_idx].numpy()
     u20_e, u20_p = 5.0 * u_exact[5, :, t_idx].numpy(), 5.0 * u_pred[5, :, t_idx].numpy()
 
-    ax.plot(x_np, u10_e, color=C_BLUE, lw=1.9, label=r"Exact $u_{(1,0,0,0)}$")
-    ax.plot(x_np, u10_p, color=C_BLUE, ls="--", lw=1.7, marker="o", ms=3.5, markevery=6, markerfacecolor="white", label=r"Pred. $u_{(1,0,0,0)}$")
-    ax.plot(x_np, u01_e, color=C_TEAL, lw=1.9, label=r"Exact $u_{(0,1,0,0)}$")
-    ax.plot(x_np, u01_p, color=C_TEAL, ls="--", lw=1.7, marker="s", ms=3.3, markevery=6, markerfacecolor="white", label=r"Pred. $u_{(0,1,0,0)}$")
-    ax.plot(x_np, u20_e, color=C_PURPLE, lw=1.8, label=r"$5\times$ Exact $u_{(2,0,0,0)}$")
-    ax.plot(x_np, u20_p, color=C_PURPLE, ls=":", lw=2.0, marker="^", ms=3.6, markevery=6, markerfacecolor="white", label=r"$5\times$ Pred. $u_{(2,0,0,0)}$")
-    ax.set_title("(b) Individual Wick\u2013Hermite Modes ($t=0.75$)", pad=54)
+    ax.plot(x_np, u10_e, color=C_BLUE, lw=1.35, label=r"Exact $u_{(1,0,0,0)}$")
+    ax.plot(x_np, u10_p, color=C_BLUE, ls="--", lw=1.25, marker="o", ms=2.5, markevery=6, markerfacecolor="white", markeredgewidth=0.75, label=r"Pred. $u_{(1,0,0,0)}$")
+    ax.plot(x_np, u01_e, color=C_TEAL, lw=1.35, label=r"Exact $u_{(0,1,0,0)}$")
+    ax.plot(x_np, u01_p, color=C_TEAL, ls="--", lw=1.25, marker="s", ms=2.4, markevery=6, markerfacecolor="white", markeredgewidth=0.75, label=r"Pred. $u_{(0,1,0,0)}$")
+    ax.plot(x_np, u20_e, color=C_PURPLE, lw=1.35, label=r"$5\times$ Exact $u_{(2,0,0,0)}$")
+    ax.plot(x_np, u20_p, color=C_PURPLE, ls=":", lw=1.45, marker="^", ms=2.6, markevery=6, markerfacecolor="white", markeredgewidth=0.75, label=r"$5\times$ Pred. $u_{(2,0,0,0)}$")
+    ax.set_title("(b) Individual Wick\u2013Hermite Modes ($t=0.75$)", pad=28)
     ax.set_xlabel(r"Spatial coordinate $x$")
     ax.set_ylabel(r"Modal amplitude $u_{\boldsymbol{\alpha}}(x, t)$")
     style_ax(ax, boxed=True)
     ax.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False,
-        fontsize=9.2, columnspacing=0.80, handletextpad=0.35,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=False,
+        fontsize=6.4, columnspacing=0.55, handletextpad=0.25, labelspacing=0.18,
     )
 
     # (c) Terminal Variance Var[u(x, T)]
     ax = axes[1, 0]
     ve, vp = var_e[:, -1].numpy(), var_p[:, -1].numpy()
-    ax.plot(x_np, ve, color=C_BLACK, lw=2.0, label=r"Exact $\mathrm{Var}[u(x, T)]$")
-    ax.plot(x_np, vp, color=C_ORANGE, ls="--", lw=2.0, marker="o", ms=3.6, markevery=6, markerfacecolor="white", label=r"Pred. $\mathrm{Var}[u(x, T)]$")
+    ax.plot(x_np, ve, color=C_BLACK, lw=1.45, label=r"Exact $\mathrm{Var}[u(x, T)]$")
+    ax.plot(x_np, vp, color=C_ORANGE, ls="--", lw=1.45, marker="o", ms=2.6, markevery=6, markerfacecolor="white", markeredgewidth=0.80, label=r"Pred. $\mathrm{Var}[u(x, T)]$")
     ax.fill_between(x_np, ve, vp, color=C_ORANGE, alpha=0.10)
-    ax.set_title(r"(c) Terminal Variance Profile ($t=1$)")
+    ax.set_title(r"(c) Terminal Variance Profile ($t=1$)", pad=5)
     ax.set_xlabel(r"Spatial coordinate $x$")
     ax.set_ylabel(r"$\mathrm{Var}[u(x, T)]$")
     style_ax(ax, boxed=True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=9.8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=2, frameon=False, fontsize=6.5)
 
     # (d) Two-Point Spatial Covariance Cov(x, x'=0.5)
     ax = axes[1, 1]
     mid_idx = 32
     ce, cp = cov_e[:, mid_idx].numpy(), cov_p[:, mid_idx].numpy()
-    ax.plot(x_np, ce, color=C_BLACK, lw=2.0, label=r"Exact $\mathrm{Cov}(x, x'\!=\!0.5)$")
-    ax.plot(x_np, cp, color=C_BLUE, ls="--", lw=2.0, marker="s", ms=3.4, markevery=6, markerfacecolor="white", label=r"Pred. $\mathrm{Cov}(x, x'\!=\!0.5)$")
+    ax.plot(x_np, ce, color=C_BLACK, lw=1.45, label=r"Exact $\mathrm{Cov}(x, x'\!=\!0.5)$")
+    ax.plot(x_np, cp, color=C_BLUE, ls="--", lw=1.45, marker="s", ms=2.5, markevery=6, markerfacecolor="white", markeredgewidth=0.80, label=r"Pred. $\mathrm{Cov}(x, x'\!=\!0.5)$")
     ax.fill_between(x_np, ce, cp, color=C_BLUE, alpha=0.10)
-    ax.set_title(r"(d) Two-Point Spatial Covariance ($t=1$)")
+    ax.set_title(r"(d) Two-Point Spatial Covariance ($t=1$)", pad=5)
     ax.set_xlabel(r"Spatial coordinate $x$")
     ax.set_ylabel(r"$\mathrm{Cov}(x, x'\!=\!0.5)$")
     style_ax(ax, boxed=True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False, fontsize=9.8)
-
-    fig.tight_layout(w_pad=1.6)
-    fig.subplots_adjust(hspace=0.47, bottom=0.14)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=2, frameon=False, fontsize=6.5)
     _assert_no_text_overlap(fig, "fig2_benchmark1_modal")
     fig.savefig(fig_dir / "fig2_benchmark1_modal.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig2_benchmark1_modal.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -468,11 +470,11 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     wce_v = wce_v3.squeeze(-1).numpy()
 
     x_np = x_eval.numpy()
-    fig = plt.figure(figsize=(8.50, 6.00))
-    gs = GridSpec(2, 2, figure=fig, height_ratios=[1.05, 0.95], hspace=0.58, wspace=0.28)
+    fig = plt.figure(figsize=(6.80, 2.15))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.0, 1.24], wspace=0.33, top=0.66, bottom=0.22, left=0.072, right=0.988)
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
-    ax_c = fig.add_subplot(gs[1, :])
+    ax_c = fig.add_subplot(gs[0, 2])
 
     # Panel (a): OOD Terminal Burgers Shock Envelope (frameless legend above)
     mc_m = mc_ref["mean"][:, -1].numpy()
@@ -482,45 +484,45 @@ def make_fig3_burgers(fig_dir: Path) -> None:
 
     ax_a.fill_between(x_np, mc_m - 2 * mc_s, mc_m + 2 * mc_s, color=C_GRAY, alpha=0.14, label=r"MC $\pm 2\,\mathrm{SD}$")
     ax_a.fill_between(x_np, mc_m - mc_s, mc_m + mc_s, color=C_GRAY, alpha=0.26, label=r"MC $\pm 1\,\mathrm{SD}$")
-    ax_a.plot(x_np, mc_m, color=C_BLACK, lw=2.0, label=r"MC Mean ($3{,}000$)")
-    ax_a.plot(x_np, wce_m, color="#64748B", ls=(0, (5, 2)), lw=1.8, label="Classical WCE", zorder=4)
+    ax_a.plot(x_np, mc_m, color=C_BLACK, lw=1.40, label=r"MC Mean")
+    ax_a.plot(x_np, wce_m, color="#64748B", ls=(0, (5, 2)), lw=1.25, label="Class. WCE", zorder=4)
     ax_a.plot(
-        x_np, pr_m, color=C_BLUE, ls="--", lw=2.0, marker="o", ms=3.5,
-        markevery=6, markerfacecolor="white", markeredgewidth=1.0, label="PI-WCE v3 (0 MC)", zorder=5,
+        x_np, pr_m, color=C_BLUE, ls="--", lw=1.40, marker="o", ms=2.5,
+        markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="PI-WCE v3", zorder=5,
     )
-    ax_a.plot(x_np, pr_m + 2 * pr_s, color=C_BLUE, ls=":", lw=1.35)
-    ax_a.plot(x_np, pr_m - 2 * pr_s, color=C_BLUE, ls=":", lw=1.35, label=r"Pred. $\pm 2\,\mathrm{SD}$")
-    ax_a.set_title(f"(a) OOD Shock Profile ($\\sigma=0.30$; Grid Mean {100*rel_m:.1f}%)", pad=40)
+    ax_a.plot(x_np, pr_m + 2 * pr_s, color=C_BLUE, ls=":", lw=1.00)
+    ax_a.plot(x_np, pr_m - 2 * pr_s, color=C_BLUE, ls=":", lw=1.00, label=r"Pred. $\pm 2\,\mathrm{SD}$")
+    ax_a.set_title(f"(a) OOD Shock ($\\sigma=0.30$; {100*rel_m:.1f}%)", pad=36)
     ax_a.set_xlabel(r"Spatial coordinate $x$")
     ax_a.set_ylabel(r"$u(x, T)$")
     style_ax(ax_a, boxed=True)
     ax_a.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=3, frameon=False,
-        fontsize=8.9, columnspacing=0.75, handlelength=1.45, handletextpad=0.40,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False,
+        fontsize=6.4, columnspacing=0.55, handlelength=1.20, handletextpad=0.25, labelspacing=0.16,
     )
 
     # Panel (b): OOD Spatial Variance Profile (frameless legend above)
     mc_v = mc_ref["var"][:, -1].numpy()
     pr_v = var_p[:, -1].numpy()
-    ax_b.plot(x_np, mc_v, color=C_BLACK, lw=2.0, label=r"MC Variance ($3{,}000$)")
-    ax_b.plot(x_np, wce_v, color="#64748B", ls=(0, (5, 2)), lw=1.8, label="Classical WCE", zorder=4)
+    ax_b.plot(x_np, mc_v, color=C_BLACK, lw=1.40, label=r"MC ($3{,}000$)")
+    ax_b.plot(x_np, wce_v, color="#64748B", ls=(0, (5, 2)), lw=1.25, label="Class. WCE", zorder=4)
     ax_b.plot(
-        x_np, pr_v, color=C_BLUE, ls="--", lw=2.0, marker="o", ms=3.5,
-        markevery=6, markerfacecolor="white", markeredgewidth=1.0, label="PI-WCE v3 (0 MC)", zorder=5,
+        x_np, pr_v, color=C_BLUE, ls="--", lw=1.40, marker="o", ms=2.5,
+        markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="PI-WCE v3", zorder=5,
     )
     ax_b.fill_between(x_np, mc_v, pr_v, color=C_BLUE, alpha=0.10)
     v_lo, v_hi = min(mc_v.min(), pr_v.min(), wce_v.min()), max(mc_v.max(), pr_v.max(), wce_v.max())
     ax_b.set_ylim(max(0.0, v_lo - 0.12 * (v_hi - v_lo)), v_hi + 0.14 * (v_hi - v_lo))
-    ax_b.set_title(r"(b) OOD Spatial Variance $\mathrm{Var}[u(x, T)]$ ($\sigma=0.30$)", pad=40)
+    ax_b.set_title(r"(b) OOD Variance ($\sigma=0.30$)", pad=36)
     ax_b.set_xlabel(r"Spatial coordinate $x$")
-    ax_b.set_ylabel(r"Variance $\mathrm{Var}[u(x, T)]$")
+    ax_b.set_ylabel(r"$\mathrm{Var}[u(x, T)]$")
     style_ax(ax_b, boxed=True)
     ax_b.legend(
-        loc="lower center", bbox_to_anchor=(0.5, 1.015), ncol=2, frameon=False,
-        fontsize=9.1, columnspacing=0.85, handlelength=1.50, handletextpad=0.40,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False,
+        fontsize=6.4, columnspacing=0.55, handlelength=1.25, handletextpad=0.25, labelspacing=0.16,
     )
 
-    # Panel (c): Full-width Multi-Seed OOD Error Strip Plot
+    # Panel (c): Multi-Seed OOD Error Strip Plot
     b_ood = summary["burgers"][1]
     bm_ood = summary["burgers_meanpool"][1]
     v2_ood = summary_v2["burgers_v2_agg"]["OOD"]
@@ -528,16 +530,16 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     kl_ood = summary_v2["kl_burgers_agg"]["OOD"]
 
     mkeys = ["rel_l2_mean", "rel_l2_var", "wasserstein_1"]
-    m_labels = [r"Mean Error $\mathrm{RelL}_2(\mathbb{E}[u])$", r"Variance Error $\mathrm{RelL}_2(\mathrm{Var}[u])$", r"Terminal $W_1(T)$"]
+    m_labels = [r"Mean", r"Variance", r"$W_1(T)$"]
     xm = np.arange(len(mkeys), dtype=float)
     offsets = np.linspace(-0.26, 0.26, 5)
 
     methods_meta = [
-        ("PI-WCE v3 (Ours, 0 MC)", lambda k: v3_ood["w1" if k == "wasserstein_1" else k], C_ORANGE, "o", True),
-        ("PI-WCE v2 (0 MC)", lambda k: v2_ood["w1" if k == "wasserstein_1" else k], C_BLUE, "v", True),
-        ("PI-WCE (Mean-Pool, 0 MC)", lambda k: bm_ood["pi_wce_deeponet"][k], C_TEAL, "^", True),
-        ("WCE-NO (8,000 MC)", lambda k: b_ood["wceno_baseline"][k], C_PURPLE, "s", True),
-        ("KL-PI-DeepONet (0 MC)", lambda k: kl_ood["w1" if k == "wasserstein_1" else k], C_GRAY, "D", True),
+        ("PI-WCE v3 (Ours)", lambda k: v3_ood["w1" if k == "wasserstein_1" else k], C_ORANGE, "o", True),
+        ("PI-WCE v2", lambda k: v2_ood["w1" if k == "wasserstein_1" else k], C_BLUE, "v", True),
+        ("Mean-Pool", lambda k: bm_ood["pi_wce_deeponet"][k], C_TEAL, "^", True),
+        ("WCE-NO", lambda k: b_ood["wceno_baseline"][k], C_PURPLE, "s", True),
+        ("KL-PI-DON", lambda k: kl_ood["w1" if k == "wasserstein_1" else k], C_GRAY, "D", True),
     ]
 
     for j, (mlabel, getter, col, mk, has_seeds) in enumerate(methods_meta):
@@ -549,29 +551,32 @@ def make_fig3_burgers(fig_dir: Path) -> None:
                 pts = getter(k)["seeds"]
                 ax_c.scatter(
                     np.full(len(pts), xi) + np.array([-0.012, 0.0, 0.012]),
-                    pts, s=24, facecolors="none", edgecolors=col, linewidths=1.0, alpha=0.88, zorder=3,
+                    pts, s=11, facecolors="none", edgecolors=col, linewidths=0.75, alpha=0.88, zorder=3,
                 )
             ax_c.errorbar(
-                x_pos, means, yerr=stds, fmt=mk, color=col, ms=6.8,
-                capsize=3.0, capthick=1.05, elinewidth=1.3, markeredgecolor="#000000", markeredgewidth=0.65,
+                x_pos, means, yerr=stds, fmt=mk, color=col, ms=3.8,
+                capsize=1.8, capthick=0.8, elinewidth=0.95, markeredgecolor="#000000", markeredgewidth=0.50,
                 linestyle="none", zorder=5 if j == 0 else 4, label=mlabel,
             )
         else:
             ax_c.plot(
-                x_pos, means, marker=mk, color=col, ms=6.8, linestyle="none",
-                markeredgecolor="#000000", markeredgewidth=0.65, zorder=4, label=mlabel,
+                x_pos, means, marker=mk, color=col, ms=3.8, linestyle="none",
+                markeredgecolor="#000000", markeredgewidth=0.50, zorder=4, label=mlabel,
             )
 
-    ax_c.axvline(0.5, color="#CBD5E1", ls=":", lw=0.85)
-    ax_c.axvline(1.5, color="#CBD5E1", ls=":", lw=0.85)
-    ax_c.set_title(r"(c) OOD Error Across Random Seeds ($s \in \{42, 43, 44\}$, mean $\pm$ SD)")
+    ax_c.axvline(0.5, color="#CBD5E1", ls=":", lw=0.75)
+    ax_c.axvline(1.5, color="#CBD5E1", ls=":", lw=0.75)
+    ax_c.set_title(r"(c) 3-Seed OOD Error ($s=42\text{--}44$)", pad=36)
     ax_c.set_xticks(xm)
     ax_c.set_xticklabels(m_labels)
     ax_c.set_xlim(-0.46, 2.46)
     ax_c.set_ylim(-0.04, 1.32)
-    ax_c.set_ylabel("Error / Distance (lower is better)")
+    ax_c.set_ylabel(r"Error / Distance ($\downarrow$)")
     style_ax(ax_c, boxed=False, grid_axis="y")
-    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=3, frameon=False, fontsize=9.4)
+    ax_c.legend(
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False,
+        fontsize=6.4, columnspacing=0.50, handletextpad=0.22, labelspacing=0.16,
+    )
 
     _assert_no_text_overlap(fig, "fig3_burgers_comparison")
     fig.savefig(fig_dir / "fig3_burgers_comparison.pdf", bbox_inches="tight", pad_inches=0.04)
@@ -634,78 +639,74 @@ def make_fig4_allen_cahn(fig_dir: Path) -> None:
     mean_np = mean_p.numpy()
     err_mean = np.abs(mean_np - mc_ref["mean"].numpy())
 
-    fig, axes = plt.subplots(2, 2, figsize=(8.50, 6.00))
+    fig, axes = plt.subplots(1, 4, figsize=(6.80, 2.02))
+    fig.subplots_adjust(left=0.062, right=0.985, top=0.68, bottom=0.22, wspace=0.54)
 
     # (a) Predicted Mean Field
-    ax = axes[0, 0]
+    ax = axes[0]
     im0 = ax.pcolormesh(t_np, x_np, mean_np, shading="gouraud", cmap="RdBu_r")
     if float(mean_np.min()) < 0.0 < float(mean_np.max()):
-        ax.contour(t_np, x_np, mean_np, levels=[0.0], colors=["white"], linewidths=1.4, linestyles="--")
-    ax.axhline(x_np[16], color=C_BLUE, ls=":", lw=1.6, label=r"Probe $x_*=0.25$")
-    ax.axhline(x_np[44], color=C_ORANGE, ls=":", lw=1.6, label=r"Probe $x_*=0.69$")
-    ax.set_title(r"(a) Predicted Mean $\mathbb{E}[\hat{u}(x, t)]$ ($J=136$)", pad=24)
+        ax.contour(t_np, x_np, mean_np, levels=[0.0], colors=["white"], linewidths=1.0, linestyles="--")
+    ax.axhline(x_np[16], color=C_BLUE, ls=":", lw=1.2, label=r"$x_*=0.25$")
+    ax.axhline(x_np[44], color=C_ORANGE, ls=":", lw=1.2, label=r"$x_*=0.69$")
+    ax.set_title(r"(a) Mean $\mathbb{E}[\hat{u}]$", pad=34)
     ax.set_xlabel(r"Time $t$")
     ax.set_ylabel(r"Space $x$")
-    cb0 = fig.colorbar(im0, ax=ax, pad=0.025, fraction=0.046)
-    cb0.set_label(r"$\mathbb{E}[\hat{u}]$", fontsize=10.8, color=C_BLACK)
-    cb0.ax.tick_params(colors=C_BLACK, labelsize=9.8)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=9.6)
+    cb0 = fig.colorbar(im0, ax=ax, pad=0.03, fraction=0.055)
+    cb0.ax.tick_params(colors=C_BLACK, labelsize=6.4)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=6.4, columnspacing=0.50)
 
     # (b) Pointwise Absolute Error
-    ax = axes[0, 1]
+    ax = axes[1]
     im1 = ax.pcolormesh(t_np, x_np, err_mean, shading="gouraud", cmap="magma")
-    ax.set_title(r"(b) Pointwise Error $|\mathbb{E}[\hat{u}] - \mathbb{E}[u_{\mathrm{MC}}]|$", pad=24)
+    ax.set_title(r"(b) Abs. Error", pad=34)
     ax.set_xlabel(r"Time $t$")
     ax.set_ylabel(r"Space $x$")
-    cb1 = fig.colorbar(im1, ax=ax, pad=0.025, fraction=0.046)
-    cb1.set_label(r"Abs. Error", fontsize=10.8, color=C_BLACK)
-    cb1.ax.tick_params(colors=C_BLACK, labelsize=9.8)
+    cb1 = fig.colorbar(im1, ax=ax, pad=0.03, fraction=0.055)
+    cb1.ax.tick_params(colors=C_BLACK, labelsize=6.4)
 
     # (c) Terminal Phase Profile
-    ax = axes[1, 0]
+    ax = axes[2]
     mc_m = mc_ref["mean"][:, -1].numpy()
     mc_s = np.sqrt(np.maximum(mc_ref["var"][:, -1].numpy(), 0.0))
     pr_m = mean_p[:, -1].numpy()
     pr_s = np.sqrt(np.maximum(var_p[:, -1].numpy(), 0.0))
-    ax.fill_between(x_np, mc_m - 2 * mc_s, mc_m + 2 * mc_s, color=C_GRAY, alpha=0.14, label=r"MC $\pm 2\,\mathrm{SD}$")
-    ax.fill_between(x_np, mc_m - mc_s, mc_m + mc_s, color=C_GRAY, alpha=0.28, label=r"MC $\pm 1\,\mathrm{SD}$")
-    ax.plot(x_np, mc_m, color=C_BLACK, lw=2.0, label=r"MC Mean ($4{,}000$)")
-    ax.plot(x_np, pr_m, color=C_TEAL, ls="--", lw=2.0, marker="o", ms=3.8, markevery=6, markerfacecolor="white", label="PI-WCE Mean")
-    ax.plot(x_np, pr_m + 2 * pr_s, color=C_TEAL, ls=":", lw=1.35)
-    ax.plot(x_np, pr_m - 2 * pr_s, color=C_TEAL, ls=":", lw=1.35, label=r"Pred. $\pm 2\,\mathrm{SD}$")
-    ax.axvline(x_np[16], color=C_BLUE, ls=":", lw=1.3, alpha=0.9)
-    ax.axvline(x_np[44], color=C_ORANGE, ls=":", lw=1.3, alpha=0.9)
-    ax.set_title(r"(c) Terminal Profile ($t=1, \varepsilon=0.08, \sigma=0.12$)")
+    ax.fill_between(x_np, mc_m - 2 * mc_s, mc_m + 2 * mc_s, color=C_GRAY, alpha=0.14, label=r"MC $\pm 2\mathrm{SD}$")
+    ax.fill_between(x_np, mc_m - mc_s, mc_m + mc_s, color=C_GRAY, alpha=0.28, label=r"MC $\pm 1\mathrm{SD}$")
+    ax.plot(x_np, mc_m, color=C_BLACK, lw=1.35, label=r"MC Mean")
+    ax.plot(x_np, pr_m, color=C_TEAL, ls="--", lw=1.35, marker="o", ms=2.4, markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="PI-WCE")
+    ax.plot(x_np, pr_m + 2 * pr_s, color=C_TEAL, ls=":", lw=1.00)
+    ax.plot(x_np, pr_m - 2 * pr_s, color=C_TEAL, ls=":", lw=1.00, label=r"Pred. $\pm 2\mathrm{SD}$")
+    ax.axvline(x_np[16], color=C_BLUE, ls=":", lw=1.0, alpha=0.9)
+    ax.axvline(x_np[44], color=C_ORANGE, ls=":", lw=1.0, alpha=0.9)
+    ax.set_title(r"(c) Terminal ($t=1$)", pad=34)
     ax.set_xlabel(r"Space $x$")
     ax.set_ylabel(r"$u(x, T)$")
     style_ax(ax, boxed=True)
     ax.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=3, frameon=False,
-        fontsize=9.4, columnspacing=0.80, handletextpad=0.35,
+        loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False,
+        fontsize=6.4, columnspacing=0.45, handletextpad=0.22, labelspacing=0.16,
     )
 
     # (d) Terminal KDE Densities
-    ax = axes[1, 1]
-    for p_idx, col, lbl in [(16, C_BLUE, r"$x_* = 0.25$"), (44, C_ORANGE, r"$x_* = 0.69$")]:
+    ax = axes[3]
+    for p_idx, col, lbl in [(16, C_BLUE, r"$0.25$"), (44, C_ORANGE, r"$0.69$")]:
         mc_pts = mc_ref["samples_final"][:, p_idx].numpy()
         pr_pts = wce_samples[:, p_idx].numpy()
-        ax.hist(mc_pts, bins=30, density=True, alpha=0.22, color=col, edgecolor=col, lw=0.45, label=f"MC Hist ({lbl})")
+        ax.hist(mc_pts, bins=26, density=True, alpha=0.22, color=col, edgecolor=col, lw=0.40, label=f"MC ({lbl})")
         lo_g = min(mc_pts.min(), pr_pts.min()) - 0.05
         hi_g = max(mc_pts.max(), pr_pts.max()) + 0.05
         grid = np.linspace(lo_g, hi_g, 240)
         kde_y = gaussian_kde_1d(pr_pts, grid)
-        ax.plot(grid, kde_y, color=col, lw=2.2, ls="-", label=f"PI-WCE KDE ({lbl})")
-    ax.set_title(r"(d) Terminal Probability Densities $p(u(x_*, T))$")
-    ax.set_xlabel(r"State value $u$")
-    ax.set_ylabel("Probability density")
+        ax.plot(grid, kde_y, color=col, lw=1.45, ls="-", label=f"KDE ({lbl})")
+    ax.set_title(r"(d) Terminal PDF $p(u)$", pad=34)
+    ax.set_xlabel(r"State $u$")
+    ax.set_ylabel("Density")
     style_ax(ax, boxed=True)
     ax.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False,
-        fontsize=9.4, columnspacing=0.80, handletextpad=0.35,
+        loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False,
+        fontsize=6.4, columnspacing=0.45, handletextpad=0.22, labelspacing=0.16,
     )
-
-    fig.tight_layout(w_pad=1.6)
-    fig.subplots_adjust(hspace=0.42, bottom=0.14)
     _assert_no_text_overlap(fig, "fig4_allen_cahn_spatiotemporal")
     fig.savefig(fig_dir / "fig4_allen_cahn_spatiotemporal.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig4_allen_cahn_spatiotemporal.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -722,68 +723,68 @@ def make_fig5_scaling(fig_dir: Path) -> None:
     sep_mb = [r["separable_vram_mb"] for r in sc]
     mono_mb = [r["monolithic_vram_mb"] for r in sc]
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.50, 3.55))
+    fig, axes = plt.subplots(1, 2, figsize=(6.50, 1.68))
 
     # (a) Iteration Time
     ax = axes[0]
     ax.fill_between(j_vals, sep_ms, mono_ms, color=C_BLUE, alpha=0.07)
-    l_m1 = ax.plot(j_vals, mono_ms, "s-", color=C_ORANGE, lw=2.1, ms=6.6, label="Monolithic Reverse-Mode AD")[0]
-    l_s1 = ax.plot(j_vals, sep_ms, "o-", color=C_BLUE, lw=2.1, ms=6.6, label="Separable Latency (jvp + einsum)")[0]
+    l_m1 = ax.plot(j_vals, mono_ms, "s-", color=C_ORANGE, lw=1.45, ms=4.2, label="Monolithic Reverse-Mode AD")[0]
+    l_s1 = ax.plot(j_vals, sep_ms, "o-", color=C_BLUE, lw=1.45, ms=4.2, label="Separable Latency (jvp + einsum)")[0]
 
-    ax.annotate("53.7 ms", (15, 53.7), xytext=(8, -14), textcoords="offset points", ha="left", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("195.4 ms", (55, 195.4), xytext=(-8, 9), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("488.3 ms", (136, 488.3), xytext=(-6, 10), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("53.7 ms", (15, 53.7), xytext=(7, -10), textcoords="offset points", ha="left", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("195.4 ms", (55, 195.4), xytext=(-2, 7), textcoords="offset points", ha="center", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("488.3 ms", (136, 488.3), xytext=(-5, 6), textcoords="offset points", ha="right", fontsize=6.6, color=C_BLACK, fontweight="bold")
 
     ax.annotate(
-        "205.7* ms\n(1st-call compile)",
+        "205.7* ms\n(1st-call)",
         (15, 205.7),
-        xytext=(20, 335),
-        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.9),
+        xytext=(24, 360),
+        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
         ha="center",
-        fontsize=9.5,
+        fontsize=6.6,
         color=C_BLACK,
         fontweight="bold",
     )
-    ax.annotate("32.4 ms", (55, 32.4), xytext=(0, -16), textcoords="offset points", ha="center", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("33.8 ms", (136, 33.8), xytext=(-4, -16), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("32.4 ms", (55, 32.4), xytext=(0, -9), textcoords="offset points", ha="center", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("33.8 ms", (136, 33.8), xytext=(-4, -9), textcoords="offset points", ha="right", fontsize=6.6, color=C_BLACK, fontweight="bold")
 
     ax.annotate(
         "$14.4\\times$ faster\n(33.8 vs. 488.3 ms)",
         xy=(133.5, 42),
-        xytext=(58, 128),
-        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=1.0),
-        fontsize=9.6,
+        xytext=(66, 84),
+        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.8),
+        fontsize=6.6,
         fontweight="bold",
         color=C_BLACK,
     )
     ax.set_title(r"(a) Step Latency vs. Mode Count $J$")
     ax.set_xlabel("Wiener\u2013Chaos Modes $J = \\binom{M+P}{P}$")
-    ax.set_ylabel("Latency per iteration (ms)")
+    ax.set_ylabel("Latency / iter (ms)")
     ax.set_xticks(j_vals)
     ax.set_xlim(-10, 158)
-    ax.set_ylim(-65, 575)
+    ax.set_ylim(-165, 660)
     style_ax(ax, boxed=True)
 
     # (b) Peak GPU VRAM
     ax = axes[1]
     ax.fill_between(j_vals, sep_mb, mono_mb, color=C_TEAL, alpha=0.07)
-    ax.plot(j_vals, mono_mb, "s-", color=C_ORANGE, lw=2.1, ms=6.6, label="Monolithic Reverse-Mode AD")
-    l_s2 = ax.plot(j_vals, sep_mb, "o-", color=C_TEAL, lw=2.1, ms=6.6, label="Separable VRAM (jvp + einsum)")[0]
+    ax.plot(j_vals, mono_mb, "s-", color=C_ORANGE, lw=1.45, ms=4.2, label="Monolithic Reverse-Mode AD")
+    l_s2 = ax.plot(j_vals, sep_mb, "o-", color=C_TEAL, lw=1.45, ms=4.2, label="Separable VRAM (jvp + einsum)")[0]
 
-    ax.annotate("242 MB", (15, 242), xytext=(2, 11), textcoords="offset points", ha="center", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("990 MB", (55, 990), xytext=(-8, 9), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("3,233 MB", (136, 3233), xytext=(-6, 10), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("242 MB", (15, 242), xytext=(2, 7), textcoords="offset points", ha="center", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("990 MB", (55, 990), xytext=(-6, 6), textcoords="offset points", ha="right", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("3,233 MB", (136, 3233), xytext=(-5, 6), textcoords="offset points", ha="right", fontsize=6.6, color=C_BLACK, fontweight="bold")
 
-    ax.annotate("36 MB", (15, 36), xytext=(4, -15), textcoords="offset points", ha="left", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("78 MB", (55, 78), xytext=(0, -16), textcoords="offset points", ha="center", fontsize=9.6, color=C_BLACK, fontweight="bold")
-    ax.annotate("164 MB", (136, 164), xytext=(-4, -16), textcoords="offset points", ha="right", fontsize=9.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("36 MB", (15, 36), xytext=(4, -9), textcoords="offset points", ha="left", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("78 MB", (55, 78), xytext=(0, -9), textcoords="offset points", ha="center", fontsize=6.6, color=C_BLACK, fontweight="bold")
+    ax.annotate("164 MB", (136, 164), xytext=(-4, -9), textcoords="offset points", ha="right", fontsize=6.6, color=C_BLACK, fontweight="bold")
 
     ax.annotate(
         "$19.7\\times$ less VRAM\n(164 vs. 3,233 MB)",
         xy=(133.5, 220),
-        xytext=(12, 1950),
-        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=1.0),
-        fontsize=9.6,
+        xytext=(10, 2350),
+        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.8),
+        fontsize=6.6,
         fontweight="bold",
         color=C_BLACK,
     )
@@ -792,18 +793,18 @@ def make_fig5_scaling(fig_dir: Path) -> None:
     ax.set_ylabel("Peak GPU VRAM (MB)")
     ax.set_xticks(j_vals)
     ax.set_xlim(-10, 158)
-    ax.set_ylim(-520, 3850)
+    ax.set_ylim(-1080, 4550)
     style_ax(ax, boxed=True)
 
     fig.legend(
         handles=[l_m1, l_s1, l_s2],
         loc="upper center",
-        bbox_to_anchor=(0.5, 1.01),
+        bbox_to_anchor=(0.5, 1.02),
         ncol=3,
         frameon=False,
-        fontsize=10.3,
+        fontsize=6.8,
     )
-    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.885], w_pad=1.8)
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.87], w_pad=1.4)
     _assert_no_text_overlap(fig, "fig5_scaling")
     fig.savefig(fig_dir / "fig5_scaling.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig5_scaling.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -849,12 +850,12 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
         rel_v = float((torch.linalg.norm(var_grid - mc["var"]) / torch.linalg.norm(mc["var"])).item())
         trunc_errs.append(rel_v)
 
-    fig, axes = plt.subplots(1, 2, figsize=(8.50, 4.22))
+    fig, axes = plt.subplots(1, 2, figsize=(6.50, 1.92))
 
     # Panel (a): Tufte Horizontal Lollipop Dot-Plot
     ax = axes[0]
     order = [2, 0, 1]
-    variants = ["Soft IC Only\n(Unlifted)", "Full Model\n(Hard IC + Curr.)", "No Curriculum\n(Hard IC + All)"]
+    variants = ["Soft IC Only\n(Unlifted)", "Full Model\n(Hard IC+Curr.)", "No Curriculum\n(Hard IC+All)"]
     yy = np.arange(len(variants), dtype=float)
     dy_map = [0.22, 0.0, -0.22]
     m_keys = ["rel_l2_mean_vs_exact", "rel_l2_var_vs_exact", "rel_l2_cov_vs_exact"]
@@ -867,40 +868,40 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
     for k_idx, (mkey, (mlbl, col, mk)) in enumerate(zip(m_keys, m_meta)):
         vals = [abl[o][mkey] for o in order]
         y_pts = yy + dy_map[k_idx]
-        ax.hlines(y_pts, 1e-2, vals, color=col, lw=1.7, alpha=0.85, zorder=2)
+        ax.hlines(y_pts, 1e-2, vals, color=col, lw=1.25, alpha=0.85, zorder=2)
         ax.scatter(
-            vals, y_pts, color=col, marker=mk, s=50, edgecolor="#000000", linewidths=0.65,
+            vals, y_pts, color=col, marker=mk, s=22, edgecolor="#000000", linewidths=0.50,
             zorder=4, label=mlbl,
         )
         for xv, yv in zip(vals, y_pts):
             ax.annotate(
                 f"{xv:.2f}" if xv >= 1.0 else f"{xv:.3f}",
-                (xv, yv), xytext=(5, 0), textcoords="offset points",
-                ha="left", va="center", fontsize=9.4, color=C_BLACK, fontweight="bold" if k_idx == 1 else "normal",
+                (xv, yv), xytext=(4, 0), textcoords="offset points",
+                ha="left", va="center", fontsize=6.5, color=C_BLACK, fontweight="bold" if k_idx == 1 else "normal",
             )
 
-    ax.axhline(0.5, color="#CBD5E1", ls=":", lw=0.8)
-    ax.axhline(1.5, color="#CBD5E1", ls=":", lw=0.8)
+    ax.axhline(0.5, color="#CBD5E1", ls=":", lw=0.7)
+    ax.axhline(1.5, color="#CBD5E1", ls=":", lw=0.7)
     ax.set_xscale("log")
     ax.set_xlim(1e-2, 16.0)
     ax.set_ylim(-0.50, 2.50)
     ax.set_yticks(yy)
-    ax.set_yticklabels(variants, fontsize=9.8)
+    ax.set_yticklabels(variants, fontsize=6.6)
     ax.set_xlabel("Relative $L^2$ Error (log scale)")
-    ax.set_title(r"(a) Asymptotic Scale-Stiffness Ablation", pad=44)
+    ax.set_title(r"(a) Asymptotic Scale-Stiffness Ablation", pad=24)
     style_ax(ax, boxed=False, grid_axis="x")
-    ax.tick_params(axis="y", which="both", length=0, pad=5)
+    ax.tick_params(axis="y", which="both", length=0, pad=3)
     ax.grid(True, axis="x", which="both", zorder=0)
     ax.annotate(
-        "$28.9\\times$ variance collapse\n(no IC lifting: 277.8%)",
+        "$28.9\\times$ collapse\n(unlifted: 277.8%)",
         xy=(abl[2]["rel_l2_var_vs_exact"] * 0.90, 0.05),
-        xytext=(0.48, 0.72),
-        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=1.0),
-        fontsize=9.3,
+        xytext=(0.45, 0.72),
+        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
+        fontsize=6.5,
         fontweight="bold",
         color=C_BLACK,
     )
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=False, fontsize=9.3, columnspacing=0.75)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=3, frameon=False, fontsize=6.4, columnspacing=0.45, handletextpad=0.20)
 
     # Panel (b): JCP Two-Source Variance Decomposition
     ax = axes[1]
@@ -909,30 +910,30 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
 
     ax.axvspan(2.75, 3.25, color="#EFF6FF", alpha=0.88, zorder=0)
     ax.fill_between(kt_list, 0.0, [100 * e for e in trunc_errs], color=C_TEAL, alpha=0.12, zorder=1)
-    ax.text(4.82, 6.9, r"Irreducible Truncation Floor $\mathcal{E}_{\mathrm{trunc}}$", ha="center", va="center", fontsize=9.3, color=C_BLACK, style="italic")
-    ax.text(3.0, 29.8, r"Optimal $J=55 < r$", ha="center", va="bottom", fontsize=9.4, color=C_BLACK, fontweight="bold")
+    ax.text(4.85, 6.8, r"Floor $\mathcal{E}_{\mathrm{trunc}}$", ha="center", va="center", fontsize=6.5, color=C_BLACK, style="italic")
+    ax.text(3.0, 29.8, r"Optimal $J=55<r$", ha="center", va="bottom", fontsize=6.5, color=C_BLACK, fontweight="bold")
 
-    l1 = ax.plot(kt_list, [100 * e for e in trunc_errs], "o-", color=C_TEAL, lw=2.0, ms=6.0, zorder=3, label=r"Classical WCE Floor $\mathcal{E}_{\mathrm{trunc}}$ (%)")
-    l_po = ax.plot([2, 3, 5], [26.28, 19.30, 20.25], "^-", color=C_BLUE, lw=2.1, ms=6.8, zorder=4, label=r"PI-WCE (Parseval+Orth)")
-    l_mp = ax.plot([5], [34.90], "D", color=C_ORANGE, ms=7.0, markeredgecolor="#000000", markeredgewidth=0.65, zorder=4, label=r"PI-WCE (Mean-Pool)")
-    l2 = ax2.plot(kt_list, n2_mult, "s--", color=C_GRAY, lw=1.5, ms=5.3, alpha=0.85, zorder=2, label=r"Order-2 Multiplicity $N_2$")
+    l1 = ax.plot(kt_list, [100 * e for e in trunc_errs], "o-", color=C_TEAL, lw=1.40, ms=4.0, zorder=3, label=r"WCE Floor $\mathcal{E}_{\mathrm{trunc}}$")
+    l_po = ax.plot([2, 3, 5], [26.28, 19.30, 20.25], "^-", color=C_BLUE, lw=1.45, ms=4.5, zorder=4, label=r"PI-WCE (Parseval+Orth)")
+    l_mp = ax.plot([5], [34.90], "D", color=C_ORANGE, ms=4.6, markeredgecolor="#000000", markeredgewidth=0.55, zorder=4, label=r"PI-WCE (Mean-Pool)")
+    l2 = ax2.plot(kt_list, n2_mult, "s--", color=C_GRAY, lw=1.10, ms=3.5, alpha=0.85, zorder=2, label=r"Order-2 Modes $N_2$")
 
     ax.annotate(
         "",
         xy=(5.0, 21.3),
         xytext=(5.0, 33.4),
-        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=1.15),
+        arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.85),
         zorder=5,
     )
     ax.text(
-        4.84, 27.8, "Parseval + Orth\n34.9% $\\rightarrow$ 20.3%", ha="right", va="center",
-        fontsize=9.3, fontweight="bold", color=C_BLACK, zorder=5,
+        5.16, 27.5, "Parseval+Orth\n34.9%$\\rightarrow$20.3%", ha="left", va="center",
+        fontsize=6.5, fontweight="bold", color=C_BLACK, zorder=5,
     )
 
-    ax.set_title(r"(b) Two-Source Variance Decomposition vs. $K_t$", pad=44)
-    ax.set_xlabel(r"Temporal Cosine Modes $K_t$ ($K_x = 3, P = 2$)")
-    ax.set_ylabel(r"Variance Error $\mathrm{RelL}_2(\mathrm{Var}[u])$ (%)", color=C_BLACK)
-    ax2.set_ylabel(r"Order-2 Mode Count $N_2$", color=C_BLACK)
+    ax.set_title(r"(b) Two-Source Decomposition vs. $K_t$", pad=24)
+    ax.set_xlabel(r"Temporal Modes $K_t$ ($K_x = 3, P = 2$)")
+    ax.set_ylabel(r"Variance Error (%)", color=C_BLACK)
+    ax2.set_ylabel(r"Order-2 Count $N_2$", color=C_BLACK)
     ax.set_xlim(1.75, 7.35)
     ax.set_ylim(5, 39.5)
     ax2.set_ylim(0, 290)
@@ -945,9 +946,9 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
 
     lines = l1 + l_po + l_mp + l2
     labels = [l.get_label() for l in lines]
-    ax.legend(lines, labels, loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=9.2, columnspacing=0.75)
+    ax.legend(lines, labels, loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=6.4, columnspacing=0.55, handletextpad=0.25)
 
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=1.2)
     _assert_no_text_overlap(fig, "fig6_ablation_decomposition")
     fig.savefig(fig_dir / "fig6_ablation_decomposition.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig6_ablation_decomposition.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
