@@ -14,11 +14,11 @@
 
 ## Key Features
 
-- **Zero Simulation Labels (`0 MC Paths`):** Trains directly on the deterministic Cameron–Martin / Wiener–Chaos propagator PDE system with sparse Feldheim triple-product contractions.
-- **Scale-Invariant Initial-Condition Lifting:** Enforces exact periodic trigonometric initial conditions at $t = 0$ ($\mathrm{Var}[\hat{u}(x, 0)] \equiv 0$) and $\sigma^{|\bm{\alpha}|}$ scaling across chaos orders.
-- **Separable Forward-Mode AD (`torch.func.jvp`):** Decouples trunk differentiation cost from the chaos mode count $J = \binom{M+P}{P}$ ($14.4\times$ faster and $19.7\times$ less Tesla T4 VRAM at $J = 136$).
+- **Zero Simulated SPDE Trajectories for Training (`0 MC Paths`):** Trains directly on the deterministic Itô–Wick Wiener–Chaos propagator PDE system with sparse Feldheim triple-product contractions and block-triangular semi-gradient stabilization.
+- **Scale-Invariant Initial-Condition Lifting:** Enforces exact trigonometric interpolant initial conditions at $t = 0$ ($\mathrm{Var}[\hat{u}(x, 0)] \equiv 0$) and $\sigma^{|\bm{\alpha}|}$ scaling across chaos orders.
+- **Separable Forward-Mode AD (`torch.func.jvp`):** Decouples trunk differentiation cost from the chaos mode count $J = \binom{M+P}{P}$ ($14.4\times$ faster and $19.7\times$ less Tesla T4 VRAM at $J = 136$, and $29.8\times$ / $28.1\times$ CPU AD speedup in 1D / 2D at $J = 560$ / $136$; full modal assembly remains $\mathcal{O}(B J N_x N_t r)$).
 - **Three-Tier Chaos-Decoupled Modified-MLP & Causal Parseval Loss:** Prevents cross-order capacity interference, combinatorial $1/N_p$ gradient dilution, and temporal collocation aliasing.
-- **Single-Pass Analytical UQ & Speedup:** Predicts $\mathbb{E}[u]$, $\mathrm{Var}[u]$, $\mathrm{Cov}(u(x,t), u(x',t))$, and arbitrary pathwise samples in a single AD-free forward pass ($220.8\times$ faster than classical WCE on CPU with a $381$-query break-even, and $8.4\times$ lower OOD $W_1$ than WCE-NO).
+- **Closed-Form Moments & Lightweight Density Sampling:** Predicts $\mathbb{E}[u]$, $\mathrm{Var}[u]$, and $\mathrm{Cov}(u(x,t), u(x',t))$ in a single AD-free Parseval pass ($220.8\times$ faster than classical WCE on CPU with a $381$-query Burgers break-even, and $8.4\times$ lower OOD $W_1$ than 8k-MC WCE-NO), plus lightweight Gaussian-draw $\bm{\xi} \sim \mathcal{N}(\bm{0}, \bm{I}_M)$ polynomial evaluation for terminal densities and $W_1$.
 
 ---
 
@@ -83,7 +83,7 @@ losses = piwce.compute_semilinear_spde_wce_loss(
 )
 losses["total"].backward()
 
-# Single-pass analytical UQ inference (zero Monte Carlo paths)
+# Closed-form Parseval moments + 500 Gaussian-draw path evaluations (0 MC training paths)
 uq = piwce.predict_moments(
     model, u0[:1], theta_norm[:1], x_grid, t_col, index_set, sigma[:1],
     compute_cov=True, num_samples=500,
@@ -114,19 +114,29 @@ python examples/quickstart_custom_spde.py --epochs 300
 | Allen–Cahn (In-Dist) | **PI-WCE-DeepONet v3** | **0.0037 ± 0.0003** | **0.1043 ± 0.0005** | **0.0052 ± 0.0010** |
 | Allen–Cahn (OOD $\sigma=0.28$) | **PI-WCE-DeepONet v3** | **0.0086 ± 0.0019** | **0.0894 ± 0.0016** | **0.0122 ± 0.0018** |
 
+### 2D Periodic SPDE & Long-Horizon Markovian Rollout Summary (3 Seeds `42–44`, `0 MC` Training)
+
+| Benchmark / Regime | Method | $\mathrm{RelL}_2(\mathbb{E}[u])$ | $\mathrm{RelL}_2(\mathrm{Var}[u])$ | $W_1(T)$ or $\mathrm{Var}_T$ |
+| :--- | :--- | :---: | :---: | :---: |
+| 2D Adv.–Diff. (In-Dist / OOD $\sigma=0.35$) | **PI-WCE-DeepONet 2D** | **0.0248 ± 0.0031** / **0.0257 ± 0.0033** | **0.1111 ± 0.0008** / **0.1161 ± 0.0019** | $W_1$: **0.0318** / **0.0346** |
+| 2D Adv.–Diff. (OOD $\sigma=0.35$) | WCE-NO (Moment / Modal, 2k MC) | 0.0864 ± 0.0064 / 0.1115 ± 0.0162 | 0.6203 ± 0.0380 / 2.7820 ± 0.1530 | $W_1$: 0.1131 / 0.1357 |
+| 2D Allen–Cahn (In-Dist / OOD $\sigma=0.35$) | **PI-WCE-DeepONet 2D** | **0.0141 ± 0.0024** / **0.0163 ± 0.0011** | **0.1183 ± 0.0026** / **0.1275 ± 0.0007** | $W_1$: **0.0165** / **0.0273** |
+| 1D Adv.–Diff. Rollout ($T=4, S=4$, OOD) | **PI-WCE v3 Rollout** (Zero Retrain) | **0.0075 ± 0.0019** | **0.0623 ± 0.0223** | $\mathrm{Var}_T$: **0.0586 ± 0.0741** |
+| 1D Allen–Cahn Rollout ($T=3, S=3$, ID / OOD) | **PI-WCE v3 Rollout** (Zero Retrain) | **0.0074 ± 0.0003** / **0.0156 ± 0.0026** | **0.0897 ± 0.0061** / **0.0724 ± 0.0068** | $\mathrm{Var}_T$: **0.0300** / **0.0561** |
+
 ### Commands
 
 ```bash
-# 1. Unit tests (WCE algebra, exact modal benchmark, library API)
+# 1. Unit tests (WCE algebra, exact modal benchmark, non-asymptotic rate, library API)
 python -m pytest -q
 
-# 2. Train PI-WCE-DeepONet v3 (Advection-Diffusion, Burgers, Allen-Cahn; 3 seeds)
+# 2. Train PI-WCE-DeepONet v3 (1D Advection-Diffusion, Burgers, Allen-Cahn; 3 seeds)
 python -m experiments.run_kaggle_v3_suite --bench advdiff --seeds 42 43 44
 python -m experiments.run_kaggle_v3_suite --bench burgers --seeds 42 43 44 --val-metric physical
 python -m experiments.reselect_v3_physical
 python -m experiments.run_kaggle_v3_suite --bench allen_cahn --seeds 42 43 44 --val-metric physical
 
-# 3. Baselines, 10-baseline spatial suite, and GPU scaling / break-even benchmarks
+# 3. Baselines, 11-model fairness suite, scaling & break-even benchmarks
 python -m experiments.run_advdiff_baselines
 python -m experiments.run_ac_baselines
 python -m experiments.run_kaggle_10baselines
@@ -134,15 +144,30 @@ python -m experiments.update_fig7_with_v3
 python -m experiments.benchmark_scaling
 python -m experiments.benchmark_breakeven_v3
 
-# 4. Regenerate publication figures (paper/figures/) from canonical JSON & npz results
+# 4. 2D periodic SPDEs, Markovian rollout, multi-seed fairness, and Allen-Cahn closure audits
+python -m experiments.run_2d_spde_benchmark
+python -m experiments.run_2d_allen_cahn_benchmark
+python -m experiments.audit_markovian_rollout
+python -m experiments.audit_multiseed_fairness
+python -m experiments.audit_allencahn_cubic_closure
+
+# 5. Regenerate all publication figures (paper/figures/, Figs. 1-12)
 python -m experiments.generate_architecture_figure
 python -m experiments.generate_positioning_mechanism_figures
 python -m experiments.generate_paper_figures
 python -m experiments.plot_10baselines_figure
+python -m experiments.plot_spde_2d_figure
+python -m experiments.plot_allencahn_closure_scaling
 
-# 5. Compile manuscript PDF
+# 6. Compile 25-page JCP manuscript PDF
 cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
+
+### Manuscript & Artifact Map
+
+- `paper/main.tex` / `paper/main.pdf`: 25-page manuscript (`12` figures, `21` tables, `27` numbered equations, `44` verified references).
+- `results/q1/q1_tables.tex`: Canonical multi-seed 1D summary tables (`Tables 4, 7, 8, 9, 10`).
+- `results/revision/`: Canonical JSON outputs for the 2D SPDE suites (`spde_2d_benchmark.json`, `spde_2d_allen_cahn.json` -> `Table 11`, `Fig. 11`), Markovian rollout (`markovian_rollout_audit.json` -> `Table 18`), multi-seed matched-epoch fairness (`multiseed_fairness_audit.json` -> `Table 17`), cubic closure scaling (`allencahn_cubic_closure_audit.json` -> `Fig. 12`), and broad OOD diagnostics (`broad_operator_generalization.json` -> `Tables 5–6`, `Fig. 7`).
 
 ---
 
