@@ -122,7 +122,7 @@ Training Objective & Supervised path loss or noise-prior law-matching~\cite{shi2
 Training Data & Paired MC paths or auxiliary noise-prior samples~\cite{shi2026expanding} & Zero simulated SPDE trajectories \\
 It\^o--Wick Propagator & Coupled WCE ODE/PDEs derived; trained on path/law data~\cite{shi2026expanding} & Enforced directly via Feldheim triples \& Wick forcing \\
 IC \& Scale Conditioning & Direct chaos targets without $\sigma^{|\bm{\alpha}|}$ rescaling~\cite{shi2026expanding} & Spectral IC lifting + $t\sigma^{|\bm{\alpha}|}$ preconditioning \\
-Differentiation \& Loss & Neural operator channels; no PDE AD loss~\cite{shi2026expanding} & Separable \texttt{jvp} ($\mathcal{O}(1)$ trunk) + causal Parseval \\
+Differentiation \& Loss & Neural operator channels; no PDE AD loss~\cite{shi2026expanding} & Forward-mode JVP ($\mathcal{O}(1)$ trunk) + causal Parseval \\
 OOD Noise Shift & Depends on training coverage over $\sigma_{\mathrm{train}}$ & Structural $\sigma^{|\bm{\alpha}|}$ invariance aids OOD $\sigma$ \\
 \bottomrule
 \end{tabular}%
@@ -248,7 +248,7 @@ To represent all $J$ chaos modes without $J$ separate output heads, we parameter
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig1_architecture.pdf}
-    \caption{\textbf{Overview of the label-free three-tier PI-WCE-DeepONet architecture.} Separable Modified-MLP branch, 1D trunks with forward-mode Jacobian-vector products (\texttt{jvp}), and Orth-Init chaos heads contract via Einstein summation (\texttt{einsum}; Eq.~\eqref{eq:three_tier}) under spectral IC lifting and $t\sigma^{|\bm{\alpha}|}$ scaling (Eq.~\eqref{eq:lifted_ansatz}) to produce single-pass moments (Eqs.~\eqref{eq:exact_mean}--\eqref{eq:exact_cov}).}
+    \caption{\textbf{Overview of the label-free three-tier PI-WCE-DeepONet architecture.} Separable Modified-MLP branch, 1D trunks with forward-mode Jacobian--vector products (JVPs), and Orth-Init chaos heads contract via multilinear tensor summation (Eq.~\eqref{eq:three_tier}) under spectral IC lifting and $t\sigma^{|\bm{\alpha}|}$ scaling (Eq.~\eqref{eq:lifted_ansatz}) to produce single-pass moments (Eqs.~\eqref{eq:exact_mean}--\eqref{eq:exact_cov}).}
     \label{fig:architecture}
 \end{figure}
 
@@ -283,7 +283,7 @@ Equation~\eqref{eq:three_tier} decouples modal trunk capacity across chaos order
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig2_mechanism.pdf}
-    \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ versus $J^3$; (b) initial $J=15$ Gram matrix (left) and $\mathcal{O}(1)$ separable \texttt{jvp} cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning versus Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
+    \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ versus $J^3$; (b) initial $J=15$ Gram matrix (left) and $\mathcal{O}(1)$ separable JVP cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning versus Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
     \label{fig:mechanism}
 \end{figure}
 
@@ -309,15 +309,15 @@ Thus Eq.~\eqref{eq:lifted_ansatz} satisfies the initial condition identically on
 
 \subsection{Separable Forward-Mode Automatic Differentiation}
 \label{sec:ad_complexity}
-Evaluating the rescaled propagator residual~\eqref{eq:rescaled_residual} across all $J$ modes requires temporal and second-order spatial derivatives $(\partial_t \hat{u}_{\bm{\gamma}}, \partial_x \hat{u}_{\bm{\gamma}}, \partial_{xx} \hat{u}_{\bm{\gamma}})$ at every collocation point. Monolithic reverse-mode AD retains a $(B \times N_x N_t \times d_{\mathrm{hid}})$ activation graph and executes $2J$ vector-Jacobian sweeps, whereas we eliminate this bottleneck by pairing coordinate separability~\cite{cho2023separable,mandl2024separable} with forward-mode \texttt{jvp}.
+Evaluating the rescaled propagator residual~\eqref{eq:rescaled_residual} across all $J$ modes requires temporal and second-order spatial derivatives $(\partial_t \hat{u}_{\bm{\gamma}}, \partial_x \hat{u}_{\bm{\gamma}}, \partial_{xx} \hat{u}_{\bm{\gamma}})$ at every collocation point. Monolithic reverse-mode AD retains a $(B \times N_x N_t \times d_{\mathrm{hid}})$ activation graph and executes $2J$ vector-Jacobian sweeps, whereas we eliminate this bottleneck by pairing coordinate separability~\cite{cho2023separable,mandl2024separable} with forward-mode Jacobian--vector products (JVPs).
 
 \begin{proposition}[Complexity Decoupling via Separable Forward-Mode AD]
 \label{prop:complexity}
-Let $W_{\mathrm{tr}}$ denote one univariate trunk evaluation per coordinate, and $r$ denote the rank in Eq.~\eqref{eq:cp_deeponet}. Under monolithic reverse-mode AD, evaluating $\hat{\bm{U}} \in \mathbb{R}^{B \times J \times N_x \times N_t}$ and $(\partial_t \hat{\bm{U}}, \partial_x \hat{\bm{U}}, \partial_{xx} \hat{\bm{U}})$ costs $\mathcal{O}(J N_x N_t W_{\mathrm{tr}} + B J N_x N_t r)$ operations and $\mathcal{O}(J N_x N_t W_{\mathrm{tr}} + B J N_x N_t)$ memory. With separable trunks and forward-mode \texttt{jvp}, these costs drop to $\mathcal{O}((N_x + N_t) W_{\mathrm{tr}} + B J N_x N_t r)$ operations and $\mathcal{O}((N_x + N_t) W_{\mathrm{tr}} + B J N_x N_t)$ memory, achieving $\mathcal{O}(1)$ trunk differentiation complexity in both $B$ and $J$.
+Let $W_{\mathrm{tr}}$ denote one univariate trunk evaluation per coordinate, and $r$ denote the rank in Eq.~\eqref{eq:cp_deeponet}. Under monolithic reverse-mode AD, evaluating $\hat{\bm{U}} \in \mathbb{R}^{B \times J \times N_x \times N_t}$ and $(\partial_t \hat{\bm{U}}, \partial_x \hat{\bm{U}}, \partial_{xx} \hat{\bm{U}})$ costs $\mathcal{O}(J N_x N_t W_{\mathrm{tr}} + B J N_x N_t r)$ operations and $\mathcal{O}(J N_x N_t W_{\mathrm{tr}} + B J N_x N_t)$ memory. With separable trunks and forward-mode JVPs, these costs drop to $\mathcal{O}((N_x + N_t) W_{\mathrm{tr}} + B J N_x N_t r)$ operations and $\mathcal{O}((N_x + N_t) W_{\mathrm{tr}} + B J N_x N_t)$ memory, achieving $\mathcal{O}(1)$ trunk differentiation complexity in both $B$ and $J$.
 \end{proposition}
 
 \begin{proof}
-Because $\bm{\tau}^{(x)}$ and $\bm{\tau}^{(t)}$ act element-wise on $\bm{x} \in \mathbb{R}^{N_x}$ and $\bm{t} \in \mathbb{R}^{N_t}$, pushing unit tangents $\bm{1}_{N_x}$ and $\bm{1}_{N_t}$ computes $(\bm{\tau}^{(x)}, \partial_x \bm{\tau}^{(x)}) = \mathrm{jvp}(\bm{\tau}^{(x)}, \bm{x}, \bm{1}_{N_x})$ together with $\partial_{xx} \bm{\tau}^{(x)} = \mathrm{jvp}(\partial_x \bm{\tau}^{(x)}, \bm{x}, \bm{1}_{N_x})_2$ and $(\bm{\tau}^{(t)}, \partial_t \bm{\tau}^{(t)}) = \mathrm{jvp}(\bm{\tau}^{(t)}, \bm{t}, \bm{1}_{N_t})$ at cost $\mathcal{O}((N_x + N_t) W_{\mathrm{tr}})$ independent of $B$ and $J$. Four \texttt{einsum} contractions of cost $\mathcal{O}(B J N_x N_t r)$ then assemble all modal fields without nested second-order autograd graphs.
+Because $\bm{\tau}^{(x)}$ and $\bm{\tau}^{(t)}$ act element-wise on $\bm{x} \in \mathbb{R}^{N_x}$ and $\bm{t} \in \mathbb{R}^{N_t}$, pushing unit tangents $\bm{1}_{N_x}$ and $\bm{1}_{N_t}$ evaluates the directional derivatives $(\bm{\tau}^{(x)}, \partial_x \bm{\tau}^{(x)}) = \mathrm{JVP}(\bm{\tau}^{(x)}, \bm{x}; \bm{1}_{N_x})$ as well as $\partial_{xx} \bm{\tau}^{(x)} = \mathrm{JVP}(\partial_x \bm{\tau}^{(x)}, \bm{x}; \bm{1}_{N_x})$ and $(\bm{\tau}^{(t)}, \partial_t \bm{\tau}^{(t)}) = \mathrm{JVP}(\bm{\tau}^{(t)}, \bm{t}; \bm{1}_{N_t})$ at cost $\mathcal{O}((N_x + N_t) W_{\mathrm{tr}})$ independent of $B$ and $J$. Four tensor contractions of cost $\mathcal{O}(B J N_x N_t r)$ then assemble all modal fields without nested second-order reverse-mode differentiation graphs.
 \end{proof}
 
 Table~\ref{tab:complexity} compares this asymptotic profile against classical and neural paradigms. While univariate trunk differentiation is $\mathcal{O}(1)$ in both $B$ and $J$, total forward assembly and contraction still scales linearly as $\mathcal{O}(B J N_x N_t r)$. For large $N_{\mathrm{nnz}}$ ($4{,}456$ at $M=15, P=2$), we stream chunks of Eq.~\eqref{eq:triple_prod} of size $N_{\mathrm{blk}} = 512$ to cap peak Feldheim contraction memory at $\mathcal{O}(B N_{\mathrm{blk}} N_x N_t)$ independently of $J$.
@@ -382,12 +382,12 @@ Pairing temporal Fourier features ($F_t \ge 5$) with a fixed $32$-node temporal 
 \For{epoch $e = 1, \dots, E$}
     \State Set $P_{\mathrm{act}} = P$ if $E_{\mathrm{curr}} = 0$ else $\min(P, \lfloor (e-1)/E_{\mathrm{curr}} \rfloor)$ and prefix $J_{\mathrm{act}} = |\mathcal{J}_{M, P_{\mathrm{act}}}|$.
     \State Sample $B$ profiles $\{u_0^{(b)}\} \sim \mathcal{U}_0$, parameters $\{\bm{\theta}^{(b)}\} \sim \mathrm{Unif}(\Theta)$, shifted periodic $\bm{x}$, and sorted stratified $\bm{t} \in \mathbb{R}^{N_t + N_{\mathrm{early}}}$.
-    \State Evaluate three-tier branches, chaos embeddings $\bm{c}^{(1)}, \bm{c}$, and 1D \texttt{jvp} Modified-MLP trunk derivatives (Eq.~\eqref{eq:three_tier}).
-    \State Assemble lifted modal fields $\hat{\bm{U}}, \partial_t \hat{\bm{U}}, \partial_x \hat{\bm{U}}, \partial_{xx} \hat{\bm{U}}$ via Eq.~\eqref{eq:lifted_ansatz} and \texttt{einsum}.
+    \State Evaluate three-tier branches, chaos embeddings $\bm{c}^{(1)}, \bm{c}$, and 1D forward-mode JVP Modified-MLP trunk derivatives (Eq.~\eqref{eq:three_tier}).
+    \State Assemble lifted modal fields $\hat{\bm{U}}, \partial_t \hat{\bm{U}}, \partial_x \hat{\bm{U}}, \partial_{xx} \hat{\bm{U}}$ via Eq.~\eqref{eq:lifted_ansatz} and multilinear tensor contraction.
     \State Compute sparse Feldheim nonlinearities, lower-triangular It\^o forcing, and rescaled residuals $\widetilde{\mathcal{R}}_{\bm{\gamma}}$ via Eq.~\eqref{eq:rescaled_residual} (with triangular stop-gradients on nonlinear benchmarks; Remark~\ref{rem:triangular_sg}).
     \State Update $\Phi$ via hierarchy-clipped Adam and Cosine Annealing on $\nabla_\Phi \mathcal{L}_{\mathrm{Parseval}}(\Phi)$ (Eq.~\eqref{eq:parseval_causal}), update EMA weights ($\beta_{\mathrm{EMA}} = 0.999$), and retain $\Phi^\star$ every $500$ epochs via the $101$-point physical Parseval residual ($\sigma$-normalized on Advection--Diffusion).
 \EndFor
-\State \textbf{Inference for unseen} $(u_0^*, \bm{\theta}^*)$\textbf{:} Run one forward pass of $\Phi^\star$ (no \texttt{jvp}) to get $\{\hat{u}_{\bm{\alpha}}\}_{\bm{\alpha} \in \mathcal{J}_{M, P}}$; return $\mathbb{E}[u]$, $\mathrm{Var}[u]$, and $\mathrm{Cov}[u]$ via Eqs.~\eqref{eq:exact_mean}--\eqref{eq:exact_cov}.
+\State \textbf{Inference for unseen} $(u_0^*, \bm{\theta}^*)$\textbf{:} Run one forward pass of $\Phi^\star$ (no differentiation) to get $\{\hat{u}_{\bm{\alpha}}\}_{\bm{\alpha} \in \mathcal{J}_{M, P}}$; return $\mathbb{E}[u]$, $\mathrm{Var}[u]$, and $\mathrm{Cov}[u]$ via Eqs.~\eqref{eq:exact_mean}--\eqref{eq:exact_cov}.
 \end{algorithmic}
 \end{algorithm}
 
@@ -671,7 +671,7 @@ Across this suite, v3 trades higher capacity ($1{,}930{,}368$ parameters) and lo
 
 Matched-$3{,}000$-epoch physics baselines (v1, Mean-Pool, Truncated WCE) in Table~\ref{tab:main_results} and Appendix~\ref{app:opt_baselines} also confirm that v1 outperforms WCE-NO even under equal epochs and capacity. Competing methods fail in three distinct ways. Supervised operators (WCE-NO, FNO-2D, Vanilla DeepONet, SDEONet) overshoot or collapse in OOD variance; pathwise and low-order surrogates (KL-PI-DeepONet, gPC-DeepONet, Truncated WCE $P=1$) drift or miss nonlinear coupling; and unclosed Mean-Field PI-DeepONet and Soft-IC underestimate multiplicative amplification.
 
-Single-pass inference also accelerates CPU deployment over vectorized classical WCE on 1D Burgers ($J = 136, N_x = 64, \Delta t = 10^{-3}$). Against $7.68\,\mathrm{s}$ per classical WCE query on the T4 host, v3 ($34.77\,\mathrm{ms}$ inference, $220.8\times$ speedup) breaks even against its $2{,}906.3\,\mathrm{s}$ Burgers training time at $381$ queries, while v1 ($4.31\,\mathrm{ms}$ over $931.1\,\mathrm{s}$ training) breaks even at $122$ queries. On a matched Ryzen 5 5500U CPU ($6$ threads, \texttt{float32}, classical WCE $8.46\,\mathrm{s}$), v3 achieves $348.8\times$ speedup ($24.24\,\mathrm{ms}$) and v1 reaches $1{,}670.2\times$ ($5.06\,\mathrm{ms}$).
+Single-pass inference also accelerates CPU deployment over vectorized classical WCE on 1D Burgers ($J = 136, N_x = 64, \Delta t = 10^{-3}$). Against $7.68\,\mathrm{s}$ per classical WCE query on the T4 host, v3 ($34.77\,\mathrm{ms}$ inference, $220.8\times$ speedup) breaks even against its $2{,}906.3\,\mathrm{s}$ Burgers training time at $381$ queries, while v1 ($4.31\,\mathrm{ms}$ over $931.1\,\mathrm{s}$ training) breaks even at $122$ queries. On a matched Ryzen 5 5500U CPU ($6$ threads, single precision, classical WCE $8.46\,\mathrm{s}$), v3 achieves $348.8\times$ speedup ($24.24\,\mathrm{ms}$) and v1 reaches $1{,}670.2\times$ ($5.06\,\mathrm{ms}$).
 
 \begin{figure}[pos=!htbp]
     \centering
@@ -680,11 +680,11 @@ Single-pass inference also accelerates CPU deployment over vectorized classical 
     \label{fig:10baselines}
 \end{figure}
 
-Consistent with Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}), growing $J = 15$ to $136$ on a Tesla T4 GPU raises monolithic reverse-mode AD to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM). For separable \texttt{jvp} + \texttt{einsum}, first-call GPU latency at $J = 15$ ($205.7\,\mathrm{ms}$) includes PyTorch compilation, whereas steady-state GPU latency holds at $32.4\text{--}33.8\,\mathrm{ms}$ ($164\,\mathrm{MB}$ VRAM at $J = 136$; $14.4\times$ faster, $19.7\times$ less memory). We also profile post-warmup CPU scaling up to $J = 560$ (Fig.~\ref{fig:broad_gen}(d), Appendix~\ref{app:wce_scaling}), which measures scalability in chaos dimension rather than higher spatial dimension. It confirms a $3.8\times$ speedup at $J = 15$ ($81.2\,\mathrm{ms}$ total, $51.0\,\mathrm{ms}$ trunk \texttt{jvp} versus $306.6\,\mathrm{ms}$ monolithic) and $29.8\times$ at $J = 560$ with nearly invariant trunk \texttt{jvp} cost ($48.0$--$81.4\,\mathrm{ms}$).
+Consistent with Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}), growing $J = 15$ to $136$ on a Tesla T4 GPU raises monolithic reverse-mode AD to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM). For separable forward-mode AD with tensor contraction, first-call GPU latency at $J = 15$ ($205.7\,\mathrm{ms}$) includes one-time graph compilation, whereas steady-state GPU latency holds at $32.4\text{--}33.8\,\mathrm{ms}$ ($164\,\mathrm{MB}$ VRAM at $J = 136$; $14.4\times$ faster, $19.7\times$ less memory). We also profile post-warmup CPU scaling up to $J = 560$ (Fig.~\ref{fig:broad_gen}(d), Appendix~\ref{app:wce_scaling}), which measures scalability in chaos dimension rather than higher spatial dimension. It confirms a $3.8\times$ speedup at $J = 15$ ($81.2\,\mathrm{ms}$ total, $51.0\,\mathrm{ms}$ trunk JVP versus $306.6\,\mathrm{ms}$ monolithic) and $29.8\times$ at $J = 560$ with nearly invariant trunk JVP cost ($48.0$--$81.4\,\mathrm{ms}$).
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Per-iteration training latency and peak Tesla T4 GPU VRAM comparing separable forward-mode \texttt{jvp} + \texttt{einsum} against monolithic reverse-mode AD ($B=16$, $N_x \times N_t = 48 \times 24$). Best values are \textbf{bold}.}
+\caption{\textbf{Computational and memory scalability across chaos mode count $J$.} Per-iteration training latency and peak Tesla T4 GPU VRAM comparing separable forward-mode JVP with tensor contraction against monolithic reverse-mode AD ($B=16$, $N_x \times N_t = 48 \times 24$). Best values are \textbf{bold}.}
 \label{tab:scaling}
 {\footnotesize\setlength{\tabcolsep}{4.5pt}%
 \begin{tabular}{cccccc}
@@ -695,7 +695,7 @@ $(4, 2)$ & 15 & $205.7^*$ & $\mathbf{53.7}$ & $\mathbf{36}$ & $242$ \\
 $(9, 2)$ & 55 & $\mathbf{32.4}$ & $195.4$ & $\mathbf{78}$ & $990$ \\
 $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 \bottomrule
-\multicolumn{6}{l}{\footnotesize $^*$Includes one-time first-call PyTorch \texttt{jvp} graph compilation overhead.}
+\multicolumn{6}{l}{\footnotesize $^*$Includes one-time first-call forward-mode graph compilation overhead.}
 \end{tabular}%
 }
 \end{table}
@@ -711,7 +711,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 \label{sec:ablations}
 To isolate which architectural and optimization mechanisms drive the empirical gains in Sections~\ref{sec:1d_benchmarks}--\ref{sec:scaling_baselines}, we examine four controlled ablations. Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$). Hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ ratio). At $J = 136$ (compare $J = 15$ in Fig.~\ref{fig:mechanism}(b)), unconstrained Adam on Orth-Init cuts order-$2$ off-diagonal cosine coherence from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn.
 
-Two module interactions also emerge from these ablations. First, order-by-order curriculum (\texttt{Full}) trails simultaneous training (\texttt{No Curriculum}: $0.0960$ versus $0.1188$ variance in Table~\ref{tab:ablation}) by allocating fewer epochs to order-$2$ modes. Second, in a three-seed $2 \times 2$ Burgers ablation ($M=6, J=28$ across $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradients (\texttt{StopGrad-NoCausal} versus \texttt{NoStopGrad-NoCausal}) cut OOD mean ($0.502 \pm 0.026 \to 0.291 \pm 0.064$) and variance error ($0.952 \pm 0.008 \to 0.865 \pm 0.066$). In the same factorial test, causal weighting ($\epsilon_c = 1.0$) slows short-horizon mean convergence.
+Two module interactions also emerge from these ablations. First, order-by-order curriculum (Full) trails simultaneous training (No Curriculum: $0.0960$ versus $0.1188$ variance in Table~\ref{tab:ablation}) by allocating fewer epochs to order-$2$ modes. Second, in a three-seed $2 \times 2$ Burgers ablation ($M=6, J=28$ across $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradients (Stop-Grad Only versus No Stop-Grad, No Causal) cut OOD mean ($0.502 \pm 0.026 \to 0.291 \pm 0.064$) and variance error ($0.952 \pm 0.008 \to 0.865 \pm 0.066$). In the same factorial test, causal weighting ($\epsilon_c = 1.0$) slows short-horizon mean convergence.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -782,7 +782,7 @@ Latent Rank & $r = 256$ ($r > J$) & $(15, 136)$ & $681.4$ & $0.0620 / \mathbf{0.
 
 \subsection{Two-Dimensional Periodic Spatial Extension}
 \label{sec:2d_extension}
-To test whether separable trunk factorization extends beyond one spatial dimension, we evaluate two 2D periodic multiplicative SPDEs over $\Omega = [0, 1)^2 \times (0, 0.5]$ at $(K_t, P) = (4, 2)$ ($J = 15$ modes). Specifically, we consider linear advection--diffusion, $du = (-v_x\partial_x u - v_y\partial_y u + \nu \Delta u)\,dt + \sigma u\,dW(t)$, and cubic Allen--Cahn, $du = (\varepsilon^2 \Delta u + u - u^3)\,dt + \sigma u\,dW(t)$ with $N_{\mathrm{nnz}} = 155$ triples. Factoring the trunk as $\tau_q^{(x)}(x)\tau_q^{(y)}(y)\tau_q^{(t)}(t)$ with 2D Fourier sensor lifting $\mathcal{I}_{N_s, N_s}[u_0](x, y)$ over $12 \times 12$ sensors evaluates derivatives via 1D \texttt{jvp} in $\mathcal{O}((N_x + N_y + N_t) W_{\mathrm{tr}})$ trunk cost. On linear advection--diffusion ($1{,}200$ epochs, seeds $42\text{--}44$ over $\sigma_{\mathrm{train}} \in [0.05, 0.25]$), PI-WCE-DeepONet (Table~\ref{tab:spde_2d}) outperforms Soft-IC and $2{,}048$-path WCE-NO baselines on unseen $24 \times 24 \times 26$ fields. Moment-matched WCE-NO removes $128$-path projection noise in-distribution ($22.12\%$ variance error), yet degrades at $\sigma = 0.35$ (reaching $62.03\%$) and across $\sigma \in [0.10, 0.40]$ (Fig.~\ref{fig:spde_2d}). By contrast, our model maintains $2.57\%$ mean, $11.61\%$ OOD variance ($9.20\%$ OOD against Exact WCE; $8.78\%$--$9.18\%$ across $\sigma \in [0.10, 0.40]$), and $0.0346$ terminal $W_1$ and runs in $35.3\,\mathrm{ms}$ on CPU compared with $46.8\text{--}55.9\,\mathrm{s}$ for $10^4$-MC. Separable \texttt{jvp} accelerates 2D steps over monolithic 3D AD ($14{\times}14{\times}10$ grid with $B = 6$) by $4.9\times$ at $J = 15$ ($145.6$ versus $709.2\,\mathrm{ms}$), $12.2\times$ at $J = 55$ ($200.0$ versus $2{,}444.3\,\mathrm{ms}$), and $28.1\times$ at $J = 136$ ($325.6$ versus $9{,}160.6\,\mathrm{ms}$).
+To test whether separable trunk factorization extends beyond one spatial dimension, we evaluate two 2D periodic multiplicative SPDEs over $\Omega = [0, 1)^2 \times (0, 0.5]$ at $(K_t, P) = (4, 2)$ ($J = 15$ modes). Specifically, we consider linear advection--diffusion, $du = (-v_x\partial_x u - v_y\partial_y u + \nu \Delta u)\,dt + \sigma u\,dW(t)$, and cubic Allen--Cahn, $du = (\varepsilon^2 \Delta u + u - u^3)\,dt + \sigma u\,dW(t)$ with $N_{\mathrm{nnz}} = 155$ triples. Factoring the trunk as $\tau_q^{(x)}(x)\tau_q^{(y)}(y)\tau_q^{(t)}(t)$ with 2D Fourier sensor lifting $\mathcal{I}_{N_s, N_s}[u_0](x, y)$ over $12 \times 12$ sensors evaluates derivatives via 1D forward-mode JVPs in $\mathcal{O}((N_x + N_y + N_t) W_{\mathrm{tr}})$ trunk cost. On linear advection--diffusion ($1{,}200$ epochs, seeds $42\text{--}44$ over $\sigma_{\mathrm{train}} \in [0.05, 0.25]$), PI-WCE-DeepONet (Table~\ref{tab:spde_2d}) outperforms Soft-IC and $2{,}048$-path WCE-NO baselines on unseen $24 \times 24 \times 26$ fields. Moment-matched WCE-NO removes $128$-path projection noise in-distribution ($22.12\%$ variance error), yet degrades at $\sigma = 0.35$ (reaching $62.03\%$) and across $\sigma \in [0.10, 0.40]$ (Fig.~\ref{fig:spde_2d}). By contrast, our model maintains $2.57\%$ mean, $11.61\%$ OOD variance ($9.20\%$ OOD against Exact WCE; $8.78\%$--$9.18\%$ across $\sigma \in [0.10, 0.40]$), and $0.0346$ terminal $W_1$ and runs in $35.3\,\mathrm{ms}$ on CPU compared with $46.8\text{--}55.9\,\mathrm{s}$ for $10^4$-MC. Separable forward-mode AD accelerates 2D steps over monolithic 3D AD ($14{\times}14{\times}10$ grid with $B = 6$) by $4.9\times$ at $J = 15$ ($145.6$ versus $709.2\,\mathrm{ms}$), $12.2\times$ at $J = 55$ ($200.0$ versus $2{,}444.3\,\mathrm{ms}$), and $28.1\times$ at $J = 136$ ($325.6$ versus $9{,}160.6\,\mathrm{ms}$).
 
 On cubic 2D Allen--Cahn ($\varepsilon \in [0.04, 0.10]$ across $900$ epochs with triangular stop-gradients), we obtain $1.41\%$ in-distribution and $1.63\%$ OOD mean error alongside $11.83\%$ and $12.75\%$ variance error against $10^4$-MC ($7.48\%$ OOD variance gap relative to Classical 2D WCE). Compared with competing baselines, our formulation cuts OOD mean error by $5.8\times$ over Soft-IC ($9.42\%$) and by $6.8\times$ over WCE-NO ($11.06\%$ mean and $39.16\%$ variance), while running in $16.1\,\mathrm{ms}$ on CPU against $49.4\text{--}50.2\,\mathrm{s}$ for MC.
 
@@ -843,7 +843,7 @@ Section~\ref{sec:2d_extension} validates the three-way trunk factorization $\bm{
 
 \section{Conclusion}
 \label{sec:conclusions}
-We have developed PI-WCE-DeepONet, a physics-informed operator framework that learns parametric SPDE solution maps without simulated training trajectories by pairing the deterministic It\^o--Wick WCE propagator with a three-tier separable DeepONet. Hard trigonometric IC lifting and $\sigma^{|\bm{\alpha}|}$ normalization eliminate soft-IC variance collapse, while forward-mode \texttt{jvp} differentiation ($J \le 560$) decouples univariate trunk cost from chaos cardinality. Causal Parseval weighting and block-triangular semi-gradient updates stabilize multi-order nonlinear optimization and enable label-free checkpoint selection.
+We have developed PI-WCE-DeepONet, a physics-informed operator framework that learns parametric SPDE solution maps without simulated training trajectories by pairing the deterministic It\^o--Wick WCE propagator with a three-tier separable DeepONet. Hard trigonometric IC lifting and $\sigma^{|\bm{\alpha}|}$ normalization eliminate soft-IC variance collapse, while forward-mode JVP differentiation ($J \le 560$) decouples univariate trunk cost from chaos cardinality. Causal Parseval weighting and block-triangular semi-gradient updates stabilize multi-order nonlinear optimization and enable label-free checkpoint selection.
 
 On 1D linear and nonlinear benchmarks, 2D periodic linear and cubic extensions, and zero-retraining Markovian rollouts, our model outperforms WCE-NO and KL-PI-DeepONet under OOD noise shifts while delivering large CPU query speedups. We match the diffusive WCE truncation floor in closed-form Parseval moments alongside lightweight Gaussian-sample terminal densities, while shock-zone Burgers transient variance ($20.32\text{--}23.07\%$) and low-viscosity OOD regimes define active targets for higher-order chaos refinement.
 
@@ -853,8 +853,8 @@ Author Name: Conceptualization, Methodology, Formal analysis, Software, Validati
 \section*{Declaration of competing interest}
 The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-\section*{Data and code availability}
-The open-source Python library \texttt{pi\_wce\_deeponet}, pseudo-spectral MC reference solvers, configs, and scripts are available at \url{https://github.com/HuyHoangLe0201/PI-WCE-DeepONet}.
+\section*{Data availability}
+All benchmark datasets and numerical reference solutions generated in this study are available from the corresponding author upon reasonable request.
 
 %% ============================================================================
 \FloatBarrier
@@ -1000,7 +1000,7 @@ Allen--Cahn (In-Dist) & $(20{,}000, 5{\times}10^{-4})$ & $0.0015$ & $0.0122$ & $
 \label{app:opt_baselines}
 Over $B_{\mathrm{val}} = 8$ profiles on a $64 \times 101$ grid, we compare three candidate validation criteria (Tables~\ref{tab:stopgrad_factorial}, \ref{tab:val_metric_study}, and~\ref{tab:baselines_full}; Fig.~\ref{fig:10baselines}): the unweighted residual $M_0 = \sum_{\bm{\gamma}} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$, the weighted residual $M_1 = \sum_{p=0}^P \lambda_p \sum_{|\bm{\gamma}|=p} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$ with weights $(10.0, 2.0, 0.5)$, and the physical residual $M_2 = \sum_{\bm{\gamma}} \langle \mathcal{R}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$.
 
-Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 16 \times 500$ MC paths for WCE-NO), seed-$42$ baselines in Table~\ref{tab:baselines_full} train for $3{,}000$ Adam epochs on $4{,}096 = 16 \times 256$ vectorized MC paths ($\Delta t = 2 \times 10^{-3}$). These baselines use cosine decay to $5\times 10^{-5}$ with initial learning rates of $10^{-3}$ for physics and WCE-NO, constant $10^{-3}$ for Mean-Field, and $2\times 10^{-3}$ for supervised surrogates. In comparison, v3 trains for $5{,}000$ epochs on advection--diffusion and $8{,}000$ epochs on Burgers. On a $6$-thread CPU, generating $4{,}096$ MC paths takes $3.66\,\mathrm{s}$ for advection--diffusion and $7.98\,\mathrm{s}$ for Burgers, while generating $8{,}000$ paths takes $3.44\,\mathrm{s}$ and $11.97\,\mathrm{s}$, respectively. In Table~\ref{tab:baselines_full}, \texttt{Train} excludes this data-generation step, and \texttt{Infer} records a single un-warmed evaluation call with Parseval moment assembly ($38.68\,\mathrm{ms}$ versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded CPU passes in Section~\ref{sec:scaling_baselines}). Matched-epoch physics comparisons appear in Tables~\ref{tab:main_results}, \ref{tab:ablation}, and~\ref{tab:kt_convergence}. Table~\ref{tab:multiseed_fairness} extends this audit across seeds $42$--$44$ at both $3{,}000$ and v3-matched ($5{,}000$ / $8{,}000$) epochs, showing that v3 retains tight variance while extra epochs cause supervised models to overfit.
+Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 16 \times 500$ MC paths for WCE-NO), seed-$42$ baselines in Table~\ref{tab:baselines_full} train for $3{,}000$ Adam epochs on $4{,}096 = 16 \times 256$ vectorized MC paths ($\Delta t = 2 \times 10^{-3}$). These baselines use cosine decay to $5\times 10^{-5}$ with initial learning rates of $10^{-3}$ for physics and WCE-NO, constant $10^{-3}$ for Mean-Field, and $2\times 10^{-3}$ for supervised surrogates. In comparison, v3 trains for $5{,}000$ epochs on advection--diffusion and $8{,}000$ epochs on Burgers. On a $6$-thread CPU, generating $4{,}096$ MC paths takes $3.66\,\mathrm{s}$ for advection--diffusion and $7.98\,\mathrm{s}$ for Burgers, while generating $8{,}000$ paths takes $3.44\,\mathrm{s}$ and $11.97\,\mathrm{s}$, respectively. In Table~\ref{tab:baselines_full}, the Train column excludes this data-generation step, and the Infer column records a single un-warmed evaluation call with Parseval moment assembly ($38.68\,\mathrm{ms}$ versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded CPU passes in Section~\ref{sec:scaling_baselines}). Matched-epoch physics comparisons appear in Tables~\ref{tab:main_results}, \ref{tab:ablation}, and~\ref{tab:kt_convergence}. Table~\ref{tab:multiseed_fairness} extends this audit across seeds $42$--$44$ at both $3{,}000$ and v3-matched ($5{,}000$ / $8{,}000$) epochs, showing that v3 retains tight variance while extra epochs cause supervised models to overfit.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -1011,10 +1011,10 @@ Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 
 \toprule
 Variant & Stop-Grad & Causal $\epsilon_c$ & In-Dist $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & OOD $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & OOD $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ \\
 \midrule
-\texttt{NoStopGrad-NoCausal} & Off & $0.0$ & $0.499 \pm 0.027$ & $0.502 \pm 0.026$ & $0.952 \pm 0.008$ \\
-\texttt{StopGrad-NoCausal} & On & $0.0$ & $\mathbf{0.288 \pm 0.064}$ & $\mathbf{0.291 \pm 0.064}$ & $\mathbf{0.865 \pm 0.066}$ \\
-\texttt{NoStopGrad-Causal} & Off & $1.0$ & $0.521 \pm 0.018$ & $0.525 \pm 0.028$ & $0.952 \pm 0.002$ \\
-\texttt{StopGrad-Causal} & On & $1.0$ & $0.473 \pm 0.085$ & $0.474 \pm 0.099$ & $0.908 \pm 0.050$ \\
+No Stop-Grad, No Causal & Off & $0.0$ & $0.499 \pm 0.027$ & $0.502 \pm 0.026$ & $0.952 \pm 0.008$ \\
+Stop-Grad Only & On & $0.0$ & $\mathbf{0.288 \pm 0.064}$ & $\mathbf{0.291 \pm 0.064}$ & $\mathbf{0.865 \pm 0.066}$ \\
+Causal Only & Off & $1.0$ & $0.521 \pm 0.018$ & $0.525 \pm 0.028$ & $0.952 \pm 0.002$ \\
+Stop-Grad + Causal & On & $1.0$ & $0.473 \pm 0.085$ & $0.474 \pm 0.099$ & $0.908 \pm 0.050$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -1029,9 +1029,9 @@ Variant & Stop-Grad & Causal $\epsilon_c$ & In-Dist $\mathrm{RelL}_2(\mathbb{E})
 \toprule
 Candidate Validation Metric & \makecell{$\rho_{\mathrm{Var}}$ ($1$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Mean}}$ ($1$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Var}}$ ($1$-IC \\ Seed 42, $N=11$)} & \makecell{$\rho_{\mathrm{Var}}$ ($10$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Mean}}$ ($10$-IC \\ All, $N=17$)} & \makecell{$\rho_{\mathrm{Var}}$ ($10$-IC \\ Seed 42, $N=11$)} \\
 \midrule
-$M_0$: $\sigma$-normalized (\texttt{sigma\_norm}) & $-0.61$ & $-0.47$ & $-0.74$ & $-0.75$ & $-0.50$ & $-0.82$ \\
+$M_0$: $\sigma$-normalized & $-0.61$ & $-0.47$ & $-0.74$ & $-0.75$ & $-0.50$ & $-0.82$ \\
 $M_1$: Weighted ($10{:}2{:}0.5$) & $+0.68$ & $+0.57$ & $+0.52$ & $+0.44$ & $+0.58$ & $+0.38$ \\
-$\mathbf{M_2}$\textbf{: Physical Parseval} (\texttt{physical}) & $\mathbf{+0.91}$ & $\mathbf{+0.83}$ & $\mathbf{+0.94}$ & $\mathbf{+0.85}$ & $\mathbf{+0.86}$ & $\mathbf{+0.92}$ \\
+$\mathbf{M_2}$\textbf{: Physical Parseval} & $\mathbf{+0.91}$ & $\mathbf{+0.83}$ & $\mathbf{+0.94}$ & $\mathbf{+0.85}$ & $\mathbf{+0.86}$ & $\mathbf{+0.92}$ \\
 \midrule
 Component $M_{2, p=1}$ (order-$1$) & $+0.80$ & $+0.63$ & $+0.84$ & --- & --- & --- \\
 Component $M_{2, p=2}$ (order-$2$) & $-0.64$ & $-0.50$ & $-0.74$ & --- & --- & --- \\
@@ -1157,7 +1157,7 @@ $K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathb
 {\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{cccccc}
 \toprule
-$(M, P, J)$ & Rank $r$ & Sep.\ Total (ms) $\downarrow$ & Trunk \texttt{jvp} (ms) $\downarrow$ & Mono.\ Rev.\ AD (ms) $\downarrow$ & Speedup $\uparrow$ \\
+$(M, P, J)$ & Rank $r$ & Sep.\ Total (ms) $\downarrow$ & Trunk JVP (ms) $\downarrow$ & Mono.\ Rev.\ AD (ms) $\downarrow$ & Speedup $\uparrow$ \\
 \midrule
 $(4, 2, 15)$ & $128$ & $81.2$ & $51.0$ & $306.6$ & $3.8\times$ \\
 $(9, 2, 55)$ & $128$ & $145.6$ & $49.6$ & $1{,}386.5$ & $9.5\times$ \\
