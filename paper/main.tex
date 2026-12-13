@@ -283,7 +283,7 @@ Equation~\eqref{eq:three_tier} decouples modal trunk capacity across chaos order
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig2_mechanism.pdf}
-    \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ vs.\ $J^3$; (b) initial $J=15$ Gram matrix (left) and $\mathcal{O}(1)$ separable \texttt{jvp} cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning vs.\ Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
+    \caption{\textbf{Mathematical and optimization mechanisms of PI-WCE-DeepONet.} (a) Lower-triangular It\^o coupling and sparse Feldheim scaling $N_{\mathrm{nnz}}$ versus $J^3$; (b) initial $J=15$ Gram matrix (left) and $\mathcal{O}(1)$ separable \texttt{jvp} cost (right); (c) $t\sigma^{|\bm{\alpha}|}$ preconditioning versus Soft-IC; (d) per-shell gradient sensitivity and causal weights.}
     \label{fig:mechanism}
 \end{figure}
 
@@ -538,7 +538,7 @@ Audited against Eq.~\eqref{eq:exact_modal_sol}, v3 attains $0.53\%$ mean and $0.
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig2_benchmark1_modal.pdf}
-    \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2$ standard deviation ($\mathrm{SD}$) envelopes on test IC seed $15$ vs.\ $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ vs.\ Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
+    \caption{\textbf{Exact modal verification on 1D stochastic advection--diffusion ($v=0.6, \nu=0.05, \sigma=0.20$).} (a) Terminal expectation $\mathbb{E}[u(x, T)]$ and $\pm 1, \pm 2$ standard deviation ($\mathrm{SD}$) envelopes on test IC seed $15$ against $10^4$-path MC and exact WCE; (b) order-$1$ and order-$2$ Wick--Hermite modes $u_{\bm{\alpha}}(x, t=0.75)$ against Eq.~\eqref{eq:exact_modal_sol}; (c) terminal variance $\mathrm{Var}[u(x, T)]$; (d) covariance slice $\mathrm{Cov}(x, x'=0.5)$.}
     \label{fig:bench1}
 \end{figure}
 
@@ -561,7 +561,7 @@ Full-grid Burgers variance errors remain $0.2032$ in-distribution and $0.2307$ O
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig3_burgers_comparison.pdf}
-    \caption{\textbf{OOD generalization on 1D stochastic Burgers ($M=15, J=136, \sigma=0.30$).} (a) Terminal expectation and $\pm 1, \pm 2\,\mathrm{SD}$ bands for PI-WCE v3 (seed $42$) vs.\ $3{,}000$-path MC and classical WCE; (b) terminal variance; (c) three-seed error distributions across baselines.}
+    \caption{\textbf{OOD generalization on 1D stochastic Burgers ($M=15, J=136, \sigma=0.30$).} (a) Terminal expectation and $\pm 1, \pm 2\,\mathrm{SD}$ bands for PI-WCE v3 (seed $42$) against $3{,}000$-path MC and classical WCE; (b) terminal variance; (c) three-seed error distributions across baselines.}
     \label{fig:burgers}
 \end{figure}
 
@@ -584,7 +584,7 @@ To audit the omitted $P < |\bm{\beta}| \le 2P$ cubic closure error $\Delta(u^3)_
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig4_allen_cahn_spatiotemporal.pdf}
-    \caption{\textbf{Spatiotemporal dynamics and terminal densities on 1D stochastic Allen--Cahn ($\varepsilon=0.08, \sigma=0.12$; v3, seed $42$).} (a) Predicted mean $\mathbb{E}[\hat{u}(x, t)]$; (b) absolute error vs.\ $4{,}000$-path MC; (c) terminal profile with MC $\pm 1, \pm 2\,\mathrm{SD}$ bands; (d) kernel density estimates (KDEs) at $x_* \in \{0.25, 0.69\}$.}
+    \caption{\textbf{Spatiotemporal dynamics and terminal densities on 1D stochastic Allen--Cahn ($\varepsilon=0.08, \sigma=0.12$; v3, seed $42$).} (a) Predicted mean $\mathbb{E}[\hat{u}(x, t)]$; (b) absolute error against $4{,}000$-path MC; (c) terminal profile with MC $\pm 1, \pm 2\,\mathrm{SD}$ bands; (d) kernel density estimates (KDEs) at $x_* \in \{0.25, 0.69\}$.}
     \label{fig:allencahn}
 \end{figure}
 
@@ -594,7 +594,7 @@ Between the two 1D nonlinear benchmarks above, v3 tracks Allen--Cahn variance cl
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Classical-WCE truncation floor versus neural modal approximation across nonlinear SPDEs.} Three-seed v3 errors vs.\ deterministic classical WCE ($M=15, P=2$) and $10{,}000$-path MC ($\Delta t = 5\times 10^{-4}$) with order-$1, 2$ attribution.}
+\caption{\textbf{Classical-WCE truncation floor versus neural modal approximation across nonlinear SPDEs.} Three-seed v3 errors against deterministic classical WCE ($M=15, P=2$) and $10{,}000$-path MC ($\Delta t = 5\times 10^{-4}$) with order-$1, 2$ attribution.}
 \label{tab:classical_floor_broad}
 {\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.10ex}\setlength{\belowrulesep}{0.10ex}\renewcommand{\arraystretch}{0.78}%
 \begin{tabular}{llcccccc}
@@ -625,7 +625,7 @@ Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ $10^4$-MC & $0.0087 \pm 0.0020$ & $0.0
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig8_generalization_diagnostics.pdf}
-    \caption{\textbf{Generalization boundaries, modal error breakdown, and steady-state AD scaling.} (a) Noise sweep $\sigma \in [0.10, 0.35]$ vs.\ $5{,}000$-path MC and classical WCE; (b) $20$-IC, pulse, and parameter-OOD errors; (c) per-order modal errors; (d) CPU scaling to $J=560$.}
+    \caption{\textbf{Generalization boundaries, modal error breakdown, and steady-state AD scaling.} (a) Noise sweep $\sigma \in [0.10, 0.35]$ against $5{,}000$-path MC and classical WCE; (b) $20$-IC, pulse, and parameter-OOD errors; (c) per-order modal errors; (d) CPU scaling to $J=560$.}
     \label{fig:broad_gen}
 \end{figure}
 
@@ -633,7 +633,7 @@ To assess out-of-distribution generalization, we test the trained operators acro
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Broad operator generalization across unseen initial families, noise sweeps, and physical-parameter OOD shifts.} Three-seed v3 errors vs.\ classical WCE ($20$-IC, out-of-family ICs) and $5{,}000$-path MC ($\Delta t = 10^{-3}$, OOD parameters).}
+\caption{\textbf{Broad operator generalization across unseen initial families, noise sweeps, and physical-parameter OOD shifts.} Three-seed v3 errors against classical WCE ($20$-IC, out-of-family ICs) and $5{,}000$-path MC ($\Delta t = 10^{-3}$, OOD parameters).}
 \label{tab:broad_generalization}
 {\scriptsize\setlength{\tabcolsep}{2.4pt}\setlength{\aboverulesep}{0.10ex}\setlength{\belowrulesep}{0.10ex}\renewcommand{\arraystretch}{0.78}%
 \begin{tabular}{llcccc}
@@ -667,7 +667,7 @@ Param.\ OOD & Allen--Cahn ($\varepsilon{=}0.03, \sigma{=}0.25$) & $0.0152 \pm 0.
 \label{sec:scaling_baselines}
 In addition to generalization across unseen inputs, we benchmark PI-WCE-DeepONet against ten competing neural surrogates and measure its computational scalability. In Fig.~\ref{fig:10baselines}, we compare v3 (seed $42$) against ten baselines, $3{,}000$-path MC, and classical WCE ($M=15, J=136$; full single-seed fairness metrics alongside three-seed Table~\ref{tab:main_results} appear in Appendix~\ref{app:opt_baselines}). On advection--diffusion, v3 ranks first across all metrics ($0.0084$ mean, $0.0536$ variance, $W_1(T)=0.0156$). On unseen Burgers OOD, v3 likewise leads all $11$ neural models ($0.0154$ mean, $0.2033$ variance against the classical WCE floor of $0.0059$ and $0.0655$). Meanwhile, single-tier v1 ($614{,}272$ parameters, comparable to WCE-NO and Mean-Pool at $566{,}144$ and over $3\times$ smaller than v3) beats every external surrogate in OOD variance.
 
-Across this suite, v3 trades higher capacity ($1{,}930{,}368$ parameters) and longer physics training ($2{,}906.3\,\mathrm{s}$ over $8{,}000$ epochs; $38.68\,\mathrm{ms}$ single un-warmed evaluation versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded passes on Burgers) for peak label-free accuracy. In contrast, $3{,}000$-epoch WCE-NO trains in $18.2\text{--}18.5\,\mathrm{s}$ on Tesla T4 ($2.27\,\mathrm{ms}$ inference; $21.9\text{--}26.4\,\mathrm{s}$ end-to-end including $3.66\,\mathrm{s}$ adv.--diff.\ or $7.98\,\mathrm{s}$ Burgers CPU MC generation for $4{,}096$ paths) with weak OOD variance, making v1 a compact fast Pareto point. In a three-seed ($42$--$44$) and epoch-matched ($5{,}000$ / $8{,}000$) audit (Appendix~\ref{app:opt_baselines}), v3 keeps multi-standard-deviation gains on both benchmarks, whereas extending WCE-NO and supervised baselines stalls or overfits the $16$ training profiles.
+Across this suite, v3 trades higher capacity ($1{,}930{,}368$ parameters) and longer physics training ($2{,}906.3\,\mathrm{s}$ over $8{,}000$ epochs; $38.68\,\mathrm{ms}$ single un-warmed evaluation versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded passes on Burgers) for peak label-free accuracy. In contrast, $3{,}000$-epoch WCE-NO trains in $18.2\text{--}18.5\,\mathrm{s}$ on Tesla T4 ($2.27\,\mathrm{ms}$ inference; $21.9\text{--}26.4\,\mathrm{s}$ end-to-end including $3.66\,\mathrm{s}$ of advection--diffusion or $7.98\,\mathrm{s}$ of Burgers CPU MC generation for $4{,}096$ paths) with weak OOD variance, making v1 a compact fast Pareto point. In a three-seed ($42$--$44$) and epoch-matched ($5{,}000$ / $8{,}000$) audit (Appendix~\ref{app:opt_baselines}), v3 keeps multi-standard-deviation gains on both benchmarks, whereas extending WCE-NO and supervised baselines stalls or overfits the $16$ training profiles.
 
 Matched-$3{,}000$-epoch physics baselines (v1, Mean-Pool, Truncated WCE) in Table~\ref{tab:main_results} and Appendix~\ref{app:opt_baselines} also confirm that v1 outperforms WCE-NO even under equal epochs and capacity. Competing methods fail in three distinct ways. Supervised operators (WCE-NO, FNO-2D, Vanilla DeepONet, SDEONet) overshoot or collapse in OOD variance; pathwise and low-order surrogates (KL-PI-DeepONet, gPC-DeepONet, Truncated WCE $P=1$) drift or miss nonlinear coupling; and unclosed Mean-Field PI-DeepONet and Soft-IC underestimate multiplicative amplification.
 
@@ -709,7 +709,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 
 \subsection{Architectural Ablations, Chaos-Basis Convergence, and Latent-Rank Capacity}
 \label{sec:ablations}
-To isolate which architectural and optimization mechanisms drive the empirical gains in Sections~\ref{sec:1d_benchmarks}--\ref{sec:scaling_baselines}, we examine four controlled ablations. Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$). Hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ ratio). At $J = 136$ (cf.\ $J = 15$ in Fig.~\ref{fig:mechanism}(b)), unconstrained Adam on Orth-Init cuts order-$2$ off-diagonal cosine coherence from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn.
+To isolate which architectural and optimization mechanisms drive the empirical gains in Sections~\ref{sec:1d_benchmarks}--\ref{sec:scaling_baselines}, we examine four controlled ablations. Confirming Proposition~\ref{prop:scaling} (Table~\ref{tab:ablation}, Fig.~\ref{fig:mechanism}(c), and Fig.~\ref{fig:ablation}(a)), dropping our lifted ansatz (Soft IC Only) induces a $28.9\times$ variance collapse and a $1{,}263.1\times$ cross-order gradient imbalance ($69.3, 743.7$, and $87{,}484.7$ at orders $0, 1, 2$). Hard IC lifting with $\sigma^{|\bm{\alpha}|}$ scaling restores $\mathcal{O}(1)$ preconditioning ($5.02\times$ ratio). At $J = 136$ (compare $J = 15$ in Fig.~\ref{fig:mechanism}(b)), unconstrained Adam on Orth-Init cuts order-$2$ off-diagonal cosine coherence from $0.897$ to $0.144 \pm 0.006$ on Burgers and $0.075 \pm 0.005$ on Allen--Cahn.
 
 Two module interactions also emerge from these ablations. First, order-by-order curriculum (\texttt{Full}) trails simultaneous training (\texttt{No Curriculum}: $0.0960$ versus $0.1188$ variance in Table~\ref{tab:ablation}) by allocating fewer epochs to order-$2$ modes. Second, in a three-seed $2 \times 2$ Burgers ablation ($M=6, J=28$ across $300$ epochs; Appendix~\ref{app:opt_baselines}), triangular stop-gradients (\texttt{StopGrad-NoCausal} versus \texttt{NoStopGrad-NoCausal}) cut OOD mean ($0.502 \pm 0.026 \to 0.291 \pm 0.064$) and variance error ($0.952 \pm 0.008 \to 0.865 \pm 0.066$). In the same factorial test, causal weighting ($\epsilon_c = 1.0$) slows short-horizon mean convergence.
 
@@ -733,13 +733,13 @@ Soft IC Only (No spectral IC lifting / scaling) & $0.0357$ & $2.7780$ & $2.8142$
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig6_ablation_decomposition.pdf}
-    \caption{\textbf{Scale-stiffness ablation and two-source variance decomposition.} (a) Unlifted Soft-IC variance collapse vs.\ hard spectral IC lifting on Benchmark~1; (b) Allen--Cahn truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$ vs.\ neural variance error across $K_t \in \{2, 3, 5\}$.}
+    \caption{\textbf{Scale-stiffness ablation and two-source variance decomposition.} (a) Unlifted Soft-IC variance collapse versus hard spectral IC lifting on Benchmark~1; (b) Allen--Cahn truncation floor $\mathcal{E}_{\mathrm{trunc}}(K_t)$ versus neural variance error across $K_t \in \{2, 3, 5\}$.}
     \label{fig:ablation}
 \end{figure}
 
 \subsubsection{Chaos-Basis Convergence and Latent-Rank Capacity}
 \label{sec:basis_rank}
-Practical accuracy also hinges on matching the chaos truncation $(K_x, K_t)$ to the latent rank $r$ (Tables~\ref{tab:kt_convergence} and~\ref{tab:kx_rank_ablation}). On Allen--Cahn under single-tier v1 ($r = 128$; Table~\ref{tab:kt_convergence}, Fig.~\ref{fig:ablation}(b)), Parseval + Orth-Init tracks the classical WCE floor within $1.1\,\mathrm{pp}$ at $K_t = 3$ ($J = 55 < r$). At $K_t = 5$ ($J = 136 > r$), it cuts variance error from $34.9\%$ to $20.3\%$ over Mean-Pool, yet shared-rank competition raises mean error ($3.06\% \to 10.03\%$) and $W_1(T)$, which motivates three-tier v3. On Burgers v2 (Table~\ref{tab:kx_rank_ablation}), refining $K_x$ from $3$ to $5$ ($J = 351 > r = 256$) bottlenecks variance at fixed rank. Conversely, expanding $r$ from $64$ to $256 > J = 136$ at $K_x = 3$ lowers variance error monotonically at $+3.5\%$ training cost. As noted in Remark~\ref{rem:expressivity_opt}, sizing $r \ge J$ prevents modal interference, as we confirm with $K_x = 5$ ($r = 384 > J = 351$) training and multi-axis WCE sweeps up to $J = 455$ in Appendix~\ref{app:wce_scaling}.
+Practical accuracy also hinges on matching the chaos truncation $(K_x, K_t)$ to the latent rank $r$ (Tables~\ref{tab:kt_convergence} and~\ref{tab:kx_rank_ablation}). On Allen--Cahn under single-tier v1 ($r = 128$; Table~\ref{tab:kt_convergence}, Fig.~\ref{fig:ablation}(b)), Parseval + Orth-Init tracks the classical WCE floor within $1.1\,\mathrm{pp}$ at $K_t = 3$ ($J = 55 < r$). At $K_t = 5$ ($J = 136 > r$), it cuts variance error from $34.9\%$ to $20.3\%$ over Mean-Pool, yet shared-rank competition raises mean error ($3.06\% \to 10.03\%$) and $W_1(T)$, which motivates three-tier v3. On Burgers v2 (Table~\ref{tab:kx_rank_ablation}), refining $K_x$ from $3$ to $5$ ($J = 351 > r = 256$) bottlenecks variance at fixed rank. Conversely, expanding $r$ from $64$ to $256 > J = 136$ at $K_x = 3$ lowers variance error monotonically at $+3.5\%$ training cost. Consistent with Remark~\ref{rem:expressivity_opt}, sizing $r \ge J$ prevents modal interference; we confirm this with $K_x = 5$ ($r = 384 > J = 351$) training and multi-axis WCE sweeps up to $J = 455$ in Appendix~\ref{app:wce_scaling}.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -818,7 +818,7 @@ WCE-NO (Moment, $2\text{k}$ MC) & $123{,}776$ & $75.0(+6.5)\,\mathrm{s}$ / $7.2\
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig10_spde_2d.pdf}
-    \caption{\textbf{Two-dimensional periodic multiplicative SPDE fields and $\sigma$-extrapolation ($\Omega = [0, 1)^2$, seed $42$).} (a--b) Predicted OOD ($\sigma = 0.35$) terminal mean $\mathbb{E}[\hat{u}]$ and variance $\mathrm{Var}[\hat{u}]$ with white dashed $10^4$-path MC iso-contours; (c) pointwise variance error $|\mathrm{Var}[\hat{u}] - \mathrm{Var}_{\mathrm{MC}}|$; (d) relative variance error across $\sigma \in [0.10, 0.40]$ vs.\ Exact 2D WCE.}
+    \caption{\textbf{Two-dimensional periodic multiplicative SPDE fields and $\sigma$-extrapolation ($\Omega = [0, 1)^2$, seed $42$).} (a--b) Predicted OOD ($\sigma = 0.35$) terminal mean $\mathbb{E}[\hat{u}]$ and variance $\mathrm{Var}[\hat{u}]$ with white dashed $10^4$-path MC iso-contours; (c) pointwise variance error $|\mathrm{Var}[\hat{u}] - \mathrm{Var}_{\mathrm{MC}}|$; (d) relative variance error across $\sigma \in [0.10, 0.40]$ against Exact 2D WCE.}
     \label{fig:spde_2d}
 \end{figure}
 
@@ -967,7 +967,7 @@ Reference MC $N_{\mathrm{MC}}$ ($\Delta t$) & $3{,}000$ ($10^{-3}$) (v1: $10{,}0
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Monte Carlo convergence and $200$-resample audit.} Errors vs.\ Exact WCE / $20\text{k}$-MC ($\Delta t = 5{\times}10^{-4}$).}
+\caption{\textbf{Monte Carlo convergence and $200$-resample audit.} Errors against Exact WCE and $20\text{k}$-MC ($\Delta t = 5{\times}10^{-4}$).}
 \label{tab:mc_convergence}
 {\scriptsize\setlength{\tabcolsep}{2.6pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{lcccccc}
@@ -1000,7 +1000,7 @@ Allen--Cahn (In-Dist) & $(20{,}000, 5{\times}10^{-4})$ & $0.0015$ & $0.0122$ & $
 \label{app:opt_baselines}
 Over $B_{\mathrm{val}} = 8$ profiles on a $64 \times 101$ grid, we compare three candidate validation criteria (Tables~\ref{tab:stopgrad_factorial}, \ref{tab:val_metric_study}, and~\ref{tab:baselines_full}; Fig.~\ref{fig:10baselines}): the unweighted residual $M_0 = \sum_{\bm{\gamma}} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$, the weighted residual $M_1 = \sum_{p=0}^P \lambda_p \sum_{|\bm{\gamma}|=p} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$ with weights $(10.0, 2.0, 0.5)$, and the physical residual $M_2 = \sum_{\bm{\gamma}} \langle \mathcal{R}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$.
 
-Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 16 \times 500$ MC paths for WCE-NO), seed-$42$ baselines in Table~\ref{tab:baselines_full} train for $3{,}000$ Adam epochs on $4{,}096 = 16 \times 256$ vectorized MC paths ($\Delta t = 2 \times 10^{-3}$). These baselines use cosine decay to $5\times 10^{-5}$ with initial learning rates of $10^{-3}$ for physics and WCE-NO, constant $10^{-3}$ for Mean-Field, and $2\times 10^{-3}$ for supervised surrogates. In comparison, v3 trains for $5{,}000$ epochs on Adv.--Diff.\ and $8{,}000$ epochs on Burgers. Generating $4{,}096$ ($8{,}000$) MC paths takes $3.66\,\mathrm{s}$ ($3.44\,\mathrm{s}$) for Adv.--Diff.\ and $7.98\,\mathrm{s}$ ($11.97\,\mathrm{s}$) for Burgers on a $6$-thread CPU. In Table~\ref{tab:baselines_full}, \texttt{Train} excludes this data-generation step, and \texttt{Infer} records a single un-warmed evaluation call with Parseval moment assembly ($38.68\,\mathrm{ms}$ versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded CPU passes in Section~\ref{sec:scaling_baselines}). Matched-epoch physics comparisons appear in Tables~\ref{tab:main_results}, \ref{tab:ablation}, and~\ref{tab:kt_convergence}. Table~\ref{tab:multiseed_fairness} extends this audit across seeds $42$--$44$ at both $3{,}000$ and v3-matched ($5{,}000$ / $8{,}000$) epochs, showing that v3 retains tight variance while extra epochs cause supervised models to overfit.
+Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 16 \times 500$ MC paths for WCE-NO), seed-$42$ baselines in Table~\ref{tab:baselines_full} train for $3{,}000$ Adam epochs on $4{,}096 = 16 \times 256$ vectorized MC paths ($\Delta t = 2 \times 10^{-3}$). These baselines use cosine decay to $5\times 10^{-5}$ with initial learning rates of $10^{-3}$ for physics and WCE-NO, constant $10^{-3}$ for Mean-Field, and $2\times 10^{-3}$ for supervised surrogates. In comparison, v3 trains for $5{,}000$ epochs on advection--diffusion and $8{,}000$ epochs on Burgers. On a $6$-thread CPU, generating $4{,}096$ MC paths takes $3.66\,\mathrm{s}$ for advection--diffusion and $7.98\,\mathrm{s}$ for Burgers, while generating $8{,}000$ paths takes $3.44\,\mathrm{s}$ and $11.97\,\mathrm{s}$, respectively. In Table~\ref{tab:baselines_full}, \texttt{Train} excludes this data-generation step, and \texttt{Infer} records a single un-warmed evaluation call with Parseval moment assembly ($38.68\,\mathrm{ms}$ versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded CPU passes in Section~\ref{sec:scaling_baselines}). Matched-epoch physics comparisons appear in Tables~\ref{tab:main_results}, \ref{tab:ablation}, and~\ref{tab:kt_convergence}. Table~\ref{tab:multiseed_fairness} extends this audit across seeds $42$--$44$ at both $3{,}000$ and v3-matched ($5{,}000$ / $8{,}000$) epochs, showing that v3 retains tight variance while extra epochs cause supervised models to overfit.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -1022,7 +1022,7 @@ Variant & Stop-Grad & Causal $\epsilon_c$ & In-Dist $\mathrm{RelL}_2(\mathbb{E})
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Label-free validation Spearman $\rho$ on 1D Burgers v3.} Rank correlation vs.\ classical-WCE errors (\textbf{bold} = best).}
+\caption{\textbf{Label-free validation Spearman $\rho$ on 1D Burgers v3.} Rank correlation with classical-WCE errors (\textbf{bold} = best).}
 \label{tab:val_metric_study}
 {\scriptsize\setlength{\tabcolsep}{3.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{lcccccc}
@@ -1110,7 +1110,7 @@ In Tables~\ref{tab:markov_rollout}, \ref{tab:rank_kx5_app}, \ref{tab:steady_ad_a
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Zero-retraining multi-window Markovian operator rollout (Eq.~\eqref{eq:markov_rollout}, seeds $42$--$44$, $2{,}048$ draws/window).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on $T_{\mathrm{long}} \in \{3.0, 4.0\}$ vs.\ exact It\^o moments (Adv.--Diff.) and $10^4$-MC (Allen--Cahn; \textbf{bold} = best neural).}
+\caption{\textbf{Zero-retraining multi-window Markovian operator rollout (Eq.~\eqref{eq:markov_rollout}, seeds $42$--$44$, $2{,}048$ draws/window).} Three-seed $\mathrm{mean} \pm \mathrm{std}$ on $T_{\mathrm{long}} \in \{3.0, 4.0\}$ against exact moments (Benchmark~1) and $10^4$-MC (Allen--Cahn; \textbf{bold} = best neural).}
 \label{tab:markov_rollout}
 {\scriptsize\setlength{\tabcolsep}{2.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{llcccc}
@@ -1135,7 +1135,7 @@ Allen--Cahn OOD ($\sigma{=}0.28, T{=}3, S{=}3$) & \textbf{PI-WCE v3 Rollout} & $
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence on 1D advection--diffusion.} Trained $220$ epochs ($K_t = 5, P = 2$) vs.\ $K_x = 9$ classical reference (\textbf{bold} = best $K_x = 5$).}
+\caption{\textbf{Rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence on 1D advection--diffusion.} Trained $220$ epochs ($K_t = 5, P = 2$) against the $K_x = 9$ classical reference (\textbf{bold} = best $K_x = 5$).}
 \label{tab:rank_kx5_app}
 {\scriptsize\setlength{\tabcolsep}{3.4pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{lcccccc}
@@ -1152,7 +1152,7 @@ $K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathb
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$.} Timings at $r = \max(128, J)$ on Adv.--Diff.\ (\textbf{bold} = best speedup).}
+\caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$.} Timings at $r = \max(128, J)$ on Benchmark~1 (\textbf{bold} = best speedup).}
 \label{tab:steady_ad_app}
 {\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{cccccc}
@@ -1171,7 +1171,7 @@ $(13, 3, 560)$ & $560$ & $3{,}156.2$ & $81.4$ & $93{,}986.3$ & $\mathbf{29.8\tim
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Multi-axis Classical WCE convergence across $(K_x, K_t, P)$ on Burgers and Allen--Cahn.} Burgers OOD and Allen--Cahn In-Dist vs.\ $K_x=3$, $20\text{k}$-MC ($\Delta t=5\times 10^{-4}$); bottom vs.\ $K_x=9$, $10\text{k}$-MC.}
+\caption{\textbf{Multi-axis classical WCE convergence across $(K_x, K_t, P)$ on Burgers and Allen--Cahn.} Burgers OOD and Allen--Cahn In-Dist against $K_x=3$, $20\text{k}$-MC ($\Delta t=5\times 10^{-4}$); bottom rows against $K_x=9$, $10\text{k}$-MC.}
 \label{tab:multiaxis_wce}
 {\scriptsize\setlength{\tabcolsep}{3.4pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{llccccc}
@@ -1198,7 +1198,7 @@ Spatial $K_x$ (vs.\ $K_x{=}9$) & $10^4$-MC $K_x=5 / 7$ & --- & --- & $0.0037 / 0
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
-    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ confirming $\mathcal{O}(\sigma^5)$ ($p=1$) and $\mathcal{O}(\sigma^4)$ ($p=2$); (b) per-order and total relative error confirming $\mathcal{O}(\sigma^4)$ ($p=1$) and $\mathcal{O}(\sigma^2)$ ($p=2$).}
+    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ confirming $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative error confirming $\mathcal{O}(\sigma^4)$ for $p=1$ and $\mathcal{O}(\sigma^2)$ for $p=2$.}
     \label{fig:ac_closure}
 \end{figure}
 
