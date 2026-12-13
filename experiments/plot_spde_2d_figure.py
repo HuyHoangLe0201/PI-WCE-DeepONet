@@ -60,13 +60,13 @@ def main() -> None:
     var_mc = fields["mc_var_T"].T
     var_err = np.abs(var_pred - var_mc)
 
-    fig, axes = plt.subplots(
-        1,
-        4,
-        figsize=(7.20, 1.88),
-        gridspec_kw={"width_ratios": [1.0, 1.0, 1.0, 1.32]},
+    fig, axes_grid = plt.subplots(
+        2,
+        2,
+        figsize=(6.80, 4.95),
     )
-    fig.subplots_adjust(left=0.055, right=0.985, bottom=0.19, top=0.84, wspace=0.52)
+    axes = axes_grid.ravel()
+    fig.subplots_adjust(left=0.09, right=0.96, bottom=0.09, top=0.91, hspace=0.40, wspace=0.32)
 
     # Panel (a): OOD Mean field + 10^4-MC contours
     im0 = axes[0].imshow(
@@ -104,8 +104,8 @@ def main() -> None:
     )
     axes[2].set_title(r"(c) $|\Delta \mathrm{Var}|$ vs. MC")
     axes[2].set_xlabel(r"$x$")
+    axes[2].set_ylabel(r"$y$", labelpad=1.5)
     axes[2].set_yticks([0.0, 0.5, 0.9])
-    axes[2].set_yticklabels([])
     axes[2].set_xticks([0.0, 0.5, 0.9])
     cb2 = fig.colorbar(im2, ax=axes[2], fraction=0.048, pad=0.04)
     cb2.ax.tick_params(labelsize=6.4, length=2.0, pad=1.5)
@@ -114,7 +114,7 @@ def main() -> None:
 
     # Panel (d): Continuous 2D noise sweep vs. Exact 2D WCE
     ax4 = axes[3]
-    ax4.set_box_aspect(0.76)
+    ax4.set_box_aspect(1.0)
     sigs = np.array(sweep["sigmas"], dtype=float)
     m_sw = sweep["models"]
     ax4.axvspan(0.25, 0.415, color="#E2E8F0", alpha=0.55, zorder=0)
@@ -175,7 +175,7 @@ def main() -> None:
         loc="upper right",
         bbox_to_anchor=(1.01, 1.02),
         ncol=1,
-        fontsize=6.0,
+        fontsize=6.4,
         handlelength=1.45,
         borderpad=0.08,
         labelspacing=0.14,

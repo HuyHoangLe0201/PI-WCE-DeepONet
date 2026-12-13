@@ -214,15 +214,15 @@ def main() -> None:
     adv = np.load(data_dir / "responses_advdiff.npz")
     bur = np.load(data_dir / "responses_burgers.npz")
 
-    fig = plt.figure(figsize=(6.80, 3.10))
+    fig = plt.figure(figsize=(6.80, 4.45))
     gs = GridSpec(
         2,
         2,
         figure=fig,
-        hspace=0.64,
+        hspace=0.44,
         wspace=0.25,
-        top=0.79,
-        bottom=0.135,
+        top=0.84,
+        bottom=0.10,
         left=0.088,
         right=0.985,
     )

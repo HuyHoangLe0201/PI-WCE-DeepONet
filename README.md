@@ -159,13 +159,13 @@ python -m experiments.plot_10baselines_figure
 python -m experiments.plot_spde_2d_figure
 python -m experiments.plot_allencahn_closure_scaling
 
-# 6. Compile 25-page JCP manuscript PDF
+# 6. Compile 28-page JCP manuscript PDF
 cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
 
 ### Manuscript & Artifact Map
 
-- `paper/main.tex` / `paper/main.pdf`: 25-page manuscript (`12` figures, `21` tables, `27` numbered equations, `44` verified references).
+- `paper/main.tex` / `paper/main.pdf`: 28-page manuscript (`12` figures, `21` tables, `27` numbered equations, `44` verified references).
 - `results/q1/q1_tables.tex`: Canonical multi-seed 1D summary tables (`Tables 4, 7, 8, 9, 10`).
 - `results/revision/`: Canonical JSON outputs for the 2D SPDE suites (`spde_2d_benchmark.json`, `spde_2d_allen_cahn.json` -> `Table 11`, `Fig. 11`), Markovian rollout (`markovian_rollout_audit.json` -> `Table 18`), multi-seed matched-epoch fairness (`multiseed_fairness_audit.json` -> `Table 17`), cubic closure scaling (`allencahn_cubic_closure_audit.json` -> `Fig. 12`), and broad OOD diagnostics (`broad_operator_generalization.json` -> `Tables 5–6`, `Fig. 7`).
 

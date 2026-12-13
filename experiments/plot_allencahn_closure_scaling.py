@@ -70,8 +70,8 @@ def main() -> None:
         sub = data["multi_ic_eps_sigma"][f"eps_{eps_val:.2f}"]
         tot_eps[eps_val] = np.array([sub[f"sigma_{s:.2f}"]["full_spacetime"]["rel_l2_mean"] for s in sigs])
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.50, 1.76))
-    fig.subplots_adjust(left=0.095, right=0.985, bottom=0.20, top=0.66, wspace=0.29)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.80, 2.75))
+    fig.subplots_adjust(left=0.095, right=0.985, bottom=0.17, top=0.74, wspace=0.29)
 
     # Panel (a): Absolute L2 closure discrepancy ||Delta(u^3)_p||_2
     s_p1_abs = _slope(sigs, p1_abs)
@@ -84,7 +84,7 @@ def main() -> None:
     g5 = p1_abs[1] * (sigs / sigs[1]) ** 5.0 * 0.65
     ax1.loglog(sigs, g4, "--", color="#D55E00", lw=0.85, alpha=0.65, label=r"$\mathcal{O}(\sigma^4)$ ref.")
     ax1.loglog(sigs, g5, ":", color="#0072B2", lw=0.95, alpha=0.75, label=r"$\mathcal{O}(\sigma^5)$ ref.")
-    ax1.set_title(r"(a) Absolute $L^2$ Closure Error ($\varepsilon=0.08$, $8$ ICs)", pad=28)
+    ax1.set_title(r"(a) Absolute $L^2$ Closure Error ($\varepsilon=0.08$, $8$ ICs)", pad=35)
     ax1.set_xlabel(r"Noise intensity $\sigma$")
     ax1.set_ylabel(r"$\|\Delta(u^3)_p\|_{L^2}$")
     ax1.set_xlim(0.105, 0.39)
@@ -115,7 +115,7 @@ def main() -> None:
     ax2.set_xscale("log")
     ax2.axhline(0.01, color="#555555", ls="-.", lw=0.75, alpha=0.6)
     ax2.text(0.112, 0.013, r"$1\%$ threshold", fontsize=6.5, color="#000000", va="bottom")
-    ax2.set_title(r"(b) Relative $L^2$ Closure Error vs. $\sigma, \varepsilon$", pad=28)
+    ax2.set_title(r"(b) Relative $L^2$ Closure Error vs. $\sigma, \varepsilon$", pad=35)
     ax2.set_xlabel(r"Noise intensity $\sigma$")
     ax2.set_ylabel(r"$\|\Delta(u^3)_p\|_2 / \|(u^3_{\mathrm{ex}})_p\|_2$")
     ax2.set_xlim(0.105, 0.39)
@@ -133,13 +133,10 @@ def main() -> None:
     out_pdf = Path("paper/figures/fig9_allencahn_closure_scaling.pdf")
     fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.05)
 
-    # Also save PNG preview to scratch for immediate visual audit
-    scratch_png = Path(
-        r"C:\Users\Le Huy Hoang\.gemini\antigravity\brain\0363e2ee-da78-4f27-93d1-51119a945e47\scratch\fig9_ac_closure.png"
-    )
-    fig.savefig(scratch_png, dpi=180, bbox_inches="tight", pad_inches=0.05)
+    out_png = Path("paper/figures/fig9_allencahn_closure_scaling.png")
+    fig.savefig(out_png, dpi=300, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
-    print(f"Saved {out_pdf} and {scratch_png}")
+    print(f"Saved {out_pdf} and {out_png}")
 
 
 if __name__ == "__main__":

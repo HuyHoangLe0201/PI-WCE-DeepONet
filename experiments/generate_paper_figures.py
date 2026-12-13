@@ -330,8 +330,8 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     cov_e = compute_spatial_covariance(u_exact)[-1]
 
     x_np = x_eval.numpy()
-    fig = plt.figure(figsize=(6.80, 3.05))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.74, wspace=0.28, top=0.825, bottom=0.155, left=0.095, right=0.985)
+    fig = plt.figure(figsize=(6.80, 4.35))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.52, wspace=0.28, top=0.87, bottom=0.12, left=0.095, right=0.985)
     axes = np.array([[fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])],
                      [fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]])
 
@@ -393,7 +393,7 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     ax.set_xlabel(r"Spatial coordinate $x$")
     ax.set_ylabel(r"$\mathrm{Var}[u(x, T)]$")
     style_ax(ax, boxed=True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=2, frameon=False, fontsize=6.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=False, fontsize=6.5)
 
     # (d) Two-Point Spatial Covariance Cov(x, x'=0.5)
     ax = axes[1, 1]
@@ -406,7 +406,7 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     ax.set_xlabel(r"Spatial coordinate $x$")
     ax.set_ylabel(r"$\mathrm{Cov}(x, x'\!=\!0.5)$")
     style_ax(ax, boxed=True)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=2, frameon=False, fontsize=6.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=False, fontsize=6.5)
     _assert_no_text_overlap(fig, "fig2_benchmark1_modal")
     fig.savefig(fig_dir / "fig2_benchmark1_modal.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig2_benchmark1_modal.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -470,8 +470,8 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     wce_v = wce_v3.squeeze(-1).numpy()
 
     x_np = x_eval.numpy()
-    fig = plt.figure(figsize=(6.80, 2.15))
-    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.0, 1.24], wspace=0.33, top=0.66, bottom=0.22, left=0.072, right=0.988)
+    fig = plt.figure(figsize=(6.80, 2.85))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.0, 1.24], wspace=0.33, top=0.75, bottom=0.18, left=0.072, right=0.988)
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
     ax_c = fig.add_subplot(gs[0, 2])
@@ -639,8 +639,9 @@ def make_fig4_allen_cahn(fig_dir: Path) -> None:
     mean_np = mean_p.numpy()
     err_mean = np.abs(mean_np - mc_ref["mean"].numpy())
 
-    fig, axes = plt.subplots(1, 4, figsize=(6.80, 2.02))
-    fig.subplots_adjust(left=0.062, right=0.985, top=0.68, bottom=0.22, wspace=0.54)
+    fig, axes_grid = plt.subplots(2, 2, figsize=(6.80, 4.65))
+    axes = axes_grid.ravel()
+    fig.subplots_adjust(left=0.09, right=0.97, top=0.88, bottom=0.09, hspace=0.62, wspace=0.30)
 
     # (a) Predicted Mean Field
     ax = axes[0]
@@ -723,7 +724,7 @@ def make_fig5_scaling(fig_dir: Path) -> None:
     sep_mb = [r["separable_vram_mb"] for r in sc]
     mono_mb = [r["monolithic_vram_mb"] for r in sc]
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.50, 1.68))
+    fig, axes = plt.subplots(1, 2, figsize=(6.80, 2.75))
 
     # (a) Iteration Time
     ax = axes[0]
@@ -804,7 +805,7 @@ def make_fig5_scaling(fig_dir: Path) -> None:
         frameon=False,
         fontsize=6.8,
     )
-    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.87], w_pad=1.4)
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.90], w_pad=1.6)
     _assert_no_text_overlap(fig, "fig5_scaling")
     fig.savefig(fig_dir / "fig5_scaling.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig5_scaling.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
@@ -850,7 +851,7 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
         rel_v = float((torch.linalg.norm(var_grid - mc["var"]) / torch.linalg.norm(mc["var"])).item())
         trunc_errs.append(rel_v)
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.50, 1.92))
+    fig, axes = plt.subplots(1, 2, figsize=(6.80, 2.85))
 
     # Panel (a): Tufte Horizontal Lollipop Dot-Plot
     ax = axes[0]
@@ -948,7 +949,7 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
     labels = [l.get_label() for l in lines]
     ax.legend(lines, labels, loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=6.4, columnspacing=0.55, handletextpad=0.25)
 
-    fig.tight_layout(w_pad=1.2)
+    fig.tight_layout(w_pad=1.5)
     _assert_no_text_overlap(fig, "fig6_ablation_decomposition")
     fig.savefig(fig_dir / "fig6_ablation_decomposition.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(fig_dir / "fig6_ablation_decomposition.png", dpi=300, bbox_inches="tight", pad_inches=0.04)

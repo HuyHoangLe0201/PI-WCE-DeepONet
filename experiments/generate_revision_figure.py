@@ -77,7 +77,7 @@ def generate_revision_figure(fig_dir: Path) -> None:
     modal_data = json.loads(Path("results/revision/table3_classical_floor_and_modal.json").read_text(encoding="utf-8"))
     diag_data = json.loads(Path("results/revision/diagnostics_gram_val_baselines_hardware.json").read_text(encoding="utf-8"))
 
-    fig, axes = plt.subplots(2, 2, figsize=(6.80, 3.05))
+    fig, axes = plt.subplots(2, 2, figsize=(6.80, 4.55))
 
     # ==================== (a) Continuous sigma-OOD Extrapolation ====================
     ax = axes[0, 0]
@@ -245,7 +245,7 @@ def generate_revision_figure(fig_dir: Path) -> None:
     _style_box(ax)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, fontsize=6.5, columnspacing=0.50, handletextpad=0.25, labelspacing=0.18)
 
-    fig.tight_layout(w_pad=1.2, h_pad=1.6)
+    fig.tight_layout(w_pad=1.5, h_pad=1.8)
     out_stem = fig_dir / "fig8_generalization_diagnostics"
     _assert_clean_layout(fig, out_stem.name)
     fig.savefig(out_stem.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.04)
