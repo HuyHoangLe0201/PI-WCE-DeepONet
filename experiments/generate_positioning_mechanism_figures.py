@@ -577,8 +577,9 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_a2.annotate(
         f"{sparsity_pct:.1f}% sparse\n({ratio_x}" + r"$\times$)",
         xy=(136.0, nnz_arr[-1] * 0.85),
-        xytext=(58.0, 74.0),
+        xytext=(58.0, 145.0),
         ha="center", va="center", fontsize=9.0, fontweight="bold", color=INK,
+        bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.88),
         arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.85, shrinkA=2, shrinkB=2),
     )
     ax_a2.set_box_aspect(1.0)

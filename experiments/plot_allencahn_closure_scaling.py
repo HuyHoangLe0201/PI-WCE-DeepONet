@@ -114,7 +114,7 @@ def main() -> None:
     ax2.set_yscale("log")
     ax2.set_xscale("log")
     ax2.axhline(0.01, color="#555555", ls="-.", lw=0.75, alpha=0.6)
-    ax2.text(0.112, 0.013, r"$1\%$ threshold", fontsize=6.5, color="#333333", va="bottom")
+    ax2.text(0.112, 0.013, r"$1\%$ threshold", fontsize=6.5, color="#000000", va="bottom")
     ax2.set_title(r"(b) Relative $L^2$ Closure Error vs. $\sigma, \varepsilon$", pad=28)
     ax2.set_xlabel(r"Noise intensity $\sigma$")
     ax2.set_ylabel(r"$\|\Delta(u^3)_p\|_2 / \|(u^3_{\mathrm{ex}})_p\|_2$")
