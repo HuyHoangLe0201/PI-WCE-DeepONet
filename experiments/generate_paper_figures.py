@@ -816,14 +816,14 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
     """Fig. 6: True-scale 1x2 Tufte lollipop ablation & two-source variance decomposition."""
     abl = json.loads(Path("results/kaggle_gpu/results/gpu_ablation/ablation_metrics.json").read_text(encoding="utf-8"))
 
-    torch.manual_seed(42)
-    nx, nt = 32, 201
+    eval_gen = torch.Generator().manual_seed(42 + 777)
+    nx, nt = 64, 201
     x = torch.linspace(0, 1, nx + 1)[:-1]
     t = torch.linspace(0, 1, nt)
     dt = 1.0 / (nt - 1)
-    u0 = sample_periodic_initial_conditions(1, x, 2).squeeze(0) - 0.5
+    u0 = sample_periodic_initial_conditions(1, x, 2, generator=eval_gen).squeeze(0) - 0.5
     eps, sigma, kx = 0.08, 0.12, 3
-    mc = solve_mc_allen_cahn_1d(u0, torch.linspace(0, 1, 21), eps, sigma, num_modes_kx=kx, num_samples=5000, dt=0.001, seed=42)
+    mc = solve_mc_allen_cahn_1d(u0, torch.linspace(0, 1, 21), eps, sigma, num_modes_kx=kx, num_samples=3000, dt=0.001, seed=42 + 3000)
     freqs = torch.fft.rfftfreq(nx, d=1.0 / nx)
     diff_decay = torch.exp(-(eps ** 2) * (2 * math.pi * freqs) ** 2 * dt)
 
