@@ -737,7 +737,7 @@ Defining the amortization break-even threshold as $N_{\mathrm{BE}} = \lceil T_{\
     \label{fig:10baselines}
 \end{figure}
 
-Consistent with Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}), increasing $J$ from $15$ to $136$ on a Tesla T4 GPU raises monolithic reverse-mode AD to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM). For separable forward-mode AD with tensor contraction, first-call GPU latency at $J = 15$ is $205.7\,\mathrm{ms}$ due to one-time graph compilation. Thereafter, steady-state GPU latency holds at $32.4\text{--}33.8\,\mathrm{ms}$ and uses $164\,\mathrm{MB}$ of VRAM at $J = 136$; this cuts latency by $14.4\times$ and memory by $19.7\times$. We also profile post-warmup CPU scaling up to $J = 560$ (Fig.~\ref{fig:broad_gen}(d), Appendix~\ref{app:wce_scaling}) to test growth in chaos dimension rather than spatial dimension. Across this range, total step speedup rises from $3.8\times$ at $J = 15$ ($81.2\,\mathrm{ms}$ total and $51.0\,\mathrm{ms}$ trunk JVP against $306.6\,\mathrm{ms}$ monolithic) to $29.8\times$ at $J = 560$, while trunk JVP cost stays nearly flat at $48.0\text{--}81.4\,\mathrm{ms}$.
+Consistent with Proposition~\ref{prop:complexity} (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}), increasing $J$ from $15$ to $136$ on a Tesla T4 GPU raises monolithic reverse-mode AD to $488.3\,\mathrm{ms}$ and $3{,}233\,\mathrm{MB}$ of video random-access memory (VRAM). For separable forward-mode AD with tensor contraction, first-call GPU latency at $J = 15$ is $205.7\,\mathrm{ms}$ due to one-time graph compilation. Thereafter, steady-state GPU latency holds at $32.4\text{--}33.8\,\mathrm{ms}$ and uses $164\,\mathrm{MB}$ of VRAM at $J = 136$; this cuts latency by $14.4\times$ and memory by $19.7\times$. We also profile post-warmup CPU scaling up to $J = 560$ (Fig.~\ref{fig:broad_gen}(d), Appendix~\ref{app:wce_scaling}) to test growth in chaos dimension rather than spatial dimension. For fixed chaos order $P = 2$, trunk JVP latency remains nearly constant ($48.0\text{--}51.0\,\mathrm{ms}$) as $J$ grows from $15$ to $351$, while total separable step cost rises via modal assembly ($81.2 \to 1{,}168.2\,\mathrm{ms}$, reaching $16.6\times$ speedup). The extended $P = 3$ configuration ($J = 560$) further reaches $29.8\times$ speedup ($81.4\,\mathrm{ms}$ trunk JVP; $3{,}156.2\,\mathrm{ms}$ total).
 
 \begin{table}[pos=!htbp]
 \centering
@@ -800,12 +800,12 @@ Practical accuracy also hinges on matching the chaos truncation $(K_x, K_t)$ to 
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Temporal basis convergence ($K_t$) and modal loss aggregation on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs (seed $42$, $K_x = 3, P = 2, r = 128, N_x = 64$) under the matched $3{,}000$-path MC protocol ($\Delta t = 10^{-3}$, seed $3042$) as in Fig.~\ref{fig:ablation}(b). Classical WCE rows report $\pm$ bootstrap SD ($200$ MC resamples; $95\%$ confidence intervals: $[0.2244, 0.2549]$, $[0.1350, 0.1699]$, and $[0.0699, 0.1057]$ for $K_t = 2, 3, 5$), while neural rows are point estimates on the same $3{,}000$-MC draw because single-tier Kaggle GPU checkpoints and prediction arrays were not archived locally. The rightmost column reports the reverse-triangle-inequality lower bound $\mathrm{LB} = |E_{\mathrm{NN\text{-}MC}} - E_{\mathrm{WCE\text{-}MC}}| \le E_{\mathrm{NN\text{-}WCE}}$; conditional sensitivity envelopes holding neural point estimates fixed across those WCE confidence intervals appear in Appendix~\ref{app:wce_scaling}, and separate direct neural-to-WCE audits on retained v3 and 2D checkpoints appear in Tables~\ref{tab:classical_floor_broad} and~\ref{tab:spde_2d}. Best neural values are \textbf{bold}.}
+\caption{\textbf{Temporal basis convergence ($K_t$) and modal loss aggregation on 1D stochastic Allen--Cahn.} Evaluated at $(\varepsilon=0.08, \sigma=0.12)$ after $3{,}000$ epochs (seed $42$, $K_x = 3, P = 2, r = 128, N_x = 64$) under the matched $3{,}000$-path MC protocol ($\Delta t = 10^{-3}$, seed $3042$) as in Fig.~\ref{fig:ablation}(b). Classical WCE rows report $\pm$ bootstrap SD ($200$ MC resamples; $95\%$ confidence intervals: $[0.2244, 0.2549]$, $[0.1350, 0.1699]$, and $[0.0699, 0.1057]$ for $K_t = 2, 3, 5$), while neural rows are point estimates on the same $3{,}000$-MC draw because single-tier Kaggle GPU checkpoints and prediction arrays were not archived locally. The rightmost column reports the MC-normalized reverse-triangle-inequality lower bound $\mathrm{LB}_{\mathrm{MC}} = \big|\|\mathrm{Var}[\hat{u}] - V_{\mathrm{MC}}\|_2 - \|\mathrm{Var}[u_{\mathrm{WCE}}] - V_{\mathrm{MC}}\|_2\big| / \|V_{\mathrm{MC}}\|_2 \le \|\mathrm{Var}[\hat{u}] - \mathrm{Var}[u_{\mathrm{WCE}}]\|_2 / \|V_{\mathrm{MC}}\|_2$ (normalized by $\|V_{\mathrm{MC}}\|_2$, not $\|V_{\mathrm{WCE}}\|_2$); conditional sensitivity envelopes holding neural point estimates fixed across those WCE confidence intervals appear in Appendix~\ref{app:wce_scaling}, and separate direct neural-to-WCE audits on retained v3 and 2D checkpoints appear in Tables~\ref{tab:classical_floor_broad} and~\ref{tab:spde_2d}. Best neural values are \textbf{bold}.}
 \label{tab:kt_convergence}
 {\scriptsize\setlength{\tabcolsep}{2.4pt}%
 \begin{tabular}{cccccccc}
 \toprule
-$(K_x, K_t, P)$ & $(M, J)$ & Aggregation \& Head & \makecell{$\mathrm{RelL}_2(\mathrm{Var})$ \\ (WCE vs.\ MC)} & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ & \makecell{$\mathrm{LB}$ on \\ $E_{\mathrm{NN\text{-}WCE}}$} \\
+$(K_x, K_t, P)$ & $(M, J)$ & Aggregation \& Head & \makecell{$\mathrm{RelL}_2(\mathrm{Var})$ \\ (WCE vs.\ MC)} & $\mathrm{RelL}_2(\mathbb{E}[u]) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}[u]) \downarrow$ & $W_1(T) \downarrow$ & \makecell{$\mathrm{LB}_{\mathrm{MC}}$ on \\ $E_{\mathrm{NN\text{-}WCE}}$} \\
 \midrule
 $(3, 2, 2)$ & $(6, 28)$ & Parseval + Orth-Init & $0.2383 \pm 0.0078$ & $0.0435$ & $0.2628$ & $0.0268$ & $0.0245$ \\
 $(3, 3, 2)$ & $(9, 55)$ & Parseval + Orth-Init & $0.1501 \pm 0.0085$ & $0.0356$ & $\mathbf{0.1930}$ & $0.0216$ & $0.0429$ \\
@@ -893,7 +893,7 @@ Global WCE suffers secular growth as $T \to \infty$ ($K_t \propto T$)~\cite{wan2
     \hat{u}^{(s+1)}(x, t_s + \tilde{t}, \omega) = \sum_{\bm{\alpha} \in \mathcal{J}_{M, P}} \hat{u}_{\bm{\alpha}}\big(x, \tilde{t};\; \hat{u}^{(s)}(\cdot, t_s, \omega),\, \bm{\theta}\big) H_{\bm{\alpha}}\big(\bm{\xi}^{(s)}(\omega)\big), \qquad \tilde{t} \in [0, \Delta T].
     \label{eq:markov_rollout}
 \end{equation}
-Each window restarts from order $0$ at fixed $(M, P)$. Unlike single-window Parseval moments (which need zero sampling), this multi-window rollout avoids retraining and SPDE time-stepping while propagating densities across boundaries using $2{,}048$ Gaussian chaos draws per window. Across three pre-trained seeds without retraining (Appendix~\ref{app:wce_scaling}), Eq.~\eqref{eq:markov_rollout} achieves $0.75\%$ mean and $6.23\%$ full-grid variance error on OOD advection--diffusion ($T_{\mathrm{long}} = 4.0, S = 4$; Table~\ref{tab:markov_rollout} shows wider terminal spread). On Allen--Cahn at $T_{\mathrm{long}} = 3.0$ ($S = 3$), it cuts variance error by $2.7\times$ in-distribution ($8.97\%$ versus $24.32\%$) and $3.1\times$ OOD ($7.24\%$ versus $22.38\%$). Auditing boundary states across seeds $42$ to $44$ ($2{,}048$ paths per window) explains stability outside direct $t$-extrapolation ($> 480\%$ variance error): at least $99.95\%$ of non-constant Fourier energy stays in the $k \le 3$ training band across all windows, and between $99.85\%$ and $99.90\%$ ($\pm 0.05\%$) of Allen--Cahn inputs keep $a_0 \in [0.5, 1.5]$. Meanwhile, linear homogeneity preserves advection--diffusion accuracy even as log-normal dispersion spreads $a_0$ past $[0.5, 1.5]$ in $37.2\% \pm 0.4\%$ of paths at window $4$.
+Each window restarts from order $0$ at fixed $(M, P)$. Unlike single-window Parseval moments (which need zero sampling), this multi-window rollout avoids retraining and SPDE time-stepping while propagating densities across boundaries using $2{,}048$ Gaussian chaos draws per window. Across three pre-trained seeds without retraining (Appendix~\ref{app:wce_scaling}), Eq.~\eqref{eq:markov_rollout} achieves $0.75\%$ mean and $6.23\% \pm 2.23\%$ full-grid variance error on OOD advection--diffusion ($T_{\mathrm{long}} = 4.0, S = 4$). This demonstrates multi-window operator reuse, whereas terminal variance spread across seeds remains wide ($5.86\% \pm 7.41\%$; Table~\ref{tab:markov_rollout}). On Allen--Cahn at $T_{\mathrm{long}} = 3.0$ ($S = 3$), it cuts variance error by $2.7\times$ in-distribution ($8.97\%$ versus $24.32\%$) and $3.1\times$ OOD ($7.24\%$ versus $22.38\%$). Auditing boundary states across seeds $42$ to $44$ ($2{,}048$ paths per window) explains stability outside direct $t$-extrapolation ($> 480\%$ variance error): at least $99.95\%$ of non-constant Fourier energy stays in the $k \le 3$ training band across all windows, and between $99.85\%$ and $99.90\%$ ($\pm 0.05\%$) of Allen--Cahn inputs keep $a_0 \in [0.5, 1.5]$. Meanwhile, linear homogeneity preserves advection--diffusion accuracy even as log-normal dispersion spreads $a_0$ past $[0.5, 1.5]$ in $37.2\% \pm 0.4\%$ of paths at window $4$.
 
 \subsection{Open Analytical and Dimensional Boundaries}
 Section~\ref{sec:2d_extension} validates the three-way trunk factorization $\bm{\tau}^{(x)} \odot \bm{\tau}^{(y)} \odot \bm{\tau}^{(t)}$~\cite{mandl2024separable} on linear and cubic 2D multiplicative SPDEs at $P = 2$, yet multi-dimensional turbulence driven by rough space-time white noise demands substantially larger spatial chaos bases and rank budgets ($r \ge J$). Similarly, singular $\Phi_2^4$ equations violate smooth cylindrical pathwise bounds and require Da Prato--Debussche Wick renormalization~\cite{daprato2003strong,holden2010stochastic,hairer2014theory,lototsky2017stochastic} prior to propagator projection. Finally, handling non-polynomial drifts $\mathcal{N}(u)$ without closed triple-product tensors requires local polynomial Taylor expansions or low-dimensional Gauss--Hermite $\bm{\xi}$-quadrature inside the residual evaluation.
@@ -996,7 +996,7 @@ Direct differentiation confirms $\partial_t u_{\bm{\alpha}}^{\mathrm{exact}} + v
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Exact Eq.~\eqref{eq:trunc_split} basis-versus-order truncation split on 1D linear multiplicative advection--diffusion ($K_x = 1, K_t = 4, P = 2$).} Evaluated on the $64 \times 21$ test IC seed-$15$ grid for the two Benchmark~1 regimes in Table~\ref{tab:main_results}. This decomposition applies specifically to the linear multiplicative benchmark ($K_x = 1$).}
+\caption{\textbf{Exact Eq.~\eqref{eq:trunc_split} basis-versus-order truncation split on 1D linear multiplicative advection--diffusion ($K_x = 1, K_t = 4, P = 2$).} Evaluated on the $64 \times 21$ test IC seed-$15$ grid for the two Benchmark~1 regimes in Table~\ref{tab:main_results}. Here $S_{\mathrm{basis}} = \|\mathcal{E}_{\mathrm{basis}}\|_{L^1} / (\|\mathcal{E}_{\mathrm{basis}}\|_{L^1} + \|\mathcal{E}_{\mathrm{order}}\|_{L^1})$ and $S_{\mathrm{order}} = 1 - S_{\mathrm{basis}}$, whereas $\|\mathcal{E}_{\mathrm{trunc}}\|_2 \neq \|\mathcal{E}_{\mathrm{basis}}\|_2 + \|\mathcal{E}_{\mathrm{order}}\|_2$ in general. This decomposition applies specifically to the linear multiplicative benchmark ($K_x = 1$).}
 \label{tab:eq22_linear_split}
 {\scriptsize\setlength{\tabcolsep}{3.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{lccccc}
@@ -1187,7 +1187,7 @@ Burgers OOD & gPC-DeepONet ($3\text{k} / 8\text{k}$) & $0.2153{\pm}0.0620\,/\,0.
 \FloatBarrier
 \subsection{Convergence, Scaling, Rollout, and Closure Diagnostics}
 \label{app:wce_scaling}
-In Tables~\ref{tab:markov_rollout}, \ref{tab:rank_kx5_app}, \ref{tab:steady_ad_app}, and~\ref{tab:multiaxis_wce}, we report three-seed zero-retraining Markovian multi-window rollouts (Eq.~\eqref{eq:markov_rollout}), rank-decoupled $K_x = 5$ ($J = 351$) convergence, steady-state CPU scaling up to $J = 560$, and multi-axis classical WCE convergence across $(K_x, K_t, P)$. Figure~\ref{fig:ac_closure} plots log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ (two-dimensional OOD fields appear in Fig.~\ref{fig:spde_2d}, Section~\ref{sec:2d_extension}). Varying WCE-vs-MC across its $200$-resample $95\%$ confidence intervals at fixed Table~\ref{tab:kt_convergence} neural point estimates gives conditional lower-bound sensitivity envelopes (not paired intervals) of $0.79\text{--}3.84\,\mathrm{pp}$ ($K_t=2$), $2.31\text{--}5.80\,\mathrm{pp}$ ($K_t=3$), $9.68\text{--}13.26\,\mathrm{pp}$ ($K_t=5$, Parseval), and $24.33\text{--}27.91\,\mathrm{pp}$ ($K_t=5$, Mean-Pool). In Table~\ref{tab:rank_kx5_app} ($K_x = 5, J = 351$), expanding $r$ from $256$ to $384$ lowers mean error ($30.6\% \to 18.7\%$) while variance shifts slightly ($31.3\% \to 30.6\%$); choosing $r \ge J$ relieves rank bottlenecks, leaving stochastic basis and modal approximation error. In Table~\ref{tab:steady_ad_app}, Proposition~\ref{prop:complexity} keeps trunk JVP nearly flat ($51.0 \to 81.4\,\mathrm{ms}$), whereas modal assembly drives total step time ($81.2 \to 3{,}156.2\,\mathrm{ms}$).
+In Tables~\ref{tab:markov_rollout}, \ref{tab:rank_kx5_app}, \ref{tab:steady_ad_app}, and~\ref{tab:multiaxis_wce}, we report three-seed zero-retraining Markovian multi-window rollouts (Eq.~\eqref{eq:markov_rollout}), rank-decoupled $K_x = 5$ ($J = 351$) convergence, steady-state CPU scaling up to $J = 560$, and multi-axis classical WCE convergence across $(K_x, K_t, P)$. Figure~\ref{fig:ac_closure} plots log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ (two-dimensional OOD fields appear in Fig.~\ref{fig:spde_2d}, Section~\ref{sec:2d_extension}). Varying WCE-vs-MC across its $200$-resample $95\%$ confidence intervals at fixed Table~\ref{tab:kt_convergence} neural point estimates gives conditional lower-bound sensitivity envelopes (not paired intervals) of $0.79\text{--}3.84\,\mathrm{pp}$ ($K_t=2$), $2.31\text{--}5.80\,\mathrm{pp}$ ($K_t=3$), $9.68\text{--}13.26\,\mathrm{pp}$ ($K_t=5$, Parseval), and $24.33\text{--}27.91\,\mathrm{pp}$ ($K_t=5$, Mean-Pool). In Table~\ref{tab:rank_kx5_app} ($K_x = 5, J = 351$), expanding $r$ from $256$ to $384$ cuts direct neural-to-WCE mean error ($30.6\% \to 18.7\%$) while direct neural-to-WCE variance shifts slightly ($31.3\% \to 30.6\%$, or $35.7\% \to 38.3\%$ against $K_x{=}9$ MC vs.\ the $18.4\%$ WCE gap). Thus, $r \ge J$ relieves rank bottlenecks without automatically eliminating stochastic UQ error. In Table~\ref{tab:steady_ad_app}, Proposition~\ref{prop:complexity} keeps fixed-$P = 2$ trunk JVP nearly flat ($48.0\text{--}51.0\,\mathrm{ms}$ over $J = 15\text{--}351$), whereas modal assembly drives total step time ($81.2 \to 1{,}168.2\,\mathrm{ms}$, extending to $3{,}156.2\,\mathrm{ms}$ at $P=3, J=560$).
 
 \begin{table}[pos=!htbp]
 \centering
@@ -1217,16 +1217,16 @@ Allen--Cahn OOD ($\sigma{=}0.28, T{=}3, S{=}3$) & \textbf{PI-WCE v3 Rollout} & $
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence on 1D advection--diffusion.} Trained $220$ epochs on a $24 \times 10$ collocation grid ($v = 0.6, \nu = 0.05, \sigma = 0.20, K_t = 5, P = 2$) against the $K_x = 9$, $10^4$-path advection--diffusion MC reference ($\Delta t = 10^{-3}$, seed $314$; distinct from the Burgers $K_x$ rows in Table~\ref{tab:multiaxis_wce}; \textbf{bold} = best $K_x = 5$).}
+\caption{\textbf{Rank-decoupled $K_x = 5$ ($J = 351$) spatial-noise convergence on 1D advection--diffusion.} Trained $220$ epochs (neural seed $42$) on a $24 \times 10$ collocation grid ($v = 0.6, \nu = 0.05, \sigma = 0.20, K_t = 5, P = 2$) against same-$K_x$ classical WCE and the $K_x = 9$, $10^4$-path advection--diffusion MC reference ($\Delta t = 10^{-3}$, MC seed $314$; distinct from the Burgers $K_x$ rows in Table~\ref{tab:multiaxis_wce}; \textbf{bold} = best $K_x = 5$).}
 \label{tab:rank_kx5_app}
-{\scriptsize\setlength{\tabcolsep}{3.4pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
-\begin{tabular}{lcccccc}
+{\scriptsize\setlength{\tabcolsep}{2.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
+\begin{tabular}{lccccccc}
 \toprule
-Configuration & $(M, J)$ & Rank $r$ & $\mathrm{RelL}_2(\mathbb{E}) \downarrow$ & $\mathrm{RelL}_2(\mathrm{Var}) \downarrow$ & WCE Ref.\ Gap vs.\ $K_x{=}9$ & Train Time \\
+Configuration & $(M, J)$ & Rank $r$ & \makecell{$\mathrm{RelL}_2(\mathbb{E})$ \\ (vs.\ WCE)} & \makecell{$\mathrm{RelL}_2(\mathrm{Var})$ \\ (vs.\ WCE)} & \makecell{WCE Gap \\ vs.\ $K_x{=}9$} & \makecell{NN Var \\ vs.\ $K_x{=}9$} & Train Time \\
 \midrule
-$K_x = 1$ / $K_x = 3$ & $(5, 21)$ / $(15, 136)$ & $384$ & $0.184 / 0.192$ & $0.185 / 0.289$ & $0.572 / 0.259$ & --- \\
-$K_x = 5$, $r < J$ & $(25, 351)$ & $64 / 128$ & $0.292 / 0.301$ & $0.430 / 0.319$ & $0.184$ & --- \\
-$K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathbf{0.187}$ & $0.313 / \mathbf{0.306}$ & $0.184$ & $99.8\,\mathrm{s} / 162.8\,\mathrm{s}$ \\
+$K_x = 1$ / $K_x = 3$ & $(5, 21)$ / $(15, 136)$ & $384$ & $0.184 / 0.192$ & $0.185 / 0.289$ & $0.572 / 0.259$ & $0.619 / 0.428$ & --- \\
+$K_x = 5$, $r < J$ & $(25, 351)$ & $64 / 128$ & $0.292 / 0.301$ & $0.430 / 0.319$ & $0.184$ & $0.496 / 0.363$ & --- \\
+$K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathbf{0.187}$ & $0.313 / \mathbf{0.306}$ & $0.184$ & $\mathbf{0.357} / 0.383$ & $99.8\,\mathrm{s} / 162.8\,\mathrm{s}$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -1234,7 +1234,7 @@ $K_x = 5$, $r \approx J$ / $r > J$ & $(25, 351)$ & $256 / 384$ & $0.306 / \mathb
 
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$.} Measured at $r = \max(128, J)$ on Benchmark~1 (AMD Ryzen 5 5500U CPU, $6$ PyTorch threads, FP32; $3$ warmup + $8$ timed passes for separable total and trunk JVP; $1$ warmup + $2\text{--}3$ timed passes for monolithic reverse AD; \textbf{bold} = best speedup).}
+\caption{\textbf{Post-warmup steady-state CPU scaling up to $J = 560$.} Fixed-$P = 2$ scaling ($J = 15\text{--}351$) above the rule and extended-$P = 3$ ($J = 560$) below, measured at $r = \max(128, J)$ on Benchmark~1. Entries are post-warmup means (AMD Ryzen 5 5500U, $6$ PyTorch threads, FP32; $3$ warmup + $8$ timed separable passes; $1$ warmup + $2\text{--}3$ monolithic passes capped by the $94\,\mathrm{s}$ single pass at $J=560$; per-repeat spread not logged; \textbf{bold} = best speedup).}
 \label{tab:steady_ad_app}
 {\scriptsize\setlength{\tabcolsep}{4.0pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.84}%
 \begin{tabular}{cccccc}
@@ -1245,15 +1245,23 @@ $(4, 2, 15)$ & $128$ & $81.2$ & $51.0$ & $306.6$ & $3.8\times$ \\
 $(9, 2, 55)$ & $128$ & $145.6$ & $49.6$ & $1{,}386.5$ & $9.5\times$ \\
 $(15, 2, 136)$ & $136$ & $241.6$ & $48.0$ & $3{,}270.2$ & $13.5\times$ \\
 $(25, 2, 351)$ & $351$ & $1{,}168.2$ & $50.2$ & $19{,}383.8$ & $16.6\times$ \\
+\midrule
 $(13, 3, 560)$ & $560$ & $3{,}156.2$ & $81.4$ & $93{,}986.3$ & $\mathbf{29.8\times}$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
+\begin{figure}[pos=!htbp]
+    \centering
+    \includegraphics[width=0.94\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
+    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ with reference slopes $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative error with reference slopes $\mathcal{O}(\sigma^4)$ for $p=1$ and $\mathcal{O}(\sigma^2)$ for $p=2$.}
+    \label{fig:ac_closure}
+\end{figure}
+
 \begin{table}[pos=!htbp]
 \centering
-\caption{\textbf{Multi-axis finite-WCE reference-gap sensitivity on Burgers and Allen--Cahn.} Top and middle blocks evaluate Burgers OOD and Allen--Cahn In-Dist vs.\ $K_x=3$, $20\text{k}$-MC ($\Delta t=5\times 10^{-4}$); bottom rows evaluate 1D Burgers ($\nu=0.04, \sigma=0.20, K_t=5, P=2$) vs.\ $K_x=9$, $10^4$-MC ($\Delta t=10^{-3}$), contrasting joint WCE truncation against pure $10^4$-MC spatial tails ($K_x=5,7$; $K_x=9$ WCE requires $J=1{,}081$).}
+\caption{\textbf{Multi-axis finite-WCE reference-gap sensitivity on Burgers and Allen--Cahn.} Top and middle blocks evaluate Burgers OOD and Allen--Cahn In-Dist vs.\ $K_x=3$, $20\text{k}$-MC ($\Delta t=5\times 10^{-4}$); bottom rows evaluate 1D Burgers ($\nu=0.04, \sigma=0.20, K_t=5, P=2$) vs.\ $K_x=9$, $10^4$-MC ($\Delta t=10^{-3}$), contrasting joint WCE truncation against pure $10^4$-MC spatial tails ($K_x=5,7$; $K_x=9$ WCE requires $J=1{,}081$). Configurations per block share the common-random-number MC ensemble (Table~\ref{tab:mc_convergence} gives $20\text{k}$-MC variance SD / $95\%$ bands: $0.0150 / {\pm}0.0261$ on Burgers, $0.0092 / {\pm}0.0141$ on Allen--Cahn).}
 \label{tab:multiaxis_wce}
 {\scriptsize\setlength{\tabcolsep}{2.2pt}\setlength{\aboverulesep}{0.14ex}\setlength{\belowrulesep}{0.14ex}\renewcommand{\arraystretch}{0.82}%
 \begin{tabular}{llccccc}
@@ -1276,13 +1284,6 @@ Burgers $K_x$ (vs.\ $K_x{=}9$) & $10^4$-MC $K_x=5 / 7$ & --- & --- & $0.0037 / 0
 \end{tabular}%
 }
 \end{table}
-
-\begin{figure}[pos=!htbp]
-    \centering
-    \includegraphics[width=0.94\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
-    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ with reference slopes $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative error with reference slopes $\mathcal{O}(\sigma^4)$ for $p=1$ and $\mathcal{O}(\sigma^2)$ for $p=2$.}
-    \label{fig:ac_closure}
-\end{figure}
 
 \FloatBarrier
 \begingroup
