@@ -98,7 +98,7 @@ WCE-NO (ICML 2026)~\cite{shi2026expanding} & Yes & MC / Law-Match & Yes & Yes & 
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.94\textwidth]{figures/fig0_positioning.pdf}
-    \caption{\textbf{Operator-theoretic positioning of PI-WCE-DeepONet.} Instead of differentiating rough It\^o paths or regressing on MC trajectories, PI-WCE-DeepONet $\mathcal{G}_\Phi$ maps $(u_0, \bm{\theta}) \in \mathcal{K}$ to smooth chaos modes $\mathcal{H}_{M,P}$ via deterministic propagator residuals to deliver single-pass Parseval moments $\mathcal{S}$ and pathwise densities.}
+    \caption{\textbf{Operator-theoretic positioning of PI-WCE-DeepONet.} Instead of differentiating rough It\^o paths or regressing on MC trajectories, PI-WCE-DeepONet $\mathcal{G}_\Phi$ maps $(u_0, \bm{\theta}) \in \mathcal{K}$ to smooth chaos modes $\mathcal{H}_{M,P}$ via deterministic propagator residuals and evaluates single-pass Parseval moments $\mathcal{S}$ and pathwise densities.}
     \label{fig:positioning}
 \end{figure}
 
@@ -106,7 +106,7 @@ Rather than introducing a generic Wiener--Chaos neural operator~\cite{shi2026exp
 \begin{enumerate}
     \item We couple a chaos-conditioned DeepONet to the deterministic It\^o--Wick WCE propagator with sparse Feldheim closures and establish Bochner--Wiener approximation (Theorem~\ref{thm:universal}), a priori $L^2$ stability (Proposition~\ref{prop:stability}), and variance error decomposition (Proposition~\ref{prop:error_decomp}).
     \item We resolve cross-order stiffness via trigonometric IC lifting, noise scaling, three-tier decoupling, triangular stop-gradients, and causal Parseval weighting (Proposition~\ref{prop:scaling}), while forward-mode AD and an orthogonal chaos head decouple trunk differentiation cost from mode count (Proposition~\ref{prop:complexity}).
-    \item We show across one-dimensional advection--diffusion, Burgers, and Allen--Cahn SPDEs, and two-dimensional periodic linear and cubic multiplicative extensions, that PI-WCE-DeepONet outperforms tested baselines under OOD noise while delivering large central processing unit (CPU) and memory speedups across high chaos dimensions (Section~\ref{sec:experiments}).
+    \item We show across one-dimensional advection--diffusion, Burgers, and Allen--Cahn SPDEs, and two-dimensional periodic linear and cubic multiplicative extensions, that PI-WCE-DeepONet outperforms tested baselines under OOD noise with large central processing unit (CPU) and memory speedups across high chaos dimensions (Section~\ref{sec:experiments}).
 \end{enumerate}
 
 \begin{table}[pos=!htbp]
@@ -554,9 +554,9 @@ trained label-free over $(\nu, \sigma) \in [0.02, 0.08] \times [0.05, 0.20]$ at 
     \partial_t u_{\bm{0}} + u_{\bm{0}}\,\partial_x u_{\bm{0}} - \nu\,\partial_{xx} u_{\bm{0}} = -\frac{1}{2}\,\partial_x \left(\sum_{\bm{\alpha} \in \mathcal{J}_{M, P} \setminus \{\bm{0}\}} u_{\bm{\alpha}}(x, t)^2\right) = -\frac{1}{2}\,\partial_x \mathrm{Var}[u_{M, P}(x, t)].
     \label{eq:reynolds_burgers}
 \end{equation}
-In Eq.~\eqref{eq:reynolds_burgers}, multiplicative noise shifts the mean solely via $-\frac{1}{2}\partial_x \mathrm{Var}[u_{M, P}]$, while quadratic triads cascade energy into order-$2$ modes across steepening shocks. We compare in-distribution $(\nu, \sigma) = (0.04, 0.15)$ against $50\%$ higher OOD noise $(0.03, 0.30)$ in Table~\ref{tab:main_results} and Fig.~\ref{fig:burgers}: v3 cuts in-distribution mean error by $9.0\times$ and $W_1(T)$ by $6.3\times$ over fixed-grid v2 without trajectory labels. Under the OOD noise jump, WCE-NO overshoots variance and pathwise KL-PI-DeepONet diverges across steepening fronts due to inexact drift cancellation. By contrast, physical-residual-selected v3 holds OOD variance error to $0.2307$ ($0.1034$ terminal) and lowers $W_1(T)$ by $8.4\times$ over WCE-NO and $17.7\times$ over KL-PI-DeepONet. For deployment, v3 accelerates CPU inference by $220.8\times$ over classical WCE, while lightweight v1 achieves $> 210\times$ GPU speedup over MC. Table~\ref{tab:main_results} also reveals a selection trade-off: physical-residual selection minimizes variance in both regimes and lowers in-distribution mean error $2.7\times$, whereas $\sigma$-normalized selection retains slightly lower OOD terminal mean error ($0.0117$ versus $0.0297$) and OOD $W_1(T)$.
+In Eq.~\eqref{eq:reynolds_burgers}, multiplicative noise shifts the mean solely via $-\frac{1}{2}\partial_x \mathrm{Var}[u_{M, P}]$, and quadratic triads cascade energy into order-$2$ modes across steepening shocks. We compare in-distribution $(\nu, \sigma) = (0.04, 0.15)$ against $50\%$ higher OOD noise $(0.03, 0.30)$ in Table~\ref{tab:main_results} and Fig.~\ref{fig:burgers}: v3 cuts in-distribution mean error by $9.0\times$ and $W_1(T)$ by $6.3\times$ over fixed-grid v2 without trajectory labels. Under the OOD noise jump, WCE-NO overshoots variance and pathwise KL-PI-DeepONet diverges across steepening fronts due to inexact drift cancellation. Physical-residual-selected v3 instead holds OOD variance error to $0.2307$ ($0.1034$ terminal) and lowers $W_1(T)$ by $8.4\times$ over WCE-NO and $17.7\times$ over KL-PI-DeepONet. For deployment, v3 accelerates CPU inference by $220.8\times$ over classical WCE, and lightweight v1 achieves $> 210\times$ GPU speedup over MC. Table~\ref{tab:main_results} also reveals a selection trade-off: physical-residual selection minimizes variance in both regimes and lowers in-distribution mean error $2.7\times$, whereas $\sigma$-normalized selection retains slightly lower OOD terminal mean error ($0.0117$ versus $0.0297$) and OOD $W_1(T)$.
 
-Full-grid Burgers variance errors remain $0.2032$ in-distribution and $0.2307$ OOD because steep shocks concentrate energy in order-$2$ modes (Section~\ref{sec:error_attr}). These errors define practical UQ limits for Burgers. It is reliable for mean trajectories ($< 1.8\%$), terminal variance ($10.34\%$ OOD), and terminal quantiles ($W_1(T) = 0.0237$), whereas full space-time transient variance errors above $20\%$ indicate a shock-dominated regime requiring higher $(K_x, K_t, P)$ or shock-capturing regularization. Classical WCE sweeps in Appendix~\ref{app:wce_scaling} verify that refining $(K_t, P)$ to $(3, 7, 2)$ ($J=253$) lowers full-grid OOD variance error from $0.0806$ to $0.0642$, while raising chaos order to $P = 3$ ($J=455$) cuts terminal variance error from $0.0621$ to $0.0355$.
+Full-grid Burgers variance errors remain $0.2032$ in-distribution and $0.2307$ OOD because steep shocks concentrate energy in order-$2$ modes (Section~\ref{sec:error_attr}). These errors define practical UQ limits for Burgers. It is reliable for mean trajectories ($< 1.8\%$), terminal variance ($10.34\%$ OOD), and terminal quantiles ($W_1(T) = 0.0237$), whereas full space-time transient variance errors above $20\%$ indicate a shock-dominated regime requiring higher $(K_x, K_t, P)$ or shock-capturing regularization. Classical WCE sweeps in Appendix~\ref{app:wce_scaling} verify that refining $(K_t, P)$ to $(3, 7, 2)$ ($J=253$) lowers full-grid OOD variance error from $0.0806$ to $0.0642$, and raising chaos order to $P = 3$ ($J=455$) cuts terminal variance error from $0.0621$ to $0.0355$.
 
 \begin{figure}[pos=!htbp]
     \centering
@@ -703,7 +703,7 @@ $(15, 2)$ & 136 & $\mathbf{33.8}$ & $488.3$ & $\mathbf{164}$ & $3{,}233$ \\
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig5_scaling.pdf}
-    \caption{\textbf{Training latency and GPU VRAM scaling across chaos hierarchy size $J$ on Tesla T4.} (a) Per-iteration latency and (b) peak GPU VRAM up to $J=136$, showing a $14.4\times$ speedup and $19.7\times$ memory saving over monolithic reverse-mode AD.}
+    \caption{\textbf{Training latency and GPU VRAM scaling across chaos hierarchy size $J$ on Tesla T4.} (a) Per-iteration latency and (b) peak GPU VRAM up to $J=136$; separable forward-mode AD reaches a $14.4\times$ speedup and $19.7\times$ memory saving over monolithic reverse-mode AD.}
     \label{fig:scaling}
 \end{figure}
 
@@ -1198,7 +1198,7 @@ Spatial $K_x$ (vs.\ $K_x{=}9$) & $10^4$-MC $K_x=5 / 7$ & --- & --- & $0.0037 / 0
 \begin{figure}[pos=!htbp]
     \centering
     \includegraphics[width=0.96\textwidth]{figures/fig9_allencahn_closure_scaling.pdf}
-    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ confirming $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative error confirming $\mathcal{O}(\sigma^4)$ for $p=1$ and $\mathcal{O}(\sigma^2)$ for $p=2$.}
+    \caption{\textbf{Log--log Allen--Cahn cubic closure scaling across $\sigma$ and $\varepsilon$ ($8$ unseen profiles, full space-time).} (a) Absolute $L^2$ closure error $\|\Delta(u^3)_p\|_2$ with reference slopes $\mathcal{O}(\sigma^5)$ for $p=1$ and $\mathcal{O}(\sigma^4)$ for $p=2$; (b) per-order and total relative error with reference slopes $\mathcal{O}(\sigma^4)$ for $p=1$ and $\mathcal{O}(\sigma^2)$ for $p=2$.}
     \label{fig:ac_closure}
 \end{figure}
 
