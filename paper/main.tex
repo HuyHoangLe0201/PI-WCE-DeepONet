@@ -29,6 +29,7 @@
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
 \newtheorem{remark}{Remark}
 \newtheorem{definition}{Definition}
 
@@ -394,7 +395,7 @@ Pairing temporal Fourier features ($F_t \ge 5$) with a fixed $32$-node temporal 
 
 \subsection{Theoretical Guarantees: Approximation, Stability, and Error Decomposition}
 \label{sec:theory}
-We now establish three analytical guarantees for the lifted architecture and causal Parseval training loop (Algorithm~\ref{alg:pi_wce}). When Eq.~\eqref{eq:propagator} admits smooth solutions, Taylor expansion at $t \to 0^+$ yields continuous temporal quotients $v_{\bm{0}}^\dagger(x, 0^+) = \mathcal{A}u_0(x) + \mathcal{N}(u_0, \partial_x u_0)$ and $v_{\bm{\epsilon}_m}^\dagger(x, 0^+) = \psi_m(x, 0)\,g(u_0(x))$, while $v_{\bm{\alpha}}^\dagger(x, 0^+) = 0$ for $|\bm{\alpha}| \ge 2$. Together, our guarantees connect Eq.~\eqref{eq:general_spde} to the lifted network~\eqref{eq:lifted_ansatz}: Theorem~\ref{thm:universal} (Eq.~\eqref{eq:universal_bochner}) establishes uniform approximation over compact domains $\mathcal{K}$, and Proposition~\ref{prop:stability} bounds $u_{M, P}^{\mathrm{cl}} - \hat{u}_{M, P}$ by physical Parseval residuals. Proposition~\ref{prop:error_decomp} then links $\hat{u}_{M, P}$ back to $u$ by separating chaos truncation, cubic closure, and neural approximation.
+We now establish three analytical guarantees for the lifted architecture and causal Parseval training loop (Algorithm~\ref{alg:pi_wce}). When Eq.~\eqref{eq:propagator} admits smooth solutions, Taylor expansion at $t \to 0^+$ yields continuous temporal quotients $v_{\bm{0}}^\dagger(x, 0^+) = \mathcal{A}u_0(x) + \mathcal{N}(u_0, \partial_x u_0)$ and $v_{\bm{\epsilon}_m}^\dagger(x, 0^+) = \psi_m(x, 0)\,g(u_0(x))$, while $v_{\bm{\alpha}}^\dagger(x, 0^+) = 0$ for $|\bm{\alpha}| \ge 2$. Together, our guarantees connect Eq.~\eqref{eq:general_spde} to the lifted network~\eqref{eq:lifted_ansatz}: Theorem~\ref{thm:universal} (Eq.~\eqref{eq:universal_bochner}) establishes uniform approximation over compact domains $\mathcal{K}$, Proposition~\ref{prop:stability} and Corollary~\ref{cor:uq_bounds} bound $u_{M, P}^{\mathrm{cl}} - \hat{u}_{M, P}$ and its induced moment/covariance errors by physical Parseval residuals, and Proposition~\ref{prop:error_decomp} decomposes full variance error into truncation, cubic closure, and neural terms.
 
 \begin{theorem}[Universal Operator Approximation in Bochner--Wiener Space]
 \label{thm:universal}
@@ -415,18 +416,35 @@ Compactness of $\mathcal{G}^\dagger(\mathcal{K}) \subset \mathcal{H}$ gives unif
 Like universal approximation results for DeepONets and PINNs~\cite{lu2021learning,wang2021learning}, Theorem~\ref{thm:universal} is a non-quantitative existence guarantee over compact $\mathcal{K}$. It gives no general operator rate in $(N_s, F_x, r)$ and no Adam convergence guarantee, although Proposition~\ref{prop:error_decomp} quantifies the chaos truncation rate. While the constructive proof sets $r \ge J$, practical configurations with $r < J$ (e.g., $r \in \{64, 128\} < J = 136$) rely on low-rank sharing across correlated modes, which introduces a representation bottleneck analyzed empirically in Section~\ref{sec:basis_rank}.
 \end{remark}
 
-\begin{proposition}[A Priori Residual-to-Error Stability of the Truncated WCE Propagator]
+\begin{proposition}[Fixed-Truncation A Priori Residual Stability of the WCE Propagator]
 \label{prop:stability}
-Let $u_{M, P}^{\mathrm{cl}}$ satisfy the $(M, P)$-truncated system~\eqref{eq:propagator}--\eqref{eq:propagator_ic} on $\Omega \times [0, T]$ with periodic boundary conditions for additive ($g(u)=1$) or linear multiplicative ($g(u)=u$) forcing under linear advection--diffusion, quadratic Burgers, or truncated-cubic Allen--Cahn drift, where $u_{M, P}^{\mathrm{cl}} \equiv u_{M, P}$ for advection--diffusion and Burgers and $u_{M, P}^{\mathrm{cl}}$ uses $u \cdot \Pi_{M, P}(u^2)$ for Allen--Cahn. Let $\hat{u}_{M, P}$ be a lifted prediction~\eqref{eq:lifted_ansatz} with residuals $\mathcal{R}_{\bm{\gamma}} = \sigma^{|\bm{\gamma}|}\widetilde{\mathcal{R}}_{\bm{\gamma}}$ in Eq.~\eqref{eq:rescaled_residual}. Assume coercivity $\langle \mathcal{A} w, w \rangle_{L^2(\Omega)} \le -\nu_0 \|\partial_x w\|_{L^2(\Omega)}^2 + C_{\mathcal{A}}\|w\|_{L^2(\Omega)}^2$ ($\nu_0 > 0$ and $C_{\mathcal{A}} \ge 0$), bounded noise bases $M_\psi \equiv \max_{1 \le m \le M} \|\psi_m\|_{L^\infty(\Omega \times [0, T])} < \infty$, and finite chaos energy $\max(\|u_{M, P}^{\mathrm{cl}}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))},\, \|\hat{u}_{M, P}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))}) \le R_2$. Then for all $t \in [0, T]$,
+Fix $(M, P)$ and let $u_{M, P}^{\mathrm{cl}}$ satisfy the $(M, P)$-truncated system~\eqref{eq:propagator}--\eqref{eq:propagator_ic} on $\Omega \times [0, T]$ with periodic boundary conditions for additive ($g(u)=1$) or linear multiplicative ($g(u)=u$) forcing under linear advection--diffusion, quadratic Burgers, or truncated-cubic Allen--Cahn drift, where $u_{M, P}^{\mathrm{cl}} \equiv u_{M, P}$ for advection--diffusion and Burgers and $u_{M, P}^{\mathrm{cl}}$ uses $u \cdot \Pi_{M, P}(u^2)$ for Allen--Cahn. Let $\hat{u}_{M, P}$ be a lifted prediction~\eqref{eq:lifted_ansatz} with residuals $\mathcal{R}_{\bm{\gamma}} = \sigma^{|\bm{\gamma}|}\widetilde{\mathcal{R}}_{\bm{\gamma}}$ in Eq.~\eqref{eq:rescaled_residual}. Assume coercivity $\langle \mathcal{A} w, w \rangle_{L^2(\Omega)} \le -\nu_0 \|\partial_x w\|_{L^2(\Omega)}^2 + C_{\mathcal{A}}\|w\|_{L^2(\Omega)}^2$ ($\nu_0 > 0$ and $C_{\mathcal{A}} \ge 0$), bounded noise bases $M_\psi \equiv \max_{1 \le m \le M} \|\psi_m\|_{L^\infty(\Omega \times [0, T])} < \infty$, and finite chaos energy $\max(\|u_{M, P}^{\mathrm{cl}}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))},\, \|\hat{u}_{M, P}\|_{L^\infty_{x,t}(L^2(\mathcal{W}))}) \le R_2$. Then for all $t \in [0, T]$,
 \begin{equation}
     \mathbb{E}\left[\big\|u_{M, P}^{\mathrm{cl}}(\cdot, t) - \hat{u}_{M, P}(\cdot, t)\big\|_{L^2(\Omega)}^2\right] \le e^{\Lambda_{\mathrm{stab}} t} \left(\big\|u_0 - \mathcal{I}_{N_s}[u_0]\big\|_{L^2(\Omega)}^2 + \int_0^t \sum_{\bm{\gamma} \in \mathcal{J}_{M, P}} \sigma^{2|\bm{\gamma}|} \big\|\widetilde{\mathcal{R}}_{\bm{\gamma}}(\cdot, s)\big\|_{L^2(\Omega)}^2 \, ds\right),
     \label{eq:apriori_stability}
 \end{equation}
-where $\Lambda_{\mathrm{stab}} = 2C_{\mathcal{A}} + 2\sigma M_\psi \sqrt{P(M+P)} + 1 + C_{\mathcal{N}}$ with $C_4(P) = ((3^{P+1}-1)/2)^{1/2}$, and $C_{\mathcal{N}}$ equals $0$ for advection--diffusion, $C_4(P)^4 R_2^2 / (2\nu_0)$ for Burgers, and $2 + 6 C_4(P)^4 R_2^2$ for Allen--Cahn.
+where $\Lambda_{\mathrm{stab}} = 2C_{\mathcal{A}} + 2\sigma M_\psi \sqrt{P(M+P)} + 1 + C_{\mathcal{N}}$ with $C_4(P) = ((3^{P+1}-1)/2)^{1/2}$, and $C_{\mathcal{N}}$ equals $0$ for advection--diffusion, $C_4(P)^4 R_2^2 / (2\nu_0)$ for Burgers, and $2 + 6 C_4(P)^4 R_2^2$ for Allen--Cahn. Because $\Lambda_{\mathrm{stab}}$ grows with $(M, P)$, Eq.~\eqref{eq:apriori_stability} is a fixed-truncation guarantee rather than uniform in $P \to \infty$ (and on fixed $(M, P)$, finite-dimensional Feldheim operator norms avoid the $C_4(P)^4$ factor).
 \end{proposition}
 
 \begin{proof}[Proof sketch]
 Testing the error system $e_{\bm{\gamma}} = u_{\bm{\gamma}}^{\mathrm{cl}} - \hat{u}_{\bm{\gamma}}$ with $2e_{\bm{\gamma}}$ in $L^2(\Omega)$ gives $E(0) = \|u_0 - \mathcal{I}_{N_s}[u_0]\|_{L^2}^2$. Linear coercivity, Cauchy--Schwarz on the lower-triangular stochastic sum, and Gaussian hypercontractivity $\|f\|_{L^4(\mathcal{W})} \le C_4(P)\|f\|_{L^2(\mathcal{W})}$~\cite{lototsky2017stochastic} yield $\tfrac{d}{dt} E(t) \le \Lambda_{\mathrm{stab}} E(t) + \sum_{\bm{\gamma}} \|\mathcal{R}_{\bm{\gamma}}\|_{L^2}^2$, and Gr\"onwall's inequality establishes Eq.~\eqref{eq:apriori_stability} (complete proof in Appendix~\ref{app:proofs}).
+\end{proof}
+
+\begin{corollary}[A Priori Mean, Variance, and Covariance Error Bounds]
+\label{cor:uq_bounds}
+Under the hypotheses of Proposition~\ref{prop:stability}, let $e_{\bm{\alpha}} = u_{\bm{\alpha}}^{\mathrm{cl}} - \hat{u}_{\bm{\alpha}}$ and denote the right-hand side of Eq.~\eqref{eq:apriori_stability} at time $t \in [0, T]$ by $E_{\mathrm{bound}}(t)$, so $E(t) = \sum_{\bm{\alpha} \in \mathcal{J}_{M, P}} \|e_{\bm{\alpha}}(\cdot, t)\|_{L^2(\Omega)}^2 \le E_{\mathrm{bound}}(t)$. Then the single-pass Parseval predictions satisfy
+\begin{equation}
+\begin{aligned}
+    \big\|\mathbb{E}[u_{M, P}^{\mathrm{cl}}] - \mathbb{E}[\hat{u}_{M, P}]\big\|_{L^2(\Omega)} &\le \sqrt{E(t)}, \qquad
+    \big\|\mathrm{Var}[u_{M, P}^{\mathrm{cl}}] - \mathrm{Var}[\hat{u}_{M, P}]\big\|_{L^1(\Omega)} \le 2\sqrt{L}\,R_2\sqrt{E(t)}, \\
+    \big\|\mathrm{Cov}[u_{M, P}^{\mathrm{cl}}] - \mathrm{Cov}[\hat{u}_{M, P}]\big\|_{L^2(\Omega \times \Omega)} &\le 2\sqrt{L}\,R_2\sqrt{E(t)}.
+\end{aligned}
+    \label{eq:uq_bounds}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Since $\mathbb{E}[u_{M, P}^{\mathrm{cl}}] - \mathbb{E}[\hat{u}_{M, P}] = e_{\bm{0}}$, its $L^2(\Omega)$ norm is $\|e_{\bm{0}}\|_{L^2(\Omega)} \le \sqrt{E(t)}$. Factoring $\mathrm{Var}[u_{M, P}^{\mathrm{cl}}] - \mathrm{Var}[\hat{u}_{M, P}] = \sum_{\bm{\alpha}\neq\bm{0}} e_{\bm{\alpha}}(u_{\bm{\alpha}}^{\mathrm{cl}} + \hat{u}_{\bm{\alpha}})$ and applying Cauchy--Schwarz over $\Omega$ and $\mathcal{J}_{M, P}\setminus\{\bm{0}\}$ gives the $L^1(\Omega)$ bound since both fields have $L^2(\Omega \times \mathcal{W})$ norm at most $\sqrt{L}\,R_2$. Likewise, splitting the covariance difference as $\sum_{\bm{\alpha}\neq\bm{0}}\big(e_{\bm{\alpha}}(x) u_{\bm{\alpha}}^{\mathrm{cl}}(x') + \hat{u}_{\bm{\alpha}}(x) e_{\bm{\alpha}}(x')\big)$ and applying Cauchy--Schwarz in $L^2(\Omega \times \Omega)$ yields the third bound in Eq.~\eqref{eq:uq_bounds}.
 \end{proof}
 
 \begin{proposition}[Orthogonal Truncation Decomposition and Mode-Multiplicity Dilution]
@@ -592,7 +610,7 @@ To audit the omitted $P < |\bm{\beta}| \le 2P$ cubic closure error $\Delta(u^3)_
 
 \subsection{Classical-WCE Error Attribution and Broad Operator Generalization}
 \label{sec:error_attr}
-Between the two 1D nonlinear benchmarks above, v3 tracks Allen--Cahn variance closely yet retains a $20.32\%$--$23.07\%$ variance gap on Burgers. We separate $\mathcal{E}_{\mathrm{trunc}}$ from $\mathcal{E}_{\mathrm{approx}}$ (Proposition~\ref{prop:error_decomp}) without MC noise by auditing three-seed v3 models against deterministic classical WCE and $10{,}000$-path fine-step MC ($\Delta t = 5 \times 10^{-4}$) in Table~\ref{tab:classical_floor_broad} and Fig.~\ref{fig:broad_gen}(c). On Allen--Cahn, order-$2$ modes carry under $2\%$ of total variance, so v3 tracks classical WCE within $1.84\%$ ($4.56\%$ OOD) right on the truncation floor. By contrast, convective steepening on Burgers triples spatial gradient sharpness across chaos orders and drives $10.90\%$ full-grid ($16.08\%$ terminal) OOD variance into order-$2$ modes. This cascade amplifies order-$2$ neural error and raises the neural-to-WCE variance gap to $15.23\%$ in-distribution and $20.01\%$ OOD ($11.03\%$ and $11.44\%$ terminal).
+Between the two 1D nonlinear benchmarks above, v3 tracks Allen--Cahn variance closely yet retains a $20.32\%$--$23.07\%$ variance gap on Burgers. To isolate neural modal approximation without MC noise, we take deterministic classical WCE as the primary reference for $\hat{u}_{M, P}$ while using $10{,}000$-path fine-step MC ($\Delta t = 5 \times 10^{-4}$) to verify the classical truncation floor independently (Table~\ref{tab:classical_floor_broad}, Fig.~\ref{fig:broad_gen}(c)). On Allen--Cahn, order-$2$ modes carry under $2\%$ of total variance, so v3 tracks classical WCE within $1.84\%$ ($4.56\%$ OOD) right on the truncation floor. By contrast, convective steepening on Burgers triples spatial gradient sharpness across chaos orders and drives $10.90\%$ full-grid ($16.08\%$ terminal) OOD variance into order-$2$ modes. This cascade amplifies order-$2$ neural error and raises the neural-to-WCE variance gap to $15.23\%$ in-distribution and $20.01\%$ OOD ($11.03\%$ and $11.44\%$ terminal). Confirming Corollary~\ref{cor:uq_bounds} beyond linear advection--diffusion, three-seed spatial covariance matrices $\widehat{\mathrm{Cov}}(x, x', t)$ match classical WCE with relative Frobenius errors of $0.0210 \pm 0.0012$ in-distribution ($0.0184 \pm 0.0050$ terminal) and $0.0462 \pm 0.0051$ OOD ($0.0618 \pm 0.0073$ terminal) on Allen--Cahn, and $0.1289 \pm 0.0091$ in-distribution ($0.0926 \pm 0.0106$ terminal) and $0.1684 \pm 0.0069$ OOD ($0.0975 \pm 0.0070$ terminal) on Burgers.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -605,19 +623,19 @@ Benchmark (Regime) & Comparison & $\mathrm{RelL}_2(\mathbb{E})$ & $\mathrm{RelL}
 \midrule
 Burgers (In-Dist) & Class.\ WCE vs.\ $10^4$-MC & $0.0021$ & $0.0810$ & $0.0185$ & --- & --- & $2.44\%$ \\
 Burgers (In-Dist) & v3 vs.\ Class.\ WCE & $0.0062 \pm 0.0008$ & $0.1523 \pm 0.0094$ & $0.1103 \pm 0.0105$ & $0.0942$ & $0.2171$ & --- \\
-Burgers (In-Dist) & v3 vs.\ $10^4$-MC & $0.0056 \pm 0.0009$ & $0.1973 \pm 0.0077$ & $0.1272^*$ & --- & --- & --- \\
+Burgers (In-Dist) & v3 vs.\ $10^4$-MC ($T$: $3\text{k}^*$) & $0.0056 \pm 0.0009$ & $0.1973 \pm 0.0077$ & $0.1272^*$ & --- & --- & --- \\
 \midrule
 Burgers (OOD $\sigma=0.30$) & Class.\ WCE vs.\ $10^4$-MC & $0.0058$ & $0.0882$ & $0.0542$ & --- & --- & $10.90\%$ \\
 Burgers (OOD $\sigma=0.30$) & v3 vs.\ Class.\ WCE & $0.0156 \pm 0.0036$ & $0.2001 \pm 0.0077$ & $0.1144 \pm 0.0073$ & $0.1061$ & $0.2707$ & --- \\
-Burgers (OOD $\sigma=0.30$) & v3 vs.\ $10^4$-MC & $0.0180 \pm 0.0034$ & $0.2252 \pm 0.0069$ & $0.0677^*$ & --- & --- & --- \\
+Burgers (OOD $\sigma=0.30$) & v3 vs.\ $10^4$-MC ($T$: $3\text{k}^*$) & $0.0180 \pm 0.0034$ & $0.2252 \pm 0.0069$ & $0.0677^*$ & --- & --- & --- \\
 \midrule
 Allen--Cahn (In-Dist) & Class.\ WCE vs.\ $10^4$-MC & $0.0013$ & $0.0972$ & $0.0102$ & --- & --- & $0.28\%$ \\
 Allen--Cahn (In-Dist) & v3 vs.\ Class.\ WCE & $0.0037 \pm 0.0004$ & $0.0184 \pm 0.0029$ & $0.0176 \pm 0.0057$ & $0.0223$ & $0.0657$ & --- \\
-Allen--Cahn (In-Dist) & v3 vs.\ $10^4$-MC & $0.0038 \pm 0.0005$ & $0.1024 \pm 0.0009$ & $0.0372^*$ & --- & --- & --- \\
+Allen--Cahn (In-Dist) & v3 vs.\ $10^4$-MC ($T$: $3\text{k}^*$) & $0.0038 \pm 0.0005$ & $0.1024 \pm 0.0009$ & $0.0372^*$ & --- & --- & --- \\
 \midrule
 Allen--Cahn (OOD $\sigma=0.28$) & Class.\ WCE vs.\ $10^4$-MC & $0.0043$ & $0.0941$ & $0.0114$ & --- & --- & $1.60\%$ \\
 Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ Class.\ WCE & $0.0064 \pm 0.0014$ & $0.0456 \pm 0.0059$ & $0.0625 \pm 0.0080$ & $0.0333$ & $0.0902$ & --- \\
-Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ $10^4$-MC & $0.0087 \pm 0.0020$ & $0.0897 \pm 0.0014$ & $0.0934^*$ & --- & --- & --- \\
+Allen--Cahn (OOD $\sigma=0.28$) & v3 vs.\ $10^4$-MC ($T$: $3\text{k}^*$) & $0.0087 \pm 0.0020$ & $0.0897 \pm 0.0014$ & $0.0934^*$ & --- & --- & --- \\
 \bottomrule
 \multicolumn{8}{l}{\footnotesize \makecell[l]{$^*$Terminal MC uses an independent $3{,}000$-path draw ($\pm 0.0602$ band, Table~\ref{tab:mc_convergence}); $p=1, 2$ list shell $\mathrm{RelL}_2$ \\ vs.\ classical WCE; $p=2$ Share is full-grid ($16.08\%$ Burgers OOD, $0.37\%$ Allen--Cahn In-Dist at $t=T$).}}
 \end{tabular}%
@@ -838,7 +856,7 @@ Global WCE suffers secular growth as $T \to \infty$ ($K_t \propto T$)~\cite{wan2
     \hat{u}^{(s+1)}(x, t_s + \tilde{t}, \omega) = \sum_{\bm{\alpha} \in \mathcal{J}_{M, P}} \hat{u}_{\bm{\alpha}}\big(x, \tilde{t};\; \hat{u}^{(s)}(\cdot, t_s, \omega),\, \bm{\theta}\big) H_{\bm{\alpha}}\big(\bm{\xi}^{(s)}(\omega)\big), \qquad \tilde{t} \in [0, \Delta T].
     \label{eq:markov_rollout}
 \end{equation}
-Each window restarts from order $0$ at fixed $(M, P)$. Across three pre-trained seeds without retraining (Appendix~\ref{app:wce_scaling}), our multi-window rollout~\eqref{eq:markov_rollout} achieves $0.75\%$ mean and $6.23\%$ variance error on OOD advection--diffusion ($T_{\mathrm{long}} = 4.0, S = 4$). On Allen--Cahn at $T_{\mathrm{long}} = 3.0$ ($S = 3$), it cuts variance error by $2.7\times$ in-distribution ($8.97\%$ versus $24.32\%$) and $3.1\times$ OOD ($7.24\%$ versus $22.38\%$). Unlike direct neural $t$-extrapolation ($> 480\%$ variance error), this Markovian scheme avoids secular growth whenever trajectories stay inside $\mathcal{U}_0$.
+Each window restarts from order $0$ at fixed $(M, P)$. Unlike single-window Parseval moments (which need zero sampling), this multi-window rollout avoids retraining and SPDE time-stepping while propagating densities across boundaries using $2{,}048$ Gaussian chaos draws per window. Across three pre-trained seeds without retraining (Appendix~\ref{app:wce_scaling}), Eq.~\eqref{eq:markov_rollout} achieves $0.75\%$ mean and $6.23\%$ variance error on OOD advection--diffusion ($T_{\mathrm{long}} = 4.0, S = 4$). On Allen--Cahn at $T_{\mathrm{long}} = 3.0$ ($S = 3$), it cuts variance error by $2.7\times$ in-distribution ($8.97\%$ versus $24.32\%$) and $3.1\times$ OOD ($7.24\%$ versus $22.38\%$). Auditing the rolled-out boundary states (seed $42$) explains why this stays stable outside direct $t$-extrapolation ($> 480\%$ variance error): over $99.9\%$ of non-constant Fourier energy remains within the $k \le 3$ training harmonic band across both problems, and $99.9\%$ of Allen--Cahn window inputs keep mean amplitudes $a_0 \in [0.5, 1.5]$, while linear operator homogeneity preserves advection--diffusion accuracy even as log-normal dispersion spreads $a_0$ past $[0.5, 1.5]$ in $37.1\%$ of paths by window $4$.
 
 \subsection{Open Analytical and Dimensional Boundaries}
 Section~\ref{sec:2d_extension} validates the three-way trunk factorization $\bm{\tau}^{(x)} \odot \bm{\tau}^{(y)} \odot \bm{\tau}^{(t)}$~\cite{mandl2024separable} on linear and cubic 2D multiplicative SPDEs at $P = 2$, yet multi-dimensional turbulence driven by rough space-time white noise demands substantially larger spatial chaos bases and rank budgets ($r \ge J$). Similarly, singular $\Phi_2^4$ equations violate smooth cylindrical pathwise bounds and require Da Prato--Debussche Wick renormalization~\cite{daprato2003strong,holden2010stochastic,hairer2014theory,lototsky2017stochastic} prior to propagator projection. Finally, handling non-polynomial drifts $\mathcal{N}(u)$ without closed triple-product tensors requires local polynomial Taylor expansions or low-dimensional Gauss--Hermite $\bm{\xi}$-quadrature inside the residual evaluation.
@@ -856,7 +874,7 @@ Author Name: Conceptualization, Methodology, Formal analysis, Software, Validati
 The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Data availability}
-All benchmark datasets and numerical reference solutions generated in this study are available from the corresponding author upon reasonable request.
+Reproducibility materials, including multi-index and Feldheim contraction builders, pseudo-spectral reference solvers, training configurations, random seeds, and evaluation protocols for all benchmark tables, will be released publicly upon acceptance and are available from the corresponding author upon reasonable request.
 
 %% ============================================================================
 \FloatBarrier
@@ -1009,7 +1027,7 @@ Allen--Cahn (In-Dist) & $(20{,}000, 5{\times}10^{-4})$ & $0.0015$ & $0.0122$ & $
 \label{app:opt_baselines}
 Over $B_{\mathrm{val}} = 8$ profiles on a $64 \times 101$ grid, we compare three candidate validation criteria (Tables~\ref{tab:stopgrad_factorial}, \ref{tab:val_metric_study}, and~\ref{tab:baselines_full}; Fig.~\ref{fig:10baselines}): the unweighted residual $M_0 = \sum_{\bm{\gamma}} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$, the weighted residual $M_1 = \sum_{p=0}^P \lambda_p \sum_{|\bm{\gamma}|=p} \langle \widetilde{\mathcal{R}}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$ with weights $(10.0, 2.0, 0.5)$, and the physical residual $M_2 = \sum_{\bm{\gamma}} \langle \mathcal{R}_{\bm{\gamma}}^2 \rangle_{\mathrm{val}}$.
 
-Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 16 \times 500$ MC paths for WCE-NO), seed-$42$ baselines in Table~\ref{tab:baselines_full} train for $3{,}000$ Adam epochs on $4{,}096 = 16 \times 256$ vectorized MC paths ($\Delta t = 2 \times 10^{-3}$). These baselines use cosine decay to $5\times 10^{-5}$ with initial learning rates of $10^{-3}$ for physics and WCE-NO, constant $10^{-3}$ for Mean-Field, and $2\times 10^{-3}$ for supervised surrogates. In comparison, v3 trains for $5{,}000$ epochs on advection--diffusion and $8{,}000$ epochs on Burgers. On a $6$-thread CPU, generating $4{,}096$ MC paths takes $3.66\,\mathrm{s}$ for advection--diffusion and $7.98\,\mathrm{s}$ for Burgers, while generating $8{,}000$ paths takes $3.44\,\mathrm{s}$ and $11.97\,\mathrm{s}$, respectively. In Table~\ref{tab:baselines_full}, the Train column excludes this data-generation step, and the Infer column records a single un-warmed evaluation call with Parseval moment assembly ($38.68\,\mathrm{ms}$ versus $34.77\,\mathrm{ms}$ over $20$ warm-up-excluded CPU passes in Section~\ref{sec:scaling_baselines}). Matched-epoch physics comparisons appear in Tables~\ref{tab:main_results}, \ref{tab:ablation}, and~\ref{tab:kt_convergence}. Table~\ref{tab:multiseed_fairness} extends this audit across seeds $42$--$44$ at both $3{,}000$ and v3-matched ($5{,}000$ / $8{,}000$) epochs, where v3 retains tight variance and extra epochs cause supervised models to overfit.
+Unlike the three-seed benchmark (Table~\ref{tab:main_results}, using $8{,}000 = 16 \times 500$ MC paths for WCE-NO), seed-$42$ baselines in Table~\ref{tab:baselines_full} train for $3{,}000$ Adam epochs on $4{,}096 = 16 \times 256$ vectorized MC paths ($\Delta t = 2 \times 10^{-3}$). These baselines use cosine decay to $5\times 10^{-5}$ with initial learning rates of $10^{-3}$ for physics and WCE-NO, constant $10^{-3}$ for Mean-Field, and $2\times 10^{-3}$ for supervised surrogates. In comparison, v3 trains for $5{,}000$ epochs on advection--diffusion and $8{,}000$ epochs on Burgers. On a $6$-thread CPU, generating $4{,}096$ MC paths takes $3.66\,\mathrm{s}$ for advection--diffusion and $7.98\,\mathrm{s}$ for Burgers, while generating $8{,}000$ paths takes $3.44\,\mathrm{s}$ and $11.97\,\mathrm{s}$, respectively. In Table~\ref{tab:baselines_full}, the Train column excludes offline MC generation, and the Infer column times one un-warmed Tesla T4 GPU query returning $(\mathbb{E}[u], \mathrm{Var}[u])$ on the $64 \times 21$ grid (single-pass Parseval assembly for WCE models versus $256$ vectorized GPU realizations for KL-PI-DeepONet and SDEONet). Without explicit host--device synchronization, fast queries on compact $93\text{k}$-parameter networks reflect asynchronous kernel launch overhead rather than synchronized compute time (compare synchronized CPU timings in Section~\ref{sec:scaling_baselines}). Matched-epoch physics comparisons appear in Tables~\ref{tab:main_results}, \ref{tab:ablation}, and~\ref{tab:kt_convergence}. Table~\ref{tab:multiseed_fairness} extends this audit across seeds $42$--$44$ at both $3{,}000$ and v3-matched ($5{,}000$ / $8{,}000$) epochs, where v3 retains tight variance and extra epochs cause supervised models to overfit.
 
 \begin{table}[pos=!htbp]
 \centering
@@ -1082,7 +1100,7 @@ Burgers (OOD $\sigma{=}0.30$) & SDEONet (Pathwise) & $4.1\text{k}$ & $3\text{k}$
 Burgers (OOD $\sigma{=}0.30$) & gPC-DeepONet & $4.1\text{k}$ & $3\text{k}$ & $100{,}360$ & $10.4(+7.98)\,\mathrm{s} / 0.99\,\mathrm{ms}$ & $0.2205 / 0.6174 / 0.1473$ \\
 Burgers (OOD $\sigma{=}0.30$) & Mean-Field PI-DeepONet & $0$ & $3\text{k}$ & $104{,}384$ & $38.6\,\mathrm{s} / 1.27\,\mathrm{ms}$ & $0.1590 / 0.8662 / 0.1589$ \\
 \bottomrule
-\multicolumn{7}{l}{\footnotesize \makecell[l]{Parenthetical ($+$MC) values give offline $4{,}096$-path CPU MC generation ($\Delta t=2\times 10^{-3}$). Multi-seed variance \\ estimates for core baselines (WCE-NO, KL-PI-DeepONet, Mean-Pool, v1--v3) are reported in Table~\ref{tab:main_results}.}}
+\multicolumn{7}{l}{\footnotesize \makecell[l]{Parenthetical ($+$MC) gives offline $4{,}096$-path CPU MC generation; Infer times $(\mathbb{E}, \mathrm{Var})$ assembly (single-pass Parseval for WCE, \\ $256$ vectorized GPU draws for KL-PI/SDEONet, un-synchronized GPU). Multi-seed core baselines appear in Table~\ref{tab:main_results}.}}
 \end{tabular}%
 }
 \end{table}
