@@ -100,11 +100,11 @@ def generate_revision_figure(fig_dir: Path) -> None:
 
     ax.fill_between(sigs, b_v3_m - b_v3_s, b_v3_m + b_v3_s, color=C_ORANGE, alpha=0.18, zorder=2)
     ax.plot(sigs, b_v3_m, "o-", color=C_ORANGE, lw=1.35, ms=3.4, label="Burgers v3 (term.)", zorder=4)
-    ax.plot(sigs, b_wce, "o--", color=C_GRAY, lw=1.05, ms=2.8, mfc="white", label="Burgers WCE floor", zorder=3)
+    ax.plot(sigs, b_wce, "o--", color=C_GRAY, lw=1.05, ms=2.8, mfc="white", label="Burgers WCE ref. gap", zorder=3)
 
     ax.fill_between(sigs, a_v3_m - a_v3_s, a_v3_m + a_v3_s, color=C_BLUE, alpha=0.18, zorder=2)
     ax.plot(sigs, a_v3_m, "s-", color=C_BLUE, lw=1.35, ms=3.2, label="Allen\u2013Cahn v3 (grid)", zorder=4)
-    ax.plot(sigs, a_wce, "s--", color=C_TEAL, lw=1.05, ms=2.8, mfc="white", label="Allen\u2013Cahn WCE floor", zorder=3)
+    ax.plot(sigs, a_wce, "s--", color=C_TEAL, lw=1.05, ms=2.8, mfc="white", label="Allen\u2013Cahn WCE ref. gap", zorder=3)
 
     ax.set_xlim(0.085, 0.365)
     ax.set_ylim(0.0, 32.0)
