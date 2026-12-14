@@ -931,7 +931,7 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
         fontsize=6.5, fontweight="bold", color=C_BLACK, zorder=5,
     )
 
-    ax.set_title(r"(b) Two-Source Decomposition vs. $K_t$", pad=24)
+    ax.set_title(r"(b) Finite-WCE vs. Neural Error ($K_t$)", pad=24)
     ax.set_xlabel(r"Temporal Modes $K_t$ ($K_x = 3, P = 2$)")
     ax.set_ylabel(r"Variance Error (%)", color=C_BLACK)
     ax2.set_ylabel(r"Order-2 Count $N_2$", color=C_BLACK)
