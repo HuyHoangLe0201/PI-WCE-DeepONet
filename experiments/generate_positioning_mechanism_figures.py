@@ -439,7 +439,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
         x_ours + 0.12, y_vert_mid,
         r"PI-WCE-DeepONet $\mathcal{G}_\Phi$"
         + "\n"
-        + r"(Ours; $\widetilde{\mathcal{R}}_\gamma=0$, $0$ MC)",
+        + r"(Ours; $\min_\Phi \mathcal{L}_{\mathrm{Parseval}}$, $0$ MC)",
         ha="left", va="center", fontsize=10.6, fontweight="bold", color=INK, zorder=7,
     )
 
@@ -460,9 +460,9 @@ def generate_positioning_figure(out_stem: Path) -> None:
         bbox=dict(boxstyle="square,pad=0.10", facecolor="white", edgecolor="none"), zorder=6,
     )
     ax.text(
-        x_mid + 0.38, y_vert_mid - 0.56,
-        r"$\mathcal{E}_{\mathrm{trunc}} + \mathcal{E}_{\mathrm{approx}}$",
-        ha="center", va="top", fontsize=9.8, color=INK,
+        x_mid + 0.38, y_vert_mid - 0.54,
+        r"Spatial $K_x$ + Truncation" + "\n" + r"+ Closure + Neural",
+        ha="center", va="top", fontsize=8.8, color=INK,
     )
 
     # --- Right Vertical Corridor ---
@@ -479,7 +479,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     _arrow(ax, (X_L + W + 0.04, y_bot), (X_R - 0.04, y_bot), color=NAVY, lw=1.85, scale=10.5, zorder=6)
     ax.text(
         x_mid, y_bot + 0.10,
-        r"1-Pass Parseval Isometry $\mathcal{S}$",
+        r"1-Pass Moment Map $\mathcal{S}$",
         ha="center", va="bottom", fontsize=11.6, fontweight="bold", color=INK,
     )
     ax.text(
