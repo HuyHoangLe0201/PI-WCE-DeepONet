@@ -668,7 +668,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_b2.grid(True, which="major", ls="--", alpha=0.35, color=GRID, lw=0.45)
     ax_b2.legend(loc="upper left", fontsize=8.8, handlelength=1.1, borderpad=0.16, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
     ax_b2.set_box_aspect(1.0)
-    ax_b2.set_title(r"1D $\mathtt{jvp}$ Cost Decoupling", fontsize=10.6, fontweight="bold", pad=6)
+    ax_b2.set_title(r"1D JVP Cost (Fixed Rank)", fontsize=10.6, fontweight="bold", pad=6)
 
     # ==================== (c) QUOTIENT LIFTING & HESSIAN CONDITIONING ====================
     sub_c = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 0], **SUB_KW)
@@ -719,7 +719,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_c1.set_xlabel(r"$\Phi_{\mathbf{0}}$", fontsize=10.6)
     ax_c1.set_ylabel(r"$\Phi_{|\alpha|\geq 1}$", fontsize=10.6)
     ax_c1.set_box_aspect(1.0)
-    ax_c1.set_title(r"Soft-IC ($\kappa\!\sim\!\sigma^{-4}$)", fontsize=10.6, fontweight="bold", pad=6)
+    ax_c1.set_title(r"Soft-IC (Unbalanced)", fontsize=10.6, fontweight="bold", pad=6)
 
     levels_l = np.array([0.0, 0.015, 0.05, 0.11, 0.20, 0.33, 0.50, 0.72, 0.98])
     ax_c2.contourf(GX, GY, Z_lift, levels=levels_l, cmap="Blues", extend="max", alpha=0.58)
@@ -739,7 +739,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_c2.set_xlabel(r"$\widetilde{\Phi}_{\mathbf{0}}$", fontsize=10.6)
     ax_c2.set_ylabel(r"$\widetilde{\Phi}_{|\alpha|\geq 1}$", fontsize=10.6, labelpad=2.0)
     ax_c2.set_box_aspect(1.0)
-    ax_c2.set_title(r"Lifted ($\kappa\!\sim\!\mathcal{O}(1)$)", fontsize=10.6, fontweight="bold", pad=6)
+    ax_c2.set_title(r"Lifted (Preconditioned)", fontsize=10.6, fontweight="bold", pad=6)
 
     # ==================== (d) FOCK-SHELL PARSEVAL ISOMETRY & CAUSAL MEASURE ====================
     sub_d = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 1], **SUB_KW)
@@ -774,43 +774,48 @@ def generate_mechanism_figure(out_stem: Path) -> None:
 
     N_t = 64
     tt = np.linspace(0.0, 1.0, N_t)
-    ell_early = np.exp(-4.0 * tt) + 0.05
-    ell_stage2 = np.exp(-2.0 * tt) + 0.12
-    ell_mid = 0.4 + 0.6 * np.exp(-1.5 * (tt - 0.35) ** 2)
-    ell_conv = np.ones_like(tt) * 1e-4
+    ell_early = np.exp(-10.0 * tt) + 0.01
+    ell_stage2 = np.exp(-3.0 * tt) + 0.08
+    ell_mid = 0.25 + 0.75 * np.exp(-12.0 * (tt - 0.5) ** 2)
+    ell_conv = np.ones_like(tt)
 
-    def _causal_w(ell: np.ndarray, eps_eff: float) -> np.ndarray:
-        s_norm = ell / (np.sum(ell) + 1e-12)
+    def _causal_w(ell: np.ndarray, eps_c: float = 1.0) -> np.ndarray:
+        total = float(np.sum(ell))
+        if total <= 0.0:
+            return np.ones_like(ell)
+        s_norm = ell / total
         cum_prev = np.concatenate([[0.0], np.cumsum(s_norm[:-1])])
-        w_tilde = np.exp(-eps_eff * cum_prev)
+        w_tilde = np.exp(-eps_c * cum_prev)
         return w_tilde / np.mean(w_tilde)
 
-    w_early = _causal_w(ell_early, eps_eff=2.45)
-    w_stage2 = _causal_w(ell_stage2, eps_eff=1.95)
-    w_mid = _causal_w(ell_mid, eps_eff=1.35)
-    w_conv = _causal_w(ell_conv, eps_eff=0.05)
+    w_early = _causal_w(ell_early, eps_c=1.0)
+    w_stage2 = _causal_w(ell_stage2, eps_c=1.0)
+    w_mid = _causal_w(ell_mid, eps_c=1.0)
+    w_conv = _causal_w(ell_conv, eps_c=1.0)
 
     ax_d2.axhline(1.0, color=LIGHT_SLATE, ls=":", lw=0.9, zorder=1)
+    ax_d2.axhline(math.e, color=GRID, ls="--", lw=0.75, zorder=1)
     ax_d2.fill_between(tt, 0.0, w_early, color=ORANGE, alpha=0.08, zorder=2)
     ax_d2.plot(tt, w_early, color=ORANGE, ls="-", lw=1.65, label="Early focus", zorder=4)
     ax_d2.plot(tt, w_stage2, color=AMBER, ls="--", lw=1.40, label="Stage 2", zorder=3)
     ax_d2.plot(tt, w_mid, color=TEAL, ls="-.", lw=1.50, label="Mid wave", zorder=4)
-    ax_d2.plot(tt, w_conv, color=NAVY, ls=":", lw=1.65, label="Converged", zorder=4)
-    ax_d2.text(0.98, 1.08, r"$\bar{w}=1$", ha="right", va="bottom", fontsize=9.0, color=INK)
-    _arrow(ax_d2, (0.35, 1.38), (0.72, 1.38), color=INK, lw=0.90, scale=7.8, zorder=5)
-    ax_d2.text(0.535, 1.48, r"$t: 0 \rightarrow T$", ha="center", va="bottom", fontsize=9.1, color=INK)
+    ax_d2.plot(tt, w_conv, color=NAVY, ls=":", lw=1.65, label="Uniform", zorder=4)
+    ax_d2.text(0.02, math.e + 0.04, r"$e \approx 2.72$", ha="left", va="bottom", fontsize=8.5, color=SLATE)
+    ax_d2.text(0.98, 1.05, r"$\bar{w}=1$", ha="right", va="bottom", fontsize=8.8, color=INK)
+    _arrow(ax_d2, (0.12, 0.14), (0.50, 0.14), color=INK, lw=0.90, scale=7.8, zorder=5)
+    ax_d2.text(0.31, 0.21, r"$t: 0 \rightarrow T$", ha="center", va="bottom", fontsize=8.8, color=INK)
     ax_d2.set_xlim(-0.06, 1.06)
-    ax_d2.set_ylim(-0.25, 5.60)
+    ax_d2.set_ylim(0.0, 3.05)
     ax_d2.set_xticks([0.0, 0.5, 1.0])
     ax_d2.set_xticklabels(["0", "0.5", "1"])
-    ax_d2.set_yticks([0, 1, 2, 3, 4])
+    ax_d2.set_yticks([0.0, 0.5, 1.0, 1.5, 2.0, 2.5])
     ax_d2.set_xlabel(r"Normalized time $t / T$", fontsize=10.6)
     ax_d2.set_ylabel(r"Causal weight $w_k(t)$", fontsize=10.6)
     ax_d2.tick_params(direction="in", top=True, right=True, labelsize=9.8)
     ax_d2.grid(True, ls="--", alpha=0.35, color=GRID, lw=0.45)
-    ax_d2.legend(loc="upper right", fontsize=8.7, handlelength=1.1, labelspacing=0.22, borderpad=0.16)
+    ax_d2.legend(loc="upper right", fontsize=8.5, handlelength=1.1, labelspacing=0.20, borderpad=0.16)
     ax_d2.set_box_aspect(1.0)
-    ax_d2.set_title(r"Causal Measure $w_k = \tilde{w}_k/\bar{w}$", fontsize=10.6, fontweight="bold", pad=6)
+    ax_d2.set_title(r"Causal Measure ($\epsilon_c=1$)", fontsize=10.6, fontweight="bold", pad=6)
 
     # ==================== 3. CLEAN JCP QUADRANT HEADERS & TRANSFORM ARROWS ====================
     fig.canvas.draw()
@@ -866,8 +871,8 @@ def generate_mechanism_figure(out_stem: Path) -> None:
         handletextpad=0.35,
         borderpad=0.05,
     )
-    fig.text(c1_cx, r0_top, r"(b) Orth-Init Gram Matrix & 1D $\mathtt{jvp}$ Cost", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
-    fig.text(c0_cx, r1_top, r"(c) Spectral IC Lifting & Conditioning", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
+    fig.text(c1_cx, r0_top, r"(b) Orth-Init Gram Matrix & 1D JVP Cost", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
+    fig.text(c0_cx, r1_top, r"(c) Spectral IC Lifting & Preconditioning", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
     fig.text(c1_cx, r1_top, r"(d) Parseval Summation & Causal Weighting", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
 
     _save_fig(fig, out_stem)
