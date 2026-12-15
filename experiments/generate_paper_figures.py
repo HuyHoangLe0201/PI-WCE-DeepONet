@@ -889,12 +889,12 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
     ax.set_yticks(yy)
     ax.set_yticklabels(variants, fontsize=6.6)
     ax.set_xlabel("Relative $L^2$ Error (log scale)")
-    ax.set_title(r"(a) Asymptotic Scale-Stiffness Ablation", pad=24)
+    ax.set_title(r"(a) IC Lifting & Modal Preconditioning", pad=24)
     style_ax(ax, boxed=False, grid_axis="x")
     ax.tick_params(axis="y", which="both", length=0, pad=3)
     ax.grid(True, axis="x", which="both", zorder=0)
     ax.annotate(
-        "$28.9\\times$ collapse\n(unlifted: 277.8%)",
+        "$28.9\\times$ larger error\n(unlifted: 277.8%)",
         xy=(abl[2]["rel_l2_var_vs_exact"] * 0.90, 0.05),
         xytext=(0.45, 0.72),
         arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
