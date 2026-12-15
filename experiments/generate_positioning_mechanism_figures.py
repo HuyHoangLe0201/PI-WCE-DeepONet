@@ -412,7 +412,7 @@ def generate_positioning_figure(out_stem: Path) -> None:
     _arrow(ax, (X_L + W + 0.05, y_exact), (X_R - 0.05, y_exact), color=INK, lw=1.45, scale=9.5)
     ax.text(
         x_mid, y_exact + 0.07,
-        r"Exact Rough Itô Operator $\mathcal{G}^\dagger$",
+        r"Fixed-$K_x$ Itô Operator $\mathcal{G}^\dagger$",
         ha="center", va="bottom", fontsize=11.2, fontweight="bold", color=INK,
     )
 
@@ -436,11 +436,13 @@ def generate_positioning_figure(out_stem: Path) -> None:
     x_ours = 1.62
     _arrow(ax, (x_ours, Y_T - 0.02), (x_ours, Y_B + H + 0.02), color=NAVY, lw=1.85, scale=10.5, zorder=6)
     ax.text(
-        x_ours + 0.12, y_vert_mid,
+        x_ours + 0.10, y_vert_mid,
         r"PI-WCE-DeepONet $\mathcal{G}_\Phi$"
         + "\n"
-        + r"(Ours; $\min_\Phi \mathcal{L}_{\mathrm{Parseval}}$, $0$ MC)",
-        ha="left", va="center", fontsize=10.6, fontweight="bold", color=INK, zorder=7,
+        + r"(Ours; $\min_\Phi \mathcal{L}_{\mathrm{Parseval}}$;"
+        + "\n"
+        + "no trajectory supervision)",
+        ha="left", va="center", fontsize=9.8, fontweight="bold", color=INK, zorder=7,
     )
 
     # --- Centered Commutativity Emblem at x_mid = 4.25 ---
@@ -540,7 +542,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_a1.set_title(r"Propagator ($J=15$)", fontsize=10.6, fontweight="bold", pad=6)
 
     ax_a1.text(
-        9.6, 2.5, "Upper Itô = 0\n(Zero drift bias)",
+        9.6, 2.5, "Upper Itô = 0\n(Itô forcing proj.)",
         ha="center", va="center", fontsize=9.1, color=INK,
         bbox=dict(boxstyle="square,pad=0.14", facecolor="white", edgecolor=GRID, lw=0.65), zorder=5,
     )
@@ -703,7 +705,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_c2.axhline(1.0, color=NAVY, lw=0.8, alpha=0.35)
     ax_c2.text(
         1.0, 0.045,
-        r"Preconditioned $\sigma^{-p}\sigma^p = 1$" + "\n" + r"Exact lifting (Eq. 14):" + "\n" + r"$\mathrm{Var}[\hat{u}(\cdot, 0)] \equiv 0$",
+        r"Preconditioned $\sigma^{-p}\sigma^p = 1$" + "\n" + r"Represented IC lift (Eq. 14):" + "\n" + r"$\mathrm{Var}[\hat{u}(\cdot, 0)] \equiv 0$",
         ha="center", va="center", fontsize=8.8, color=INK,
         bbox=dict(boxstyle="round,pad=0.28", facecolor="#F8FAFC", edgecolor=SLATE, lw=0.65),
     )
