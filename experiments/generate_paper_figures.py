@@ -728,9 +728,10 @@ def make_fig5_scaling(fig_dir: Path) -> None:
 
     # (a) Iteration Time
     ax = axes[0]
-    ax.fill_between(j_vals, sep_ms, mono_ms, color=C_BLUE, alpha=0.07)
+    ax.fill_between(j_vals[1:], sep_ms[1:], mono_ms[1:], color=C_BLUE, alpha=0.07)
     l_m1 = ax.plot(j_vals, mono_ms, "s-", color=C_ORANGE, lw=1.45, ms=4.2, label="Monolithic Reverse-Mode AD")[0]
-    l_s1 = ax.plot(j_vals, sep_ms, "o-", color=C_BLUE, lw=1.45, ms=4.2, label="Separable Latency (jvp + einsum)")[0]
+    l_s1 = ax.plot(j_vals[1:], sep_ms[1:], "o-", color=C_BLUE, lw=1.45, ms=4.2, label="Separable Steady-State (jvp + einsum)")[0]
+    ax.plot([j_vals[0]], [sep_ms[0]], "o", mfc="white", mec=C_BLUE, ms=5.5, mew=1.4, zorder=5)
 
     ax.annotate("53.7 ms", (15, 53.7), xytext=(7, -10), textcoords="offset points", ha="left", fontsize=6.6, color=C_BLACK, fontweight="bold")
     ax.annotate("195.4 ms", (55, 195.4), xytext=(-2, 7), textcoords="offset points", ha="center", fontsize=6.6, color=C_BLACK, fontweight="bold")

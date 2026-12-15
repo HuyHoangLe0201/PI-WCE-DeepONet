@@ -85,9 +85,9 @@ def generate_revision_figure(fig_dir: Path) -> None:
     a_sw = gen_data["sigma_sweep"]["allen_cahn"]
     sigs = np.array([r["sigma"] for r in b_sw])
 
-    b_v3_m = 100.0 * np.array([r["v3_vs_mc_var_T"]["mean"] for r in b_sw])
-    b_v3_s = 100.0 * np.array([r["v3_vs_mc_var_T"]["std"] for r in b_sw])
-    b_wce = 100.0 * np.array([r["wce_vs_mc_var_T"] for r in b_sw])
+    b_v3_m = 100.0 * np.array([r["v3_vs_mc_var"]["mean"] for r in b_sw])
+    b_v3_s = 100.0 * np.array([r["v3_vs_mc_var"]["std"] for r in b_sw])
+    b_wce = 100.0 * np.array([r["wce_vs_mc_var"] for r in b_sw])
 
     a_v3_m = 100.0 * np.array([r["v3_vs_mc_var"]["mean"] for r in a_sw])
     a_v3_s = 100.0 * np.array([r["v3_vs_mc_var"]["std"] for r in a_sw])
@@ -95,19 +95,19 @@ def generate_revision_figure(fig_dir: Path) -> None:
 
     ax.axvspan(0.08, 0.20, color="#EFF6FF", alpha=0.85, zorder=0)
     ax.axvline(0.20, color=C_BLACK, ls=":", lw=0.85, zorder=2)
-    ax.text(0.145, 29.5, r"Train $\sigma$", ha="center", va="top", fontsize=6.5, color=C_BLACK)
-    ax.text(0.275, 29.5, "OOD (+75%)", ha="center", va="top", fontsize=6.5, fontweight="bold", color=C_BLACK)
+    ax.text(0.145, 35.5, r"Train $\sigma$", ha="center", va="top", fontsize=6.5, color=C_BLACK)
+    ax.text(0.275, 35.5, "OOD (+75%)", ha="center", va="top", fontsize=6.5, fontweight="bold", color=C_BLACK)
 
     ax.fill_between(sigs, b_v3_m - b_v3_s, b_v3_m + b_v3_s, color=C_ORANGE, alpha=0.18, zorder=2)
-    ax.plot(sigs, b_v3_m, "o-", color=C_ORANGE, lw=1.35, ms=3.4, label="Burgers v3 (term.)", zorder=4)
+    ax.plot(sigs, b_v3_m, "o-", color=C_ORANGE, lw=1.35, ms=3.4, label="Burgers v3 (full-grid)", zorder=4)
     ax.plot(sigs, b_wce, "o--", color=C_GRAY, lw=1.05, ms=2.8, mfc="white", label="Burgers WCE ref. gap", zorder=3)
 
     ax.fill_between(sigs, a_v3_m - a_v3_s, a_v3_m + a_v3_s, color=C_BLUE, alpha=0.18, zorder=2)
-    ax.plot(sigs, a_v3_m, "s-", color=C_BLUE, lw=1.35, ms=3.2, label="Allen\u2013Cahn v3 (grid)", zorder=4)
+    ax.plot(sigs, a_v3_m, "s-", color=C_BLUE, lw=1.35, ms=3.2, label="Allen\u2013Cahn v3 (full-grid)", zorder=4)
     ax.plot(sigs, a_wce, "s--", color=C_TEAL, lw=1.05, ms=2.8, mfc="white", label="Allen\u2013Cahn WCE ref. gap", zorder=3)
 
     ax.set_xlim(0.085, 0.365)
-    ax.set_ylim(0.0, 32.0)
+    ax.set_ylim(0.0, 38.0)
     ax.set_xticks([0.10, 0.15, 0.20, 0.25, 0.30, 0.35])
     ax.set_xlabel(r"Noise intensity $\sigma$")
     ax.set_ylabel(r"$\mathrm{RelL}_2(\mathrm{Var}[u])$ vs. MC (%)")
