@@ -202,7 +202,7 @@ def generate_revision_figure(fig_dir: Path) -> None:
     for lbl, dx_w, col, hat in specs_c:
         ax.bar(xc + dx_w, vals_c[lbl], width=w, color=col, edgecolor=C_BLACK, linewidth=0.55, hatch=hat, alpha=0.88, label=lbl, zorder=3)
 
-    ax.annotate(r"$p=2$ term. share:" + "\nBurgers OOD 16.1%\nvs. Allen\u2013Cahn 0.4%", xy=(2.0 - 0.5 * w, vals_c["Burgers OOD"][2]),
+    ax.annotate(r"$p=2$ term. share (OOD):" + "\nBurgers 16.1% vs.\nAllen\u2013Cahn 2.2%", xy=(2.0 - 0.5 * w, vals_c["Burgers OOD"][2]),
                 xytext=(0.72, 19.8), arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
                 fontsize=6.5, fontweight="bold", ha="center", color=C_BLACK)
 
@@ -223,11 +223,11 @@ def generate_revision_figure(fig_dir: Path) -> None:
     mono_ms = np.array([r["mono_steady_ms"] for r in sc_rows], dtype=float)
 
     ax.loglog(j_arr, mono_ms, "s-", color=C_ORANGE, lw=1.35, ms=3.6, label="Monolithic Rev. AD", zorder=4)
-    ax.loglog(j_arr, sep_ms, "o-", color=C_BLUE, lw=1.35, ms=3.6, label=r"Separable Total ($r \geq J$)", zorder=4)
+    ax.loglog(j_arr, sep_ms, "o-", color=C_BLUE, lw=1.35, ms=3.6, label=r"Separable Total ($r=\max(128,J)$)", zorder=4)
     ax.loglog(j_arr, jvp_ms, "^--", color=C_TEAL, lw=1.20, ms=3.4, label=r"1D Trunk $\mathtt{jvp}$ Only", zorder=4)
     ax.fill_between(j_arr, sep_ms, mono_ms, color=C_BLUE, alpha=0.09, zorder=1)
 
-    ax.annotate(r"$29.8\times$ speedup" + "\n" + r"($J=560, r=560$)", xy=(560.0, sep_ms[-1]), xytext=(85.0, 1.0e4),
+    ax.annotate(r"$29.8\times$ ratio" + "\n" + r"($J=560, r=560$)", xy=(560.0, sep_ms[-1]), xytext=(85.0, 1.0e4),
                 arrowprops=dict(arrowstyle="->", color=C_BLACK, lw=0.75),
                 fontsize=6.5, fontweight="bold", ha="center", color=C_BLACK)
 
