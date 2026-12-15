@@ -670,76 +670,55 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     ax_b2.set_box_aspect(1.0)
     ax_b2.set_title(r"1D JVP Cost (Fixed Rank)", fontsize=10.6, fontweight="bold", pad=6)
 
-    # ==================== (c) QUOTIENT LIFTING & HESSIAN CONDITIONING ====================
+    # ==================== (c) MODAL AMPLITUDE SCALES: UNRESCALED VS. PRECONDITIONED ====================
     sub_c = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 0], **SUB_KW)
     ax_c1 = fig.add_subplot(sub_c[0, 0])
     ax_c2 = fig.add_subplot(sub_c[0, 1])
 
-    gx = np.linspace(-1.0, 1.0, 120)
-    gy = np.linspace(-1.0, 1.0, 120)
-    GX, GY = np.meshgrid(gx, gy)
-    ang = 0.38
-    ca, sa = math.cos(ang), math.sin(ang)
-    xb, yb = 0.34, 0.26
-    DX, DY = GX - xb, GY - yb
-    U_l = DX * ca + DY * sa
-    V_l = -DX * sa + DY * ca
-    lam1, lam2 = 0.72, 4.10
-    Z_soft = 0.5 * (lam1 * U_l**2 + lam2 * V_l**2)
-    Z_lift = 0.5 * (GX**2 + GY**2)
+    p_ord = np.array([0, 1, 2])
+    sig_specs = [
+        (0.30, NAVY, "-", "o"),
+        (0.15, TEAL, "-.", "^"),
+        (0.05, ORANGE, "--", "s"),
+    ]
+    for sig_v, col_s, ls_s, mk_s in sig_specs:
+        ax_c1.semilogy(p_ord, sig_v ** p_ord, marker=mk_s, ms=4.5, ls=ls_s, lw=1.65, color=col_s, label=rf"$\sigma={sig_v:.2f}$")
 
-    px, py = -0.70, -0.44
-    traj_x, traj_y = [px], [py]
-    eta_s = 0.39
-    for _ in range(6):
-        u_c = (px - xb) * ca + (py - yb) * sa
-        v_c = -(px - xb) * sa + (py - yb) * ca
-        gx_grad = lam1 * u_c * ca - lam2 * v_c * sa
-        gy_grad = lam1 * u_c * sa + lam2 * v_c * ca
-        px -= eta_s * gx_grad
-        py -= eta_s * gy_grad
-        traj_x.append(px)
-        traj_y.append(py)
-
-    levels_s = np.array([0.0, 0.025, 0.07, 0.15, 0.28, 0.46, 0.70, 1.02, 1.44, 1.96, 2.60])
-    ax_c1.contourf(GX, GY, Z_soft, levels=levels_s, cmap="Oranges", extend="max", alpha=0.58)
-    ax_c1.contour(GX, GY, Z_soft, levels=levels_s[1:-1], colors=ORANGE, linewidths=0.75)
-    s_ax = np.linspace(-1.4, 1.4, 2)
-    ax_c1.plot(xb + s_ax * ca, yb + s_ax * sa, color=SLATE, ls=":", lw=0.68, alpha=0.70)
-    ax_c1.plot(xb - s_ax * sa, yb + s_ax * ca, color=SLATE, ls=":", lw=0.68, alpha=0.70)
-    ax_c1.plot([0.0, xb], [0.0, yb], color=ORANGE, ls="--", lw=1.00, zorder=4)
-    ax_c1.plot(traj_x, traj_y, color=INK, lw=1.25, marker="o", ms=3.2, mfc=ORANGE, zorder=5)
-    ax_c1.scatter([0.0], [0.0], marker="+", s=45.0, color=NAVY, linewidths=1.35, zorder=6)
-    ax_c1.scatter([xb], [yb], marker="x", s=34.0, color=ORANGE, linewidths=1.35, zorder=6)
-    ax_c1.set_xlim(-1.14, 1.14)
-    ax_c1.set_ylim(-1.14, 1.14)
-    ax_c1.set_xticks([-1, 0, 1])
-    ax_c1.set_yticks([-1, 0, 1])
-    ax_c1.tick_params(direction="in", top=True, right=True, labelsize=9.8)
-    ax_c1.set_xlabel(r"$\Phi_{\mathbf{0}}$", fontsize=10.6)
-    ax_c1.set_ylabel(r"$\Phi_{|\alpha|\geq 1}$", fontsize=10.6)
+    ax_c1.set_xticks(p_ord)
+    ax_c1.set_xticklabels(["0", "1", "2"], fontsize=9.8)
+    ax_c1.set_yticks([1e-3, 1e-2, 1e-1, 1e0])
+    ax_c1.minorticks_off()
+    ax_c1.set_xlim(-0.28, 2.28)
+    ax_c1.set_ylim(9e-4, 4.5)
+    ax_c1.set_xlabel(r"Chaos order $p$", fontsize=10.6)
+    ax_c1.set_ylabel(r"Modal scale $\sigma^p$", fontsize=10.6)
+    ax_c1.tick_params(direction="in", which="major", top=True, right=True, labelsize=9.8)
+    ax_c1.grid(True, which="major", ls="--", alpha=0.35, color=GRID, lw=0.45)
+    ax_c1.legend(loc="lower left", fontsize=8.5, handlelength=1.2, borderpad=0.18, frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
     ax_c1.set_box_aspect(1.0)
-    ax_c1.set_title(r"Soft-IC (Unbalanced)", fontsize=10.6, fontweight="bold", pad=6)
+    ax_c1.set_title(r"Unrescaled ($\sigma^p$)", fontsize=10.6, fontweight="bold", pad=6)
 
-    levels_l = np.array([0.0, 0.015, 0.05, 0.11, 0.20, 0.33, 0.50, 0.72, 0.98])
-    ax_c2.contourf(GX, GY, Z_lift, levels=levels_l, cmap="Blues", extend="max", alpha=0.58)
-    ax_c2.contour(GX, GY, Z_lift, levels=levels_l[1:-1], colors=NAVY, linewidths=0.75)
-    ax_c2.axhline(0.0, color=SLATE, ls=":", lw=0.68, alpha=0.70)
-    ax_c2.axvline(0.0, color=SLATE, ls=":", lw=0.68, alpha=0.70)
-    for sx, sy, primary in [(-0.76, 0.68, True), (0.72, 0.66, False), (-0.66, -0.72, False)]:
-        _arrow(ax_c2, (sx, sy), (0.06 * sx, 0.06 * sy), color=INK if primary else MID_SLATE, lw=1.35 if primary else 0.95, scale=8.5 if primary else 7.2, zorder=5)
-        pts_s = np.array([1.0, 0.56, 0.28])
-        ax_c2.scatter(pts_s * sx, pts_s * sy, s=9.0 if primary else 6.5, color=NAVY if primary else MID_SLATE, zorder=6)
-    ax_c2.scatter([0.0], [0.0], color=NAVY, edgecolors=INK, linewidths=0.95, s=44.0, zorder=7)
-    ax_c2.set_xlim(-1.14, 1.14)
-    ax_c2.set_ylim(-1.14, 1.14)
-    ax_c2.set_xticks([-1, 0, 1])
-    ax_c2.set_yticks([-1, 0, 1])
-    ax_c2.tick_params(direction="in", top=True, right=True, labelsize=9.8)
-    ax_c2.set_xlabel(r"$\widetilde{\Phi}_{\mathbf{0}}$", fontsize=10.6)
-    ax_c2.set_ylabel(r"$\widetilde{\Phi}_{|\alpha|\geq 1}$", fontsize=10.6, labelpad=2.0)
+    for sig_v, col_s, ls_s, mk_s in sig_specs:
+        ax_c2.semilogy(p_ord, np.ones_like(p_ord, dtype=float), marker=mk_s, ms=4.5, ls=ls_s, lw=1.55, color=col_s, label=rf"$\sigma={sig_v:.2f}$")
+    ax_c2.axhline(1.0, color=NAVY, lw=0.8, alpha=0.35)
+    ax_c2.text(
+        1.0, 0.045,
+        r"Preconditioned $\sigma^{-p}\sigma^p = 1$" + "\n" + r"Exact lifting (Eq. 14):" + "\n" + r"$\mathrm{Var}[\hat{u}(\cdot, 0)] \equiv 0$",
+        ha="center", va="center", fontsize=8.8, color=INK,
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F8FAFC", edgecolor=SLATE, lw=0.65),
+    )
+    ax_c2.set_xticks(p_ord)
+    ax_c2.set_xticklabels(["0", "1", "2"], fontsize=9.8)
+    ax_c2.set_yticks([1e-3, 1e-2, 1e-1, 1e0])
+    ax_c2.set_yticklabels([])
+    ax_c2.minorticks_off()
+    ax_c2.set_xlim(-0.28, 2.28)
+    ax_c2.set_ylim(9e-4, 4.5)
+    ax_c2.set_xlabel(r"Chaos order $p$", fontsize=10.6)
+    ax_c2.tick_params(direction="in", which="major", top=True, right=True, labelsize=9.8)
+    ax_c2.grid(True, which="major", ls="--", alpha=0.35, color=GRID, lw=0.45)
     ax_c2.set_box_aspect(1.0)
-    ax_c2.set_title(r"Lifted (Preconditioned)", fontsize=10.6, fontweight="bold", pad=6)
+    ax_c2.set_title(r"Preconditioned ($\mathcal{O}(1)$)", fontsize=10.6, fontweight="bold", pad=6)
 
     # ==================== (d) FOCK-SHELL PARSEVAL ISOMETRY & CAUSAL MEASURE ====================
     sub_d = GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 1], **SUB_KW)
@@ -829,7 +808,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
     arrow_x1 = p_c2.x0 - 0.007
     arrow_y = ym_c + 0.068
     _arrow(fig, (arrow_x0, arrow_y), (arrow_x1, arrow_y), color=NAVY, lw=1.45, scale=8.5, transform=fig.transFigure, zorder=7)
-    fig.text(0.5 * (arrow_x0 + arrow_x1), arrow_y + 0.008, r"$t\sigma^{|\alpha|},\,\sigma^{-|\gamma|}$", ha="center", va="bottom", fontsize=9.3, fontweight="bold", color=INK)
+    fig.text(0.5 * (arrow_x0 + arrow_x1), arrow_y + 0.008, r"$\sigma^{-p}$", ha="center", va="bottom", fontsize=9.8, fontweight="bold", color=INK)
 
     def _row_top(axes_list: list[plt.Axes]) -> float:
         y1s = []
@@ -872,7 +851,7 @@ def generate_mechanism_figure(out_stem: Path) -> None:
         borderpad=0.05,
     )
     fig.text(c1_cx, r0_top, r"(b) Orth-Init Gram Matrix & 1D JVP Cost", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
-    fig.text(c0_cx, r1_top, r"(c) Spectral IC Lifting & Preconditioning", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
+    fig.text(c0_cx, r1_top, r"(c) Modal Preconditioning & Lifting", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
     fig.text(c1_cx, r1_top, r"(d) Parseval Summation & Causal Weighting", ha="center", va="bottom", fontsize=11.8, fontweight="bold", color=INK)
 
     _save_fig(fig, out_stem)
