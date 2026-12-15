@@ -912,7 +912,7 @@ def make_fig6_ablation_and_truncation(fig_dir: Path) -> None:
     ax.axvspan(2.75, 3.25, color="#EFF6FF", alpha=0.88, zorder=0)
     ax.fill_between(kt_list, 0.0, [100 * e for e in trunc_errs], color=C_TEAL, alpha=0.12, zorder=1)
     ax.text(4.85, 6.8, "Finite-WCE gap", ha="center", va="center", fontsize=6.5, color=C_BLACK, style="italic")
-    ax.text(3.0, 29.8, r"Optimal $J=55<r$", ha="center", va="bottom", fontsize=6.5, color=C_BLACK, fontweight="bold")
+    ax.text(3.0, 29.8, r"Lowest tested ($J=55<r$)", ha="center", va="bottom", fontsize=6.5, color=C_BLACK, fontweight="bold")
 
     l1 = ax.plot(kt_list, [100 * e for e in trunc_errs], "o-", color=C_TEAL, lw=1.40, ms=4.0, zorder=3, label="Finite-WCE ref. gap")
     l_po = ax.plot([2, 3, 5], [26.28, 19.30, 20.25], "^-", color=C_BLUE, lw=1.45, ms=4.5, zorder=4, label=r"PI-WCE (Parseval+Orth)")

@@ -443,7 +443,7 @@ def generate_architecture_figure(out_stem: Path) -> None:
     _tikz_arrow(ax, (x_bp_l, y_bp), (x_bp_l, grp_y0 - 0.005), color=ORANGE_DEEP, lw=1.00, ls="--", scale=8.5, zorder=5)
     ax.text(
         0.5 * (x_bp_l + x_bp_r), y_bp,
-        r"Update $\Phi$ via $\nabla_\Phi \mathcal{L}_{\mathrm{Parseval}}$ ($0$ MC)",
+        r"Update $\Phi$ via $g_\Phi^{\mathrm{sg}} = \mathrm{AD}_{\mathrm{sg}}[\mathcal{L}_{\mathrm{Parseval}}]$ ($0$ MC)",
         ha="center", va="center", fontsize=FONT_PT, fontweight="bold", color=INK,
         bbox=dict(boxstyle="square,pad=0.14", facecolor="white", edgecolor="none"), zorder=7,
     )
