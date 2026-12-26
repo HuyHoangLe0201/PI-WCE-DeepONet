@@ -41,15 +41,9 @@ results/**/*.png
 results/**/*.pdf
 results/**/*.csv
 
-# LaTeX build temporaries (keep main.tex, references.bib, cls/sty, main.pdf, and figures/)
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.log
-paper/*.out
-paper/*.abs
-paper/*.spl
-paper/pdflatex_*.txt
-paper/highlights.docx
-paper/figures/*.aux
-paper/figures/*.log
+# Manuscript & submission artifacts (kept local only; never pushed to repo)
+paper/
+
+# Private review notes & local audit documents
+model_response_*.md
+*Math Audit*.docx

@@ -1,16 +1,12 @@
 # PI-WCE-DeepONet
 
-**Label-Free Physics-Informed Wiener–Chaos Deep Operator Network for Multiplicative White-Noise SPDEs**
+**Physics-Informed Wiener Chaos Operators for Itô Stochastic Partial Differential Equations with Dynamics-Dependent Uncertainty Fidelity**
 
 [![Python >=3.10](https://img.shields.io/badge/python-%3E%3D3.10-blue.svg)](https://www.python.org/)
 [![PyTorch >=2.1](https://img.shields.io/badge/PyTorch-%3E%3D2.1-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 `pi_wce_deeponet` is a PyTorch library and reproducibility suite for learning parametric solution operators and single-pass statistical moments of semilinear Itô and Stratonovich-converted stochastic partial differential equations (SPDEs) driven by white and multiplicative noise **without Monte Carlo training trajectories**.
-
-<p align="center">
-  <img src="paper/figures/fig3_burgers_comparison.png" width="90%" alt="PI-WCE-DeepONet Burgers OOD comparison"/>
-</p>
 
 ## Key Features
 
@@ -151,23 +147,28 @@ python -m experiments.audit_markovian_rollout
 python -m experiments.audit_multiseed_fairness
 python -m experiments.audit_allencahn_cubic_closure
 
-# 5. Regenerate all publication figures (paper/figures/, Figs. 1-12)
+# 5. Strengthening, stability, selective-prediction & bound-effectivity audits
+python -m experiments.run_jcp_strengthen_v6
+python -m experiments.run_jcp_strengthen_v7
+python -m experiments.run_jcp_strengthen_v8
+python -m experiments.run_jcp_strengthen_v9
+python -m experiments.run_prof_lin_audit_checks
+python -m experiments.run_prof_lin_v34_audits
+python -m experiments.run_prof_lin_v34_training
+
+# 6. Regenerate publication figures (written to paper/figures/ locally by default)
 python -m experiments.generate_architecture_figure
 python -m experiments.generate_positioning_mechanism_figures
 python -m experiments.generate_paper_figures
 python -m experiments.plot_10baselines_figure
 python -m experiments.plot_spde_2d_figure
 python -m experiments.plot_allencahn_closure_scaling
-
-# 6. Compile 29-page JCP manuscript PDF
-cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
 
-### Manuscript & Artifact Map
+### Archived Results & Artifact Map
 
-- `paper/main.tex` / `paper/main.pdf`: 29-page manuscript (`12` figures, `21` tables, `27` numbered equations, `44` verified references).
-- `results/q1/q1_tables.tex`: Canonical multi-seed 1D summary tables (`Tables 4, 7, 8, 9, 10`).
-- `results/revision/`: Canonical JSON outputs for the 2D SPDE suites (`spde_2d_benchmark.json`, `spde_2d_allen_cahn.json` -> `Table 11`, `Fig. 11`), Markovian rollout (`markovian_rollout_audit.json` -> `Table 18`), multi-seed matched-epoch fairness (`multiseed_fairness_audit.json` -> `Table 17`), cubic closure scaling (`allencahn_cubic_closure_audit.json` -> `Fig. 12`), and broad OOD diagnostics (`broad_operator_generalization.json` -> `Tables 5–6`, `Fig. 7`).
+- `results/q1/q1_tables.tex`: Canonical multi-seed 1D summary tables.
+- `results/revision/`: Canonical JSON outputs for the 2D SPDE suites (`spde_2d_benchmark.json`, `spde_2d_allen_cahn.json`), Markovian rollout (`markovian_rollout_audit.json`), multi-seed matched-epoch fairness (`multiseed_fairness_audit.json`), cubic closure scaling (`allencahn_cubic_closure_audit.json`), broad OOD diagnostics (`broad_operator_generalization.json`), covariance Frobenius errors (`table25_cov_frob.json`), stability/selective-prediction/bound-effectivity audits (`jcp_strengthen_v6.json` through `jcp_strengthen_v9.json`, `prof_lin_audit_checks.json`), and controlled v34 audit/training suites (`prof_lin_v34_audits.json`, `prof_lin_v34_training.json`).
 
 ---
 
@@ -185,8 +186,7 @@ cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex ma
 ├── examples/                 # Self-contained custom-SPDE quickstart script
 ├── experiments/              # Benchmark training, baseline, scaling, and figure scripts
 ├── tests/                    # Automated unit tests
-├── results/                  # Canonical multi-seed JSON summaries & LaTeX tables
-└── paper/                    # Complete LaTeX manuscript, bibliography, and publication figures
+└── results/                  # Canonical multi-seed JSON summaries & LaTeX tables
 ```
 
 ## Citation
@@ -195,8 +195,8 @@ If you use this library or benchmark suite in your research, please cite:
 
 ```bibtex
 @article{le2026piwcedeeponet,
-  title={Label-Free Physics-Informed Wiener--Chaos Operator Networks for Multiplicative White-Noise Stochastic Partial Differential Equations},
-  author={Le, Huy Hoang},
+  title={Physics-Informed Wiener Chaos Operators for It{\^o} Stochastic Partial Differential Equations with Dynamics-Dependent Uncertainty Fidelity},
+  author={Le, Huy Hoang and Nguyen, Kim-Anh and Lin, Guang},
   year={2026},
   url={https://github.com/HuyHoangLe0201/PI-WCE-DeepONet}
 }

@@ -5,10 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pi_wce_deeponet"
 version = "0.1.0"
-description = "Label-free Physics-Informed Wiener-Chaos DeepONet for white-noise and multiplicative SPDEs"
+description = "Physics-informed Wiener chaos operator learning for white-noise and multiplicative Ito SPDEs"
 readme = "README.md"
 license = {text = "MIT"}
-authors = [{name = "Le Huy Hoang"}]
+authors = [
+    {name = "Huy Hoang Le"},
+    {name = "Kim-Anh Nguyen"},
+    {name = "Guang Lin"},
+]
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.1.0",

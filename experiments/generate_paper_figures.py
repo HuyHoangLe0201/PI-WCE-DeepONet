@@ -348,7 +348,7 @@ def make_fig2_benchmark1(fig_dir: Path) -> None:
     ax.plot(x_np, ex_m, color=C_BLACK, lw=1.45, label="Exact WCE Mean")
     ax.plot(
         x_np, pr_m, color=C_ORANGE, ls="--", lw=1.45, marker="o", ms=2.6,
-        markevery=6, markerfacecolor="white", markeredgewidth=0.80, label="PI-WCE-DeepONet v3",
+        markevery=6, markerfacecolor="white", markeredgewidth=0.80, label="Three-tier PI-WCE",
     )
     ax.plot(x_np, pr_m + 2 * pr_s, color=C_ORANGE, ls=":", lw=1.05)
     ax.plot(x_np, pr_m - 2 * pr_s, color=C_ORANGE, ls=":", lw=1.05, label=r"Pred. $\pm 2\,\mathrm{SD}$")
@@ -488,7 +488,7 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     ax_a.plot(x_np, wce_m, color="#64748B", ls=(0, (5, 2)), lw=1.25, label="Class. WCE", zorder=4)
     ax_a.plot(
         x_np, pr_m, color=C_BLUE, ls="--", lw=1.40, marker="o", ms=2.5,
-        markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="PI-WCE v3", zorder=5,
+        markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="Three-tier PI-WCE", zorder=5,
     )
     ax_a.plot(x_np, pr_m + 2 * pr_s, color=C_BLUE, ls=":", lw=1.00)
     ax_a.plot(x_np, pr_m - 2 * pr_s, color=C_BLUE, ls=":", lw=1.00, label=r"Pred. $\pm 2\,\mathrm{SD}$")
@@ -508,7 +508,7 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     ax_b.plot(x_np, wce_v, color="#64748B", ls=(0, (5, 2)), lw=1.25, label="Class. WCE", zorder=4)
     ax_b.plot(
         x_np, pr_v, color=C_BLUE, ls="--", lw=1.40, marker="o", ms=2.5,
-        markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="PI-WCE v3", zorder=5,
+        markevery=6, markerfacecolor="white", markeredgewidth=0.75, label="Three-tier PI-WCE", zorder=5,
     )
     ax_b.fill_between(x_np, mc_v, pr_v, color=C_BLUE, alpha=0.10)
     v_lo, v_hi = min(mc_v.min(), pr_v.min(), wce_v.min()), max(mc_v.max(), pr_v.max(), wce_v.max())
@@ -535,8 +535,8 @@ def make_fig3_burgers(fig_dir: Path) -> None:
     offsets = np.linspace(-0.26, 0.26, 5)
 
     methods_meta = [
-        ("PI-WCE v3 (Ours)", lambda k: v3_ood["w1" if k == "wasserstein_1" else k], C_ORANGE, "o", True),
-        ("PI-WCE v2", lambda k: v2_ood["w1" if k == "wasserstein_1" else k], C_BLUE, "v", True),
+        ("Three-tier PI-WCE (Ours)", lambda k: v3_ood["w1" if k == "wasserstein_1" else k], C_ORANGE, "o", True),
+        ("Two-tier PI-WCE", lambda k: v2_ood["w1" if k == "wasserstein_1" else k], C_BLUE, "v", True),
         ("Mean-Pool", lambda k: bm_ood["pi_wce_deeponet"][k], C_TEAL, "^", True),
         ("WCE-NO", lambda k: b_ood["wceno_baseline"][k], C_PURPLE, "s", True),
         ("KL-PI-DON", lambda k: kl_ood["w1" if k == "wasserstein_1" else k], C_GRAY, "D", True),
